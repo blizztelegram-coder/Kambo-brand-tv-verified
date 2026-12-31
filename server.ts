@@ -266,26 +266,9 @@ function timingSafeStrEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-// Seed demo account (override via DEMO_EMAIL / DEMO_PASSWORD env vars before production)
-(() => {
-  const demoEmail = (process.env.DEMO_EMAIL || 'demo@gmail.com').trim().toLowerCase();
-  const demoPassword = process.env.DEMO_PASSWORD || 'demo123';
-  const demoName = (process.env.DEMO_NAME || 'Demo User').trim();
-  const { salt, hash } = hashPassword(demoPassword);
-  usersByEmail.set(demoEmail, {
-    id: 'demo-user-001',
-    name: demoName,
-    email: demoEmail,
-    salt,
-    hash,
-    createdAt: new Date().toISOString(),
-  });
-})();
-
-let watchlist: string[] = ['m1', 's1', 'b1'];
-let watchHistory: { id: string; progress: number; updatedAt: string }[] = [
-  { id: 'm1', progress: 45, updatedAt: new Date().toISOString() }
-];
+// No demo user seeded — real accounts register via Firebase/Google or Auth API.
+let watchlist: string[] = [];
+let watchHistory: { id: string; progress: number; updatedAt: string }[] = [];
 
 interface CategoryItem {
   id: string;
@@ -337,20 +320,7 @@ interface AdItem {
   createdAt: string;
 }
 
-const adsList: AdItem[] = [
-  {
-    id: 'ad-1',
-    title: 'Tangaza Biashara Yako Kwenye KAMBO BRAND TV',
-    sponsor: 'KAMBO Ads',
-    placement: 'home_banner',
-    imageUrl: '',
-    targetUrl: 'https://www.whatsapp.com/',
-    active: true,
-    impressions: 1240,
-    clicks: 48,
-    createdAt: new Date().toISOString(),
-  },
-];
+const adsList: AdItem[] = [];
 
 interface AdminNotification {
   id: string;
@@ -361,16 +331,7 @@ interface AdminNotification {
   createdAt: string;
 }
 
-const notificationsList: AdminNotification[] = [
-  {
-    id: 'n-1',
-    title: 'Karibu KAMBO BRAND TV',
-    message: 'Filamu mpya za Bongo Movies, Series na Casting kwenye Smart TV sasa zipo tayari.',
-    type: 'release',
-    audience: 'all',
-    createdAt: new Date().toISOString(),
-  },
-];
+const notificationsList: AdminNotification[] = [];
 
 let appSettings = {
   appName: 'KAMBO BRAND TV',
@@ -416,177 +377,7 @@ interface CatalogItem {
   createdAt?: string;
 }
 
-const catalog: CatalogItem[] = [
-  // Movies
-  {
-    id: 'm1',
-    title: 'The Kambo Chronicles: Return of the Legend',
-    category: 'Films',
-    genre: 'Action / Thriller',
-    year: 2025,
-    rating: 'PG-13',
-    quality: '4K',
-    duration: '2h 15m',
-    match: '98% Match',
-    description: 'An elite operative uncovers a global conspiracy threatening the digital underworld, fighting to restore justice across borders.',
-    thumbnail: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80',
-    videoUrl: '',
-    featured: true,
-    premium: true,
-    price: 2000,
-    currency: 'TZS',
-  },
-  {
-    id: 'm2',
-    title: 'Savannah Gold',
-    category: 'Action Movies',
-    genre: 'Adventure / Drama',
-    year: 2024,
-    rating: 'TV-14',
-    quality: 'HD',
-    duration: '1h 50m',
-    match: '95% Match',
-    description: 'Two rival treasure hunters form an uneasy alliance to locate a legendary artifact hidden deep within the East African savannah.',
-    thumbnail: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: false,
-  },
-  {
-    id: 'm3',
-    title: 'Nairobi Midnight',
-    category: 'Romantic Movies',
-    genre: 'Crime / Romance',
-    year: 2025,
-    rating: 'TV-MA',
-    quality: '4K',
-    duration: '2h 02m',
-    match: '92% Match',
-    description: 'A brilliant detective navigates the neon-lit alleys of Nairobi to solve a high-profile art heist before dawn.',
-    thumbnail: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: true,
-    price: 1500,
-    currency: 'TZS',
-  },
-  {
-    id: 's1',
-    title: 'Swahili Empire: Rise of Kings',
-    category: 'Series',
-    genre: 'Historical Drama',
-    year: 2024,
-    rating: 'TV-MA',
-    quality: '4K',
-    seasons: '2 Seasons (18 Episodes)',
-    match: '99% Match',
-    description: 'Witness the magnificent trade networks, political intrigue, and legendary monarchs of the ancient East African coast.',
-    thumbnail: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&q=80',
-    videoUrl: '',
-    featured: true,
-    premium: true,
-    price: 2500,
-    currency: 'TZS',
-  },
-  {
-    id: 's2',
-    title: 'Silicon Savannah',
-    category: 'Series',
-    genre: 'Tech / Drama',
-    year: 2025,
-    rating: 'TV-14',
-    quality: 'HD',
-    seasons: '1 Season (8 Episodes)',
-    match: '94% Match',
-    description: 'Young visionary engineers race against venture capitalists and corporate giants to launch Africa’s most ambitious fintech revolution.',
-    thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: false,
-  },
-  {
-    id: 'b1',
-    title: 'Mtaa wa Dhahabu',
-    category: 'Bongo Movies',
-    genre: 'Swahili Drama / Romance',
-    year: 2025,
-    rating: 'TV-14',
-    quality: '4K',
-    duration: '1h 45m',
-    match: '97% Match',
-    description: 'Mapenzi, usaliti na mafanikio yanapogongana katika mtaa wenye shughuli nyingi jijini Dar es Salaam.',
-    thumbnail: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80',
-    videoUrl: '',
-    featured: true,
-    premium: true,
-    price: 2000,
-    currency: 'TZS',
-  },
-  {
-    id: 'b2',
-    title: 'Siri ya Familia',
-    category: 'Bongo Movies',
-    genre: 'Family / Drama',
-    year: 2024,
-    rating: 'PG',
-    quality: 'HD',
-    duration: '2h 10m',
-    match: '93% Match',
-    description: 'Urithi wa familia unapoleta mgogoro mkubwa, ukweli wa zamani unaanza kujitokeza wazi.',
-    thumbnail: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: false,
-  },
-  {
-    id: 'i1',
-    title: 'Studio Talk: Behind the Scenes',
-    category: 'Interviews',
-    genre: 'Talk Show / Exclusive',
-    year: 2026,
-    rating: 'PG',
-    quality: 'HD',
-    duration: '38m',
-    match: '94% Match',
-    description: 'Mazungumzo ya kina na waongozaji na wasanii wa filamu za Kitanzania.',
-    thumbnail: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: false,
-  },
-  {
-    id: 'mu1',
-    title: 'Kambo Vibes - Afrobeat Live Mix 2025',
-    category: 'Music',
-    genre: 'Afrobeat / Amapiano',
-    year: 2025,
-    rating: 'PG',
-    quality: '4K',
-    duration: '45m',
-    match: '99% Match',
-    description: 'The ultimate Amapiano and Afrobeat session featuring top East and West African DJs and live performances.',
-    thumbnail: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80',
-    videoUrl: '',
-    featured: true,
-    premium: false,
-  },
-  {
-    id: 'mu2',
-    title: 'Swahili Soul Session',
-    category: 'Music',
-    genre: 'R&B / Acoustic',
-    year: 2025,
-    rating: 'PG',
-    quality: 'HD',
-    duration: '1h 12m',
-    match: '96% Match',
-    description: 'Soothing coastal rhythms, acoustic guitar melodies, and soulful vocals recorded live in Zanzibar.',
-    thumbnail: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=800&q=80',
-    videoUrl: '',
-    featured: false,
-    premium: false,
-  }
-];
+const catalog: CatalogItem[] = [];
 
 // Auth API Routes
 app.post('/api/auth/register', (req, res) => {

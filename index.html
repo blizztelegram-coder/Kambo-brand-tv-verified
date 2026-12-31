@@ -106,7 +106,7 @@
   border-radius: 18px;
   background: transparent;
 }
-.kh-logo { flex: none; width: 32px; height: 32px; border-radius: 11px; object-fit: contain; }
+.kh-logo { flex: none; width: 32px; height: 32px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid rgba(255, 60, 80, 0.45); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
 .kh-mark {
   display: grid;
   place-items: center;
@@ -176,7 +176,7 @@ body{margin:0;background:linear-gradient(135deg, #050001 0%, #120204 50%, #05000
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 .kh.cats{position:static;padding-top:0}.cats .kh-nav{border-radius:20px}.kh.cats ul{gap:6px;padding:4px}.kh.cats .kh-pill{min-height:32px;padding:0 16px;font-size:12px;border-radius:16px}.kh{transition:transform .3s}.kh.off{transform:translateY(-110%)}.kh:has(:focus-visible){transform:none}
 .kh-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
-.kh-logo{display:none}.kh-name{font-size:clamp(12px,3.4vw,17px)}
+.kh-name{font-size:clamp(12px,3.4vw,17px)}
 .floating-install-banner {
   position: fixed;
   bottom: calc(72px + env(safe-area-inset-bottom, 0px));
@@ -541,12 +541,11 @@ const safeMedia=u=>{
   try{const p=new URL(s);return p.protocol==="https:"||p.protocol==="http:"?p.href:""}catch(e){return""}
 };
 const safeHref=u=>{try{const p=new URL(String(u||"").trim());return p.protocol==="https:"||p.protocol==="http:"?p.href:""}catch(e){return""}};
-const baseTitles={Films:["Night Harbor","Iron Tide","Glass Desert","Northern Signal"],"Bongo Movies":["Mji wa Pwani","Safari ya Mwisho","Jirani Yangu","Siri ya Baba","Nyumba Kubwa"],"Romantic Movies":["Barua ya Moyo","Paper Moon","Second Spring"],"Action Movies":["Red Signal","Last Ferry","Zero Hour"],Series:["The Long Road","Market Day","Coast Watch"],Interviews:["Behind the Scene","Studio Talk","Meet the Director","Rising Stars"],Music:["Pwani Nights","Ngoma Mpya","Sunset Rhythm","Usiku Mwema","Tamu Yako","Mbali Nawe","Furaha Leo","Dar Vibes"]};
-const baseItems=Object.entries(baseTitles).flatMap(([cat,l])=>l.map((t,i)=>({cat,t,year:2026-i%3,q:i%2?"HD":"4K",price:i%2===0?2000:0,currency:"TZS",premium:i%2===0,who:cat==="Music"?"Artist "+(i+1):cat==="Interviews"?"Guest "+(i+1):""}))).map((m,id)=>({...m,id,bg:`linear-gradient(160deg,hsl(${(id*47)%360} 55% 40%),#14101d 85%)`}));
-let items=[...baseItems];
-let categoriesList=Object.keys(baseTitles);
-let topTen=items.filter(m=>!["Interviews","Music"].includes(m.cat)).slice(0,10);
-// Sample photos from picsum.photos. Add img:"your-image.jpg" to a movie to use your own picture.
+const baseItems=[];
+let items=[];
+let categoriesList=["Films","Bongo Movies","Romantic Movies","Action Movies","Series","Interviews","Music"];
+let topTen=[];
+// Sample photos fallback only if an uploaded movie lacks a thumbnail.
 const pic=(m,w,h)=>`linear-gradient(transparent 35%,#000d),url("${m.img||`https://picsum.photos/seed/kambo${String(m.id).replace(/[^a-zA-Z0-9]/g,"")}/${w}/${h}`}") center/cover,${m.bg}`;
 const P={menu:"M4 6h16M4 12h16M4 18h16",search:"M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",bell:"M6 9a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4",user:"M12 4a4 4 0 100 8 4 4 0 000-8zM5 21c0-4 3-6 7-6s7 2 7 6",home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",tv:"M3 7h18v13H3zM8 2l4 5 4-5",lib:"M5 4v16M10 4v16M15 5l4 15",play:"M8 5l11 7-11 7z",left:"M15 5l-7 7 7 7",pause:"M8 5v14M16 5v14",cast:"M3 8V5h18v14h-7M3 12a7 7 0 017 7M3 16a3 3 0 013 3",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",sun:"M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19",rewind:"M11 6l-7 6 7 6zM20 6l-7 6 7 6z",forward:"M13 6l7 6-7 6zM4 6l7 6-7 6z",sound:"M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6",mute:"M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6",expand:"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",shrink:"M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5",right:"M9 5l7 7-7 7"};
 const Icon=({n})=>html`<svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d=${P[n]}/></svg>`;
@@ -567,8 +566,8 @@ const L={'video':'<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0
 'lock':'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
 'user-round':'<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />'};
 
-// Audio tracks: add src:"song.mp3" (and img:"cover.jpg") to make one play
-const audios=["Bahari","Moyo Wangu","Tabasamu","Jioni Njema","Upepo","Asante"].map((t,i)=>({id:100+i,t,who:"Artist "+(i+1),bg:`linear-gradient(140deg,hsl(${(i*61+260)%360} 60% 45%),#14101d)`}));
+// Audio tracks: populated only from real uploaded content (no demo songs)
+const audios=[];
 function AudioRow({q=""}){
   const [cur,setCur]=useState(null);
   const list=audios.filter(a=>(a.t+" "+a.who).toLowerCase().includes(q.toLowerCase()));
@@ -1213,8 +1212,9 @@ function AuthPage({p,save,modeInit="login",onAuth,showBack=false,cfg=null,isInst
     ${save&&html`<div className="seg" style=${{position:"fixed",top:"calc(12px + env(safe-area-inset-top,0px))",right:"12px",zIndex:4,background:"rgba(16,11,26,.72)",border:"1px solid rgba(255,255,255,.14)",backdropFilter:"blur(12px)"}}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${p.lang===v} onClick=${()=>save({lang:v})}>${l}</button>`)}</div>`}
     <form className="auth-card" onSubmit=${submit} noValidate>
       <div className="auth-brand">
-        ${appIcon&&html`<img src=${appIcon} alt="" style=${{width:"48px",height:"48px",borderRadius:"14px",objectFit:"cover",marginBottom:"8px"}}/>`}
-        <h1>KAMBO BRAND <b>TV</b></h1>
+        ${appIcon
+          ?html`<img src=${appIcon} alt="KAMBO BRAND TV" referrerPolicy="no-referrer" style=${{width:"64px",height:"64px",borderRadius:"18px",objectFit:"cover",marginBottom:"8px",border:"1.5px solid rgba(255,40,40,.45)",boxShadow:"0 8px 24px rgba(0,0,0,.55)"}}/><h1>KAMBO BRAND <b>TV</b></h1>`
+          :html`<img src="/kambo-logo-full.jpg" alt="KAMBO BRAND TV" referrerPolicy="no-referrer" style=${{width:"min(240px,82%)",height:"auto",aspectRatio:"16/9",objectFit:"cover",borderRadius:"16px",margin:"0 auto 6px",display:"block",border:"1px solid rgba(255,40,40,.35)",boxShadow:"0 10px 28px rgba(0,0,0,.6)"}}/>`}
         <p>${reg?x("Fungua akaunti yako mpya","Create your new account"):x("Ingia kwenye akaunti yako","Sign in to your account")}</p>
       </div>
       <button type="button" onClick=${googleLogin} disabled=${busy} style=${{width:"100%",height:"44px",marginBottom:"12px",borderRadius:"14px",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.22)",color:"#fff",fontSize:"13.5px",fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:"8px"}}><${GI} n="account_circle"/>${x("Endelea na Google (Firebase)","Continue with Google")}</button>
@@ -1268,8 +1268,8 @@ function Profile({p,save,user,onLogout}){
   </section>`;
 }
 
-const baseAdult=[["Midnight Contract","Film","Thriller"],["The Last Witness","Series","Crime"],["Dark Harbour","Film","Horror"],["Red Ledger","Series","Drama"],["Silent Room","Film","Mystery"],["No Way Out","Film","Action"],["Night Shift","Series","Thriller"],["The Debt","Film","Crime"],["Blind Trust","Series","Thriller"],["Cold Case","Film","Crime"],["After Dark","Series","Mystery"],["The Informant","Film","Drama"]].map(([t,type,genre],i)=>({id:200+i,t,type,genre,cat:type+" · "+genre,year:2026-i%3,q:i%2?"HD":"4K",age:"18+",adult:true,bg:`linear-gradient(160deg,hsl(${(i*47+280)%360} 55% 40%),#14101d 85%)`}));
-let ADULT=[...baseAdult];
+const baseAdult=[];
+let ADULT=[];
 const byId=id=>items.find(x=>String(x.id)===String(id))||ADULT.find(a=>String(a.id)===String(id));
 function applyViewerConfig(cfg){
   if(!cfg)return;
@@ -1323,10 +1323,8 @@ function applyViewerConfig(cfg){
       bg:`linear-gradient(160deg,hsl(${(i*47+310)%360} 62% 38%),#14101d 85%)`
     };
   });
-  const isCloud=cfg.source==="firestore";
-  const hasRealContent=isCloud||custom.length>0;
-  items=hasRealContent?customNormal:baseItems;
-  ADULT=hasRealContent?customAdult:baseAdult;
+  items=customNormal;
+  ADULT=customAdult;
   const pool=items.filter(m=>!["Interviews","Music"].includes(m.cat));
   const topPool=pool.length?pool:items;
   topTen=[...topPool.filter(m=>m.featured),...topPool.filter(m=>!m.featured)].slice(0,10);
@@ -1757,7 +1755,7 @@ function App(){
   const onLogout=async()=>{const tk=authToken;navStack.length=0;navStack.push("");setAuthUser(null);setAuthToken("");if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}if(tk){try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}};
   const save=c=>setP(old=>{const n={...old,...c};try{localStorage.setItem("kambo-prefs",JSON.stringify(n))}catch(e){}return n});
   useEffect(()=>{document.body.classList.toggle("light",p.theme==="light");document.documentElement.lang=p.lang},[p.theme,p.lang]);
-  const appIcon=safeMedia(cfg&&cfg.settings&&cfg.settings.appIcon);
+  const appIcon=safeMedia(cfg&&cfg.settings&&cfg.settings.appIcon)||"/pwa-192x192.png";
   useEffect(()=>{
     ["icon","apple-touch-icon"].forEach(rel=>{
       let lnk=document.querySelector(`link[rel='${rel}']`);

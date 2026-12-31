@@ -1,10 +1,10 @@
-const CACHE_NAME = 'kambo-pwa-v2';
+const CACHE_NAME = 'kambo-pwa-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['/pwa-192x192.png', '/pwa-512x512.png', '/apple-touch-icon.png', '/icon.svg']).catch(() => {})
+      cache.addAll(['/pwa-192x192.png', '/pwa-512x512.png', '/apple-touch-icon.png', '/kambo-logo-full.jpg', '/icon.svg']).catch(() => {})
     )
   );
 });

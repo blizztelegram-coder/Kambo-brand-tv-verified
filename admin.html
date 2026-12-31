@@ -327,7 +327,7 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
       <div className="lang-seg">${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div>
     </div>
     <div className="auth-logo">
-      <div className="auth-mark">KB</div>
+      <div className="auth-mark"><img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/></div>
       <div>
         <h1>KAMBO BRAND <em>ADMIN</em></h1>
         <p>${x("Kituo salama cha usimamizi","Protected management studio")}</p>
@@ -826,6 +826,22 @@ function AdminApp(){
       say(x("Video imefutwa.","Title deleted."));await loadAll();
     }catch(e){say(e.message)}
   };
+  const clearAllContent=async()=>{
+    if(!items.length)return;
+    if(confirmDel!=="clear_all_videos"){setConfirmDel("clear_all_videos");return}
+    setConfirmDel("");
+    setBusy(true);
+    try{
+      if(fbAdmin&&window.KamboFirebase){
+        await Promise.all(items.map(m=>window.KamboFirebase.deleteContentFirestore(m.id)));
+      }else{
+        await Promise.all(items.map(m=>api("/api/admin/content/"+m.id,{method:"DELETE"})));
+      }
+      say(x("Video zote zimefutwa! Sasa unaweza kupakia video halisi.","All videos deleted! Ready for real uploads."));
+      await loadAll();
+    }catch(e){say(e.message)}
+    finally{setBusy(false)}
+  };
 
   const addUser=async e=>{
     e.preventDefault();
@@ -1130,7 +1146,7 @@ function AdminApp(){
         <div className="topbar-l">
           <button className="btn btn-sec btn-sm" onClick=${()=>setSidePanel(true)} aria-label=${x("Fungua menyu na mipangilio","Open menu and settings")} title=${x("Menyu & Mipangilio","Menu & Settings")}><${I} n="menu"/></button>
           <button type="button" className="dp-btn" onClick=${openBrandModal} aria-label=${x("Weka Admin DP na Icon ya App","Set Admin DP & App Icon")} title=${x("Bonyeza kuweka Admin DP & Icon ya App","Click to set Admin DP & App Icon")}>
-            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP"/>`:"KB"}</div>
+            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
             <span className="dp-cam" aria-hidden="true"><${I} n="photo_camera"/></span>
           </button>
           <a className="brand" href="#top" onClick=${e=>{e.preventDefault();setTab("dashboard")}}><b>KAMBO BRAND <em>ADMIN</em></b></a>
@@ -1239,7 +1255,10 @@ function AdminApp(){
       ${tab==="videos"&&html`<div>
         <div className="toolbar">
           <label className="search-inp"><${I} n="search"/><input placeholder=${x("Tafuta video kwa jina au kundi...","Search video by title or category...")} value=${q} onChange=${e=>setQ(e.target.value)}/></label>
-          <button className="btn btn-pri" onClick=${()=>setTab("upload")}><${I} n="cloud_upload"/>${x("Upload Video Mpya","Upload Video")}</button>
+          <div style=${{display:"flex",gap:"8px",flexWrap:"wrap"}}>
+            ${items.length>0&&html`<button type="button" className="btn btn-bad" disabled=${busy} onClick=${clearAllContent}><${I} n="delete_sweep"/>${confirmDel==="clear_all_videos"?x("Thibitisha Futa Zote?","Confirm Delete All?"):x("Futa Video Zote","Clear All Videos")}</button>`}
+            <button className="btn btn-pri" onClick=${()=>setTab("upload")}><${I} n="cloud_upload"/>${x("Upload Video Mpya","Upload Video")}</button>
+          </div>
         </div>
         <div className="chips">
           <button className="chip" aria-pressed=${catF==="All"} onClick=${()=>setCatF("All")}>All (${items.length})</button>
@@ -1319,7 +1338,7 @@ function AdminApp(){
           </div>
           <div className="form-2" style=${{marginBottom:"12px"}}>
             <div className="brand-row">
-              <div className="brand-prev">${safeMedia(settings.adminDp)?html`<img src=${safeMedia(settings.adminDp)} alt="Admin DP"/>`:"KB"}</div>
+              <div className="brand-prev">${safeMedia(settings.adminDp)?html`<img src=${safeMedia(settings.adminDp)} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
               <div style=${{minWidth:0,flex:1}}>
                 <b style=${{fontSize:"13px"}}>${x("Picha ya Admin (DP)","Admin DP")}</b>
                 <input type="text" style=${{width:"100%",marginTop:"6px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"6px 9px",fontSize:"12px",outline:0}} value=${settings.adminDp||""} onChange=${e=>setSettings({...settings,adminDp:e.target.value})} placeholder="Image URL (https://...)"/>
@@ -1330,7 +1349,7 @@ function AdminApp(){
               </div>
             </div>
             <div className="brand-row">
-              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon"/>`:html`<${I} n="tv"/>`}</div>
+              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
               <div style=${{minWidth:0,flex:1}}>
                 <b style=${{fontSize:"13px"}}>${x("Icon ya App","App Icon")}</b>
                 <input type="text" style=${{width:"100%",marginTop:"6px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"6px 9px",fontSize:"12px",outline:0}} value=${settings.appIcon||""} onChange=${e=>setSettings({...settings,appIcon:e.target.value})} placeholder="Image URL (https://...)"/>
