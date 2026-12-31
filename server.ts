@@ -1,0 +1,1647 @@
+import express from 'express';
+import { createServer as createViteServer } from 'vite';
+import path from 'path';
+import fs from 'fs';
+import crypto from 'crypto';
+import http from 'http';
+import https from 'https';
+import { GoogleGenAI } from '@google/genai';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '100kb' }));
+
+const PORT = process.env.PORT || 3000;
+
+function getSecretAdminPath(): string {
+  const raw = (process.env.ADMIN_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+  const reserved = new Set(['api', 'viewer', 'uploads', 'assets', 'src', 'admin.html', 'index.html', 'admin']);
+  if (raw && /^[a-zA-Z0-9_-]{4,80}$/.test(raw) && !reserved.has(raw.toLowerCase())) {
+    return raw;
+  }
+  return 'k9x7m2p4zb';
+}
+const SECRET_ADMIN_PATH = getSecretAdminPath();
+const APP_MODE = (process.env.APP_MODE || '').trim().toLowerCase(); // 'admin' | 'viewer' | ''
+
+// Initialize Google GenAI if API key is present
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+
+// In-memory store for users, sessions, and demo data
+type UserRole = 'user' | 'full_access' | 'admin';
+interface StoredUser {
+  id: string;
+  name: string;
+  email: string;
+  salt: string;
+  hash: string;
+  createdAt: string;
+  role?: UserRole;
+  status?: 'active' | 'suspended';
+  planName?: string;
+  subscriptionEndsAt?: string | null;
+  subTotalDays?: number;
+  expiredPlanName?: string;
+  lastExpiredAt?: string | null;
+}
+const usersByEmail = new Map<string, StoredUser>();
+const sessions = new Map<string, { userId: string; email: string; expiresAt: number }>();
+const adminSessions = new Map<string, { email: string; name: string; expiresAt: number }>();
+let claimedAdmin: { email: string; name: string; salt: string; hash: string } | null = null;
+const authAttempts = new Map<string, number[]>();
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_MAX = 20;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function hashPassword(password: string, salt?: string) {
+  const s = salt || crypto.randomBytes(16).toString('hex');
+  const h = crypto.scryptSync(password, s, 64).toString('hex');
+  return { salt: s, hash: h };
+}
+
+function verifyPassword(password: string, salt: string, expectedHex: string) {
+  const derived = crypto.scryptSync(password, salt, 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
+function createSession(user: StoredUser) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { userId: user.id, email: user.email, expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+
+function getBearerToken(req: express.Request): string | null {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) return null;
+  const token = header.slice(7).trim();
+  return token.length >= 32 ? token : null;
+}
+
+function getSessionUser(req: express.Request): StoredUser | null {
+  const token = getBearerToken(req);
+  if (!token) return null;
+  const sess = sessions.get(token);
+  if (!sess) return null;
+  if (sess.expiresAt < Date.now()) {
+    sessions.delete(token);
+    return null;
+  }
+  const user = usersByEmail.get(sess.email);
+  return user || null;
+}
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const list = (authAttempts.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  if (list.length >= RATE_MAX) {
+    authAttempts.set(ip, list);
+    return false;
+  }
+  list.push(now);
+  authAttempts.set(ip, list);
+  return true;
+}
+
+function enforceSubscriptionExpiry(u: StoredUser): boolean {
+  if (!u.subscriptionEndsAt) return false;
+  const endMs = new Date(u.subscriptionEndsAt).getTime();
+  if (Number.isNaN(endMs) || endMs <= Date.now()) {
+    u.expiredPlanName = u.planName || u.expiredPlanName || 'Premium';
+    u.lastExpiredAt = u.subscriptionEndsAt;
+    u.planName = '';
+    u.subscriptionEndsAt = null;
+    return true;
+  }
+  return false;
+}
+
+function sweepExpiredSubscriptions(): number {
+  let ended = 0;
+  for (const u of usersByEmail.values()) {
+    if (enforceSubscriptionExpiry(u)) ended++;
+  }
+  return ended;
+}
+
+setInterval(sweepExpiredSubscriptions, 15000).unref();
+
+function publicUser(u: StoredUser) {
+  enforceSubscriptionExpiry(u);
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role || 'user',
+    createdAt: u.createdAt,
+    status: u.status || 'active',
+    planName: u.planName || '',
+    subscriptionEndsAt: u.subscriptionEndsAt || null,
+    subTotalDays: u.subTotalDays || 30,
+    expiredPlanName: u.expiredPlanName || '',
+    lastExpiredAt: u.lastExpiredAt || null,
+  };
+}
+
+function getEnvAdmin() {
+  const pass = (process.env.ADMIN_PASSWORD || '').trim();
+  if (!pass) return null;
+  const email = (process.env.ADMIN_EMAIL || 'admin@kambobrandtv.com').trim().toLowerCase();
+  const name = (process.env.ADMIN_NAME || 'Admin').trim();
+  return { email, name, password: pass };
+}
+
+function createAdminSession(email: string, name: string) {
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { email, name, expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+
+function getAdminSession(req: express.Request) {
+  const token = getBearerToken(req);
+  if (!token) return null;
+  const sess = adminSessions.get(token);
+  if (!sess) return null;
+  if (sess.expiresAt < Date.now()) {
+    adminSessions.delete(token);
+    return null;
+  }
+  return sess;
+}
+
+function isAdminOpenPreview() {
+  return !getEnvAdmin() && !claimedAdmin;
+}
+
+function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const admin = getAdminSession(req);
+  if (admin) {
+    (req as express.Request & { admin?: { email: string; name: string } }).admin = admin;
+    return next();
+  }
+  if (isAdminOpenPreview()) {
+    (req as express.Request & { admin?: { email: string; name: string } }).admin = {
+      email: 'admin@preview.local',
+      name: 'Admin (Preview)',
+    };
+    return next();
+  }
+  return res.status(401).json({ error: 'Admin authentication required.' });
+}
+
+function safeHttpUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+const UPLOAD_DIR = path.resolve(process.cwd(), 'public', 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const ALLOWED_UPLOAD_EXT = new Set(['.mp4', '.webm', '.mov', '.m4v', '.mkv', '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.vtt']);
+
+function getR2Config() {
+  const accountId = (process.env.R2_ACCOUNT_ID || '').trim();
+  const endpoint = (process.env.R2_ENDPOINT || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '')).trim();
+  const accessKeyId = (process.env.R2_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || '').trim();
+  const bucket = (process.env.R2_BUCKET_NAME || '').trim();
+  const publicUrl = (process.env.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  if (!endpoint || !accessKeyId || !secretAccessKey || !bucket || !publicUrl) return null;
+  return { endpoint, accessKeyId, secretAccessKey, bucket, publicUrl };
+}
+
+function extToMime(ext: string): string {
+  const map: Record<string, string> = {
+    '.mp4': 'video/mp4',
+    '.m4v': 'video/mp4',
+    '.webm': 'video/webm',
+    '.mov': 'video/quicktime',
+    '.mkv': 'video/x-matroska',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.avif': 'image/avif',
+    '.vtt': 'text/vtt; charset=utf-8',
+  };
+  return map[ext] || 'application/octet-stream';
+}
+
+function safeMediaUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/uploads/')) {
+    const file = trimmed.slice('/uploads/'.length);
+    if (/^[a-zA-Z0-9._-]+$/.test(file) && !file.includes('..')) return '/uploads/' + file;
+    return '';
+  }
+  return safeHttpUrl(trimmed);
+}
+
+function safeText(raw: unknown, maxLen: number): string {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().slice(0, maxLen);
+}
+
+function timingSafeStrEqual(a: string, b: string): boolean {
+  const ha = crypto.createHash('sha256').update(a).digest();
+  const hb = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+// Seed demo account (override via DEMO_EMAIL / DEMO_PASSWORD env vars before production)
+(() => {
+  const demoEmail = (process.env.DEMO_EMAIL || 'demo@gmail.com').trim().toLowerCase();
+  const demoPassword = process.env.DEMO_PASSWORD || 'demo123';
+  const demoName = (process.env.DEMO_NAME || 'Demo User').trim();
+  const { salt, hash } = hashPassword(demoPassword);
+  usersByEmail.set(demoEmail, {
+    id: 'demo-user-001',
+    name: demoName,
+    email: demoEmail,
+    salt,
+    hash,
+    createdAt: new Date().toISOString(),
+  });
+})();
+
+let watchlist: string[] = ['m1', 's1', 'b1'];
+let watchHistory: { id: string; progress: number; updatedAt: string }[] = [
+  { id: 'm1', progress: 45, updatedAt: new Date().toISOString() }
+];
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  visible: boolean;
+  isAdult?: boolean;
+}
+
+let categories: CategoryItem[] = [
+  { id: 'cat-films', name: 'Films', visible: true },
+  { id: 'cat-bongo', name: 'Bongo Movies', visible: true },
+  { id: 'cat-romantic', name: 'Romantic Movies', visible: true },
+  { id: 'cat-action', name: 'Action Movies', visible: true },
+  { id: 'cat-series', name: 'Series', visible: true },
+  { id: 'cat-interviews', name: 'Interviews', visible: true },
+  { id: 'cat-music', name: 'Music', visible: true },
+];
+
+interface PricePlan {
+  id: string;
+  name: string;
+  days: number;
+  price: number;
+  currency: string;
+  quality: string;
+  devices: number;
+  badge: string;
+  description: string;
+  active: boolean;
+}
+
+const pricePlans: PricePlan[] = [
+  { id: 'p-day', name: 'Siku 1 (Day Pass)', days: 1, price: 1500, currency: 'TZS', quality: 'HD', devices: 1, badge: 'Nafuu', description: 'Saa 24 za filamu, series na muziki bila kikomo.', active: true },
+  { id: 'p-week', name: 'Wiki 1 (Weekly)', days: 7, price: 5000, currency: 'TZS', quality: '4K', devices: 2, badge: 'Maarufu', description: 'Siku 7 · HD & 4K · TV Casting', active: true },
+  { id: 'p-month', name: 'Mwezi 1 (Monthly)', days: 30, price: 15000, currency: 'TZS', quality: '4K', devices: 3, badge: 'Bora Zaidi', description: 'Siku 30 · Bila kikomo + 4K + TV Casting', active: true },
+  { id: 'p-quarter', name: 'Miezi 3 (Quarterly)', days: 90, price: 39000, currency: 'TZS', quality: '4K', devices: 4, badge: 'Okoa 13%', description: 'Siku 90 · Familia nzima · Vifaa 4', active: true },
+];
+
+interface AdItem {
+  id: string;
+  title: string;
+  sponsor: string;
+  placement: 'home_banner' | 'pre_roll' | 'between_rows' | 'adult_18';
+  imageUrl: string;
+  targetUrl: string;
+  active: boolean;
+  impressions: number;
+  clicks: number;
+  createdAt: string;
+}
+
+const adsList: AdItem[] = [
+  {
+    id: 'ad-1',
+    title: 'Tangaza Biashara Yako Kwenye KAMBO BRAND TV',
+    sponsor: 'KAMBO Ads',
+    placement: 'home_banner',
+    imageUrl: '',
+    targetUrl: 'https://www.whatsapp.com/',
+    active: true,
+    impressions: 1240,
+    clicks: 48,
+    createdAt: new Date().toISOString(),
+  },
+];
+
+interface AdminNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'promo' | 'release' | 'alert';
+  audience: 'all' | 'subscribers' | 'expired' | 'adult';
+  createdAt: string;
+}
+
+const notificationsList: AdminNotification[] = [
+  {
+    id: 'n-1',
+    title: 'Karibu KAMBO BRAND TV',
+    message: 'Filamu mpya za Bongo Movies, Series na Casting kwenye Smart TV sasa zipo tayari.',
+    type: 'release',
+    audience: 'all',
+    createdAt: new Date().toISOString(),
+  },
+];
+
+let appSettings = {
+  appName: 'KAMBO BRAND TV',
+  tagline: 'Movies, series, interviews and music in one place.',
+  adminDp: '',
+  appIcon: '',
+  announcement: '',
+  maintenance: false,
+  allowRegistration: true,
+  familyDefault: false,
+  castingEnabled: true,
+  adsEnabled: true,
+  paymentInfo: 'M-Pesa / Tigo Pesa / Airtel Money / HaloPesa (Lipa Namba inakuja hivi karibuni)',
+  lipaNumber: '',
+  whatsapp: 'https://www.whatsapp.com/',
+  instagram: 'https://www.instagram.com/',
+  tiktok: 'https://www.tiktok.com/',
+};
+
+interface CatalogItem {
+  id: string;
+  title: string;
+  category: string;
+  genre: string;
+  year: number;
+  rating: string;
+  quality: string;
+  duration?: string;
+  seasons?: string;
+  match?: string;
+  description: string;
+  thumbnail: string;
+  videoUrl: string;
+  subtitleUrl?: string;
+  subtitleLang?: string;
+  featured: boolean;
+  premium: boolean;
+  price?: number;
+  currency?: string;
+  adult?: boolean;
+  createdAt?: string;
+}
+
+const catalog: CatalogItem[] = [
+  // Movies
+  {
+    id: 'm1',
+    title: 'The Kambo Chronicles: Return of the Legend',
+    category: 'Films',
+    genre: 'Action / Thriller',
+    year: 2025,
+    rating: 'PG-13',
+    quality: '4K',
+    duration: '2h 15m',
+    match: '98% Match',
+    description: 'An elite operative uncovers a global conspiracy threatening the digital underworld, fighting to restore justice across borders.',
+    thumbnail: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80',
+    videoUrl: '',
+    featured: true,
+    premium: true,
+    price: 2000,
+    currency: 'TZS',
+  },
+  {
+    id: 'm2',
+    title: 'Savannah Gold',
+    category: 'Action Movies',
+    genre: 'Adventure / Drama',
+    year: 2024,
+    rating: 'TV-14',
+    quality: 'HD',
+    duration: '1h 50m',
+    match: '95% Match',
+    description: 'Two rival treasure hunters form an uneasy alliance to locate a legendary artifact hidden deep within the East African savannah.',
+    thumbnail: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: false,
+  },
+  {
+    id: 'm3',
+    title: 'Nairobi Midnight',
+    category: 'Romantic Movies',
+    genre: 'Crime / Romance',
+    year: 2025,
+    rating: 'TV-MA',
+    quality: '4K',
+    duration: '2h 02m',
+    match: '92% Match',
+    description: 'A brilliant detective navigates the neon-lit alleys of Nairobi to solve a high-profile art heist before dawn.',
+    thumbnail: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: true,
+    price: 1500,
+    currency: 'TZS',
+  },
+  {
+    id: 's1',
+    title: 'Swahili Empire: Rise of Kings',
+    category: 'Series',
+    genre: 'Historical Drama',
+    year: 2024,
+    rating: 'TV-MA',
+    quality: '4K',
+    seasons: '2 Seasons (18 Episodes)',
+    match: '99% Match',
+    description: 'Witness the magnificent trade networks, political intrigue, and legendary monarchs of the ancient East African coast.',
+    thumbnail: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&q=80',
+    videoUrl: '',
+    featured: true,
+    premium: true,
+    price: 2500,
+    currency: 'TZS',
+  },
+  {
+    id: 's2',
+    title: 'Silicon Savannah',
+    category: 'Series',
+    genre: 'Tech / Drama',
+    year: 2025,
+    rating: 'TV-14',
+    quality: 'HD',
+    seasons: '1 Season (8 Episodes)',
+    match: '94% Match',
+    description: 'Young visionary engineers race against venture capitalists and corporate giants to launch Africa’s most ambitious fintech revolution.',
+    thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: false,
+  },
+  {
+    id: 'b1',
+    title: 'Mtaa wa Dhahabu',
+    category: 'Bongo Movies',
+    genre: 'Swahili Drama / Romance',
+    year: 2025,
+    rating: 'TV-14',
+    quality: '4K',
+    duration: '1h 45m',
+    match: '97% Match',
+    description: 'Mapenzi, usaliti na mafanikio yanapogongana katika mtaa wenye shughuli nyingi jijini Dar es Salaam.',
+    thumbnail: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80',
+    videoUrl: '',
+    featured: true,
+    premium: true,
+    price: 2000,
+    currency: 'TZS',
+  },
+  {
+    id: 'b2',
+    title: 'Siri ya Familia',
+    category: 'Bongo Movies',
+    genre: 'Family / Drama',
+    year: 2024,
+    rating: 'PG',
+    quality: 'HD',
+    duration: '2h 10m',
+    match: '93% Match',
+    description: 'Urithi wa familia unapoleta mgogoro mkubwa, ukweli wa zamani unaanza kujitokeza wazi.',
+    thumbnail: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: false,
+  },
+  {
+    id: 'i1',
+    title: 'Studio Talk: Behind the Scenes',
+    category: 'Interviews',
+    genre: 'Talk Show / Exclusive',
+    year: 2026,
+    rating: 'PG',
+    quality: 'HD',
+    duration: '38m',
+    match: '94% Match',
+    description: 'Mazungumzo ya kina na waongozaji na wasanii wa filamu za Kitanzania.',
+    thumbnail: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: false,
+  },
+  {
+    id: 'mu1',
+    title: 'Kambo Vibes - Afrobeat Live Mix 2025',
+    category: 'Music',
+    genre: 'Afrobeat / Amapiano',
+    year: 2025,
+    rating: 'PG',
+    quality: '4K',
+    duration: '45m',
+    match: '99% Match',
+    description: 'The ultimate Amapiano and Afrobeat session featuring top East and West African DJs and live performances.',
+    thumbnail: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80',
+    videoUrl: '',
+    featured: true,
+    premium: false,
+  },
+  {
+    id: 'mu2',
+    title: 'Swahili Soul Session',
+    category: 'Music',
+    genre: 'R&B / Acoustic',
+    year: 2025,
+    rating: 'PG',
+    quality: 'HD',
+    duration: '1h 12m',
+    match: '96% Match',
+    description: 'Soothing coastal rhythms, acoustic guitar melodies, and soulful vocals recorded live in Zanzibar.',
+    thumbnail: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=800&q=80',
+    videoUrl: '',
+    featured: false,
+    premium: false,
+  }
+];
+
+// Auth API Routes
+app.post('/api/auth/register', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
+  const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const rawPass = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  if (rawName.length < 2 || rawName.length > 60) {
+    return res.status(400).json({ error: 'Name must be between 2 and 60 characters.' });
+  }
+  if (!EMAIL_RE.test(rawEmail) || rawEmail.length > 120) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+  if (rawPass.length < 6 || rawPass.length > 128) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  }
+  if (!appSettings.allowRegistration) {
+    return res.status(403).json({ error: 'New registrations are temporarily paused by Admin.' });
+  }
+  if (usersByEmail.has(rawEmail)) {
+    return res.status(409).json({ error: 'An account with this email already exists.' });
+  }
+
+  const { salt, hash } = hashPassword(rawPass);
+  const user: StoredUser = {
+    id: crypto.randomUUID(),
+    name: rawName,
+    email: rawEmail,
+    salt,
+    hash,
+    createdAt: new Date().toISOString(),
+    status: 'active',
+  };
+  usersByEmail.set(rawEmail, user);
+  const token = createSession(user);
+  return res.status(201).json({ user: publicUser(user), token });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const rawPass = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  if (!EMAIL_RE.test(rawEmail) || rawPass.length < 1 || rawPass.length > 128) {
+    return res.status(401).json({ error: 'Invalid email or password.' });
+  }
+  const user = usersByEmail.get(rawEmail);
+  if (!user || !verifyPassword(rawPass, user.salt, user.hash)) {
+    return res.status(401).json({ error: 'Invalid email or password.' });
+  }
+  if (user.status === 'suspended') {
+    return res.status(403).json({ error: 'Account suspended. Contact support.' });
+  }
+  const token = createSession(user);
+  return res.json({ user: publicUser(user), token });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const token = getBearerToken(req);
+  if (token) sessions.delete(token);
+  return res.json({ ok: true });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Not authenticated.' });
+  return res.json({ user: publicUser(user) });
+});
+
+function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Authentication required.' });
+  (req as express.Request & { user?: StoredUser }).user = user;
+  next();
+}
+
+// API Routes
+app.get('/api/catalog', requireAuth, (req, res) => {
+  const { category, search } = req.query;
+  let items = catalog;
+  if (category && category !== 'all') {
+    items = items.filter(item => item.category === category);
+  }
+  if (search && typeof search === 'string') {
+    const q = search.toLowerCase();
+    items = items.filter(item => 
+      item.title.toLowerCase().includes(q) || 
+      item.genre.toLowerCase().includes(q) ||
+      (item.description && item.description.toLowerCase().includes(q))
+    );
+  }
+  res.json(items);
+});
+
+app.get('/api/watchlist', requireAuth, (req, res) => {
+  const items = catalog.filter(item => watchlist.includes(item.id));
+  res.json(items);
+});
+
+app.post('/api/watchlist', requireAuth, (req, res) => {
+  const { id } = req.body;
+  if (!id) return res.status(400).json({ error: 'Missing item id' });
+  if (watchlist.includes(id)) {
+    watchlist = watchlist.filter(itemId => itemId !== id);
+  } else {
+    watchlist.push(id);
+  }
+  res.json({ success: true, watchlist });
+});
+
+app.get('/api/history', requireAuth, (req, res) => {
+  const historyWithDetails = watchHistory.map(h => ({
+    ...h,
+    item: catalog.find(c => c.id === h.id)
+  })).filter(h => h.item);
+  res.json(historyWithDetails);
+});
+
+app.post('/api/history', requireAuth, (req, res) => {
+  const { id, progress } = req.body;
+  if (!id) return res.status(400).json({ error: 'Missing item id' });
+  const existing = watchHistory.find(h => h.id === id);
+  if (existing) {
+    existing.progress = progress || existing.progress;
+    existing.updatedAt = new Date().toISOString();
+  } else {
+    watchHistory.unshift({ id, progress: progress || 0, updatedAt: new Date().toISOString() });
+  }
+  res.json({ success: true, watchHistory });
+});
+
+// AI Guide Bot endpoint using Gemini SDK
+app.post('/api/ai/chat', requireAuth, async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    if (!prompt) return res.status(400).json({ error: 'Prompt is required' });
+
+    if (!process.env.GEMINI_API_KEY) {
+      return res.json({
+        reply: "Hello! I am your KAMBO BRAND TV Guide. It looks like the GEMINI_API_KEY is not configured yet, but I recommend checking out 'The Kambo Chronicles' or 'Swahili Empire'!"
+      });
+    }
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              text: `You are Bot, the friendly, knowledgeable AI streaming guide for KAMBO BRAND TV. KAMBO BRAND TV features movies, series, Bongo movies (Swahili dramas), music videos, and live TV. Help the user discover shows, recommend what to watch based on their mood, or explain plots. User query: ${prompt}`
+            }
+          ]
+        }
+      ]
+    });
+
+    res.json({ reply: response.text || "Enjoy streaming on KAMBO BRAND TV!" });
+  } catch (error: any) {
+    console.error('AI Chat Error:', error);
+    res.status(500).json({ error: error.message || 'AI service error' });
+  }
+});
+
+// Viewer bootstrap endpoint (reflects live Admin uploads, 18+ items, categories, price plans, ads & notifications)
+app.get('/api/viewer/config', (_req, res) => {
+  res.json({
+    settings: appSettings,
+    categories: categories.filter(c => c.visible).map(c => c.name),
+    plans: pricePlans.filter(p => p.active),
+    ads: appSettings.adsEnabled ? adsList.filter(a => a.active) : [],
+    notifications: notificationsList,
+    customCatalog: catalog.filter(c => c.id.startsWith('v-') || !!c.adult),
+  });
+});
+
+// Serve uploaded media safely with nosniff
+app.use('/uploads', (_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+}, express.static(UPLOAD_DIR));
+
+// ==================== ADMIN AUTH & API ROUTES ====================
+app.get('/api/admin/auth/status', (_req, res) => {
+  const envAdmin = getEnvAdmin();
+  res.json({
+    needsSetup: !envAdmin && !claimedAdmin,
+    envConfigured: !!envAdmin,
+    openPreview: isAdminOpenPreview(),
+  });
+});
+
+app.post('/api/admin/auth/setup', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
+  if (getEnvAdmin() || claimedAdmin) {
+    return res.status(409).json({ error: 'Admin account is already configured.' });
+  }
+  const email = safeText(req.body?.email, 120).toLowerCase();
+  const name = safeText(req.body?.name, 60) || 'Admin';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid admin email.' });
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'Admin password must be at least 8 characters.' });
+  }
+  const { salt, hash } = hashPassword(password);
+  claimedAdmin = { email, name, salt, hash };
+  const token = createAdminSession(email, name);
+  return res.status(201).json({ admin: { email, name }, token });
+});
+
+app.post('/api/admin/auth/login', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  }
+  const email = safeText(req.body?.email, 120).toLowerCase();
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!EMAIL_RE.test(email) || password.length < 1 || password.length > 128) {
+    return res.status(401).json({ error: 'Invalid admin credentials.' });
+  }
+
+  const envAdmin = getEnvAdmin();
+  if (envAdmin) {
+    const emailOk = timingSafeStrEqual(email, envAdmin.email);
+    const passOk = timingSafeStrEqual(password, envAdmin.password);
+    if (!emailOk || !passOk) return res.status(401).json({ error: 'Invalid admin credentials.' });
+    const token = createAdminSession(envAdmin.email, envAdmin.name);
+    return res.json({ admin: { email: envAdmin.email, name: envAdmin.name }, token });
+  }
+
+  if (!claimedAdmin) {
+    return res.status(409).json({ error: 'Admin account not set up yet. Complete first-run setup.' });
+  }
+  const emailOk = timingSafeStrEqual(email, claimedAdmin.email);
+  const passOk = verifyPassword(password, claimedAdmin.salt, claimedAdmin.hash);
+  if (!emailOk || !passOk) return res.status(401).json({ error: 'Invalid admin credentials.' });
+  const token = createAdminSession(claimedAdmin.email, claimedAdmin.name);
+  return res.json({ admin: { email: claimedAdmin.email, name: claimedAdmin.name }, token });
+});
+
+app.post('/api/admin/auth/logout', (req, res) => {
+  const token = getBearerToken(req);
+  if (token) adminSessions.delete(token);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/auth/me', requireAdmin, (req, res) => {
+  const admin = (req as express.Request & { admin?: { email: string; name: string } }).admin!;
+  res.json({ admin: { email: admin.email, name: admin.name } });
+});
+
+// Dashboard stats
+app.get('/api/admin/stats', requireAdmin, (_req, res) => {
+  sweepExpiredSubscriptions();
+  const now = Date.now();
+  const users = Array.from(usersByEmail.values());
+  const activeSubs = users.filter(u => u.role === 'full_access' || (u.subscriptionEndsAt && new Date(u.subscriptionEndsAt).getTime() > now)).length;
+  const fullAccessUsers = users.filter(u => u.role === 'full_access').length;
+  const activeSessions = Array.from(sessions.values()).filter(s => s.expiresAt > now).length;
+  const withVideo = catalog.filter(c => !!c.videoUrl).length;
+  const adultCount = catalog.filter(c => !!c.adult || c.category === '18+').length;
+  const categoryBreakdown = [
+    ...categories.map(c => ({ name: c.name, count: catalog.filter(i => !i.adult && i.category === c.name).length })),
+    { name: '18+ Page', count: adultCount },
+  ];
+  res.json({
+    totalUsers: users.length,
+    activeSubscriptions: activeSubs,
+    fullAccessUsers,
+    autoEnderActive: true,
+    activeSessions,
+    totalContent: catalog.length,
+    videosConnected: withVideo,
+    adultCount,
+    premiumContent: catalog.filter(c => c.premium).length,
+    totalCategories: categories.length,
+    activePlans: pricePlans.filter(p => p.active).length,
+    activeAds: adsList.filter(a => a.active).length,
+    totalNotifications: notificationsList.length,
+    categoryBreakdown,
+    recentUsers: users
+      .slice()
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 5)
+      .map(publicUser),
+  });
+});
+
+// Upload Center: binary file upload to Cloudflare R2 (when configured) or local /uploads fallback
+app.post(
+  '/api/admin/upload',
+  requireAdmin,
+  express.raw({ type: ['video/*', 'image/*', 'text/vtt', 'application/octet-stream'], limit: '150mb' }),
+  async (req, res) => {
+    const rawName = typeof req.query?.filename === 'string' ? req.query.filename : 'file';
+    let ext = path.extname(rawName).toLowerCase();
+    if (!ext) {
+      const ct = String(req.headers['content-type'] || '').toLowerCase();
+      if (ct.includes('png')) ext = '.png';
+      else if (ct.includes('webp')) ext = '.webp';
+      else if (ct.includes('gif')) ext = '.gif';
+      else if (ct.includes('avif')) ext = '.avif';
+      else if (ct.includes('jpeg') || ct.includes('jpg')) ext = '.jpg';
+      else if (ct.includes('webm')) ext = '.webm';
+      else if (ct.includes('quicktime')) ext = '.mov';
+      else if (ct.includes('vtt')) ext = '.vtt';
+      else if (ct.includes('video')) ext = '.mp4';
+    }
+    if (!ALLOWED_UPLOAD_EXT.has(ext)) {
+      return res.status(400).json({ error: 'Unsupported file type. Allowed: mp4, webm, mov, m4v, mkv, jpg, png, webp, gif, vtt.' });
+    }
+    const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (!buf.length) return res.status(400).json({ error: 'Empty file upload.' });
+    const safeFile = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+
+    const r2 = getR2Config();
+    if (r2) {
+      try {
+        const client = new S3Client({
+          region: 'auto',
+          endpoint: r2.endpoint,
+          credentials: {
+            accessKeyId: r2.accessKeyId,
+            secretAccessKey: r2.secretAccessKey,
+          },
+        });
+        const key = `kambo-uploads/${safeFile}`;
+        await client.send(new PutObjectCommand({
+          Bucket: r2.bucket,
+          Key: key,
+          Body: buf,
+          ContentType: extToMime(ext),
+        }));
+        return res.status(201).json({
+          url: `${r2.publicUrl}/${key}`,
+          size: buf.length,
+          ext,
+          storage: 'r2',
+        });
+      } catch (err) {
+        console.error('R2 upload error:', err);
+        return res.status(502).json({ error: 'Cloudflare R2 upload failed. Check R2 credentials and bucket CORS.' });
+      }
+    }
+
+    const dest = path.resolve(UPLOAD_DIR, safeFile);
+    if (!dest.startsWith(UPLOAD_DIR + path.sep)) {
+      return res.status(400).json({ error: 'Invalid upload path.' });
+    }
+    fs.writeFileSync(dest, buf);
+    return res.status(201).json({
+      url: '/uploads/' + safeFile,
+      size: buf.length,
+      ext,
+      storage: 'local',
+    });
+  }
+);
+
+app.get('/api/admin/content', requireAdmin, (_req, res) => {
+  res.json({ items: catalog, categories: categories.map(c => c.name) });
+});
+
+app.post('/api/admin/content', requireAdmin, (req, res) => {
+  const title = safeText(req.body?.title, 120);
+  const rawCategory = safeText(req.body?.category, 60);
+  const isAdult = !!req.body?.adult || rawCategory === '18+';
+  const category = isAdult ? (rawCategory && rawCategory !== '18+' ? rawCategory : '18+ Adult') : rawCategory;
+
+  if (title.length < 2) return res.status(400).json({ error: 'Title must be at least 2 characters.' });
+  if (!category) return res.status(400).json({ error: 'Category is required.' });
+  if (!isAdult && !categories.some(c => c.name.toLowerCase() === category.toLowerCase())) {
+    categories.push({ id: 'cat-' + crypto.randomBytes(3).toString('hex'), name: category, visible: true });
+  }
+
+  const videoUrl = safeMediaUrl(req.body?.videoUrl);
+  const thumbnail = safeMediaUrl(req.body?.thumbnail);
+  const subtitleUrl = safeMediaUrl(req.body?.subtitleUrl);
+  if (req.body?.videoUrl && !videoUrl) return res.status(400).json({ error: 'Video URL must be https://, http://, or an uploaded file.' });
+  if (req.body?.thumbnail && !thumbnail) return res.status(400).json({ error: 'Poster URL must be https://, http://, or an uploaded image.' });
+  if (req.body?.subtitleUrl && !subtitleUrl) return res.status(400).json({ error: 'Subtitle URL must be https://, http://, or an uploaded .vtt file.' });
+
+  const yearNum = Number(req.body?.year);
+  const rawPrice = req.body?.price;
+  const priceNum = rawPrice === '' || rawPrice === null || rawPrice === undefined ? 0 : Number(rawPrice);
+  const price = Number.isFinite(priceNum) && priceNum > 0 ? Math.round(priceNum) : 0;
+  const currency = ['TZS', 'KES', 'USD'].includes(req.body?.currency) ? req.body.currency : 'TZS';
+  const item: CatalogItem = {
+    id: 'v-' + crypto.randomBytes(4).toString('hex'),
+    title,
+    category,
+    genre: safeText(req.body?.genre, 80) || (isAdult ? '18+ Thriller / Drama' : 'General'),
+    year: Number.isFinite(yearNum) && yearNum >= 1950 && yearNum <= 2100 ? Math.round(yearNum) : new Date().getFullYear(),
+    rating: isAdult ? '18+' : (safeText(req.body?.rating, 16) || 'PG-13'),
+    quality: ['360p', '480p', '720p', 'HD', '1080p', '4K'].includes(req.body?.quality) ? req.body.quality : 'HD',
+    duration: safeText(req.body?.duration, 32) || '',
+    description: safeText(req.body?.description, 1000) || '',
+    thumbnail,
+    videoUrl,
+    subtitleUrl,
+    subtitleLang: safeText(req.body?.subtitleLang, 10) || 'sw',
+    featured: !!req.body?.featured,
+    premium: price > 0,
+    price,
+    currency,
+    adult: isAdult,
+    createdAt: new Date().toISOString(),
+  };
+  catalog.unshift(item);
+  return res.status(201).json({ item });
+});
+
+app.put('/api/admin/content/:id', requireAdmin, (req, res) => {
+  const idx = catalog.findIndex(c => c.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Content item not found.' });
+  const existing = catalog[idx];
+
+  const nextVideo = req.body?.videoUrl !== undefined ? safeMediaUrl(req.body.videoUrl) : existing.videoUrl;
+  const nextThumb = req.body?.thumbnail !== undefined ? safeMediaUrl(req.body.thumbnail) : existing.thumbnail;
+  const nextSub = req.body?.subtitleUrl !== undefined ? safeMediaUrl(req.body.subtitleUrl) : (existing.subtitleUrl || '');
+  if (req.body?.videoUrl && !nextVideo) return res.status(400).json({ error: 'Video URL must be https://, http://, or an uploaded file.' });
+  if (req.body?.thumbnail && !nextThumb) return res.status(400).json({ error: 'Poster URL must be https://, http://, or an uploaded image.' });
+  if (req.body?.subtitleUrl && !nextSub) return res.status(400).json({ error: 'Subtitle URL must be https://, http://, or an uploaded .vtt file.' });
+
+  const nextAdult = req.body?.adult !== undefined ? !!req.body.adult : !!existing.adult;
+  const rawCat = req.body?.category !== undefined ? safeText(req.body.category, 60) : existing.category;
+  const nextCat = nextAdult ? (rawCat === '18+' ? '18+ Adult' : rawCat || '18+ Adult') : (rawCat || existing.category);
+  if (!nextAdult && nextCat && !categories.some(c => c.name.toLowerCase() === nextCat.toLowerCase())) {
+    categories.push({ id: 'cat-' + crypto.randomBytes(3).toString('hex'), name: nextCat, visible: true });
+  }
+  const yearNum = req.body?.year !== undefined ? Number(req.body.year) : existing.year;
+  let nextPrice = existing.price ?? (existing.premium ? 2000 : 0);
+  if (req.body?.price !== undefined) {
+    const rawP = req.body.price;
+    const numP = rawP === '' || rawP === null ? 0 : Number(rawP);
+    nextPrice = Number.isFinite(numP) && numP > 0 ? Math.round(numP) : 0;
+  }
+  const nextCurrency = req.body?.currency && ['TZS', 'KES', 'USD'].includes(req.body.currency) ? req.body.currency : (existing.currency || 'TZS');
+
+  const updated: CatalogItem = {
+    ...existing,
+    title: req.body?.title !== undefined ? safeText(req.body.title, 120) || existing.title : existing.title,
+    category: nextCat,
+    genre: req.body?.genre !== undefined ? safeText(req.body.genre, 80) : existing.genre,
+    year: Number.isFinite(yearNum) && yearNum >= 1950 && yearNum <= 2100 ? Math.round(yearNum) : existing.year,
+    rating: nextAdult ? '18+' : (req.body?.rating !== undefined ? safeText(req.body.rating, 16) : existing.rating),
+    quality: req.body?.quality && ['360p', '480p', '720p', 'HD', '1080p', '4K'].includes(req.body.quality) ? req.body.quality : existing.quality,
+    duration: req.body?.duration !== undefined ? safeText(req.body.duration, 32) : existing.duration,
+    description: req.body?.description !== undefined ? safeText(req.body.description, 1000) : existing.description,
+    thumbnail: nextThumb,
+    videoUrl: nextVideo,
+    subtitleUrl: nextSub,
+    subtitleLang: req.body?.subtitleLang !== undefined ? safeText(req.body.subtitleLang, 10) : existing.subtitleLang,
+    featured: req.body?.featured !== undefined ? !!req.body.featured : existing.featured,
+    premium: nextPrice > 0,
+    price: nextPrice,
+    currency: nextCurrency,
+    adult: nextAdult,
+  };
+  catalog[idx] = updated;
+  return res.json({ item: updated });
+});
+
+app.delete('/api/admin/content/:id', requireAdmin, (req, res) => {
+  const idx = catalog.findIndex(c => c.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Content item not found.' });
+  catalog.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
+// Platform Center: Categories (Create, Edit/Rename, Reorder, Toggle, Delete)
+app.get('/api/admin/categories', requireAdmin, (_req, res) => {
+  res.json({
+    categories: categories.map(c => ({
+      ...c,
+      count: catalog.filter(item => !item.adult && item.category === c.name).length,
+    })),
+  });
+});
+
+app.post('/api/admin/categories', requireAdmin, (req, res) => {
+  const name = safeText(req.body?.name, 48);
+  if (name.length < 2) return res.status(400).json({ error: 'Category name must be at least 2 characters.' });
+  if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    return res.status(409).json({ error: 'Category already exists.' });
+  }
+  const cat: CategoryItem = { id: 'cat-' + crypto.randomBytes(3).toString('hex'), name, visible: true };
+  categories.push(cat);
+  return res.status(201).json({ category: cat });
+});
+
+app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
+  const cat = categories.find(c => c.id === req.params.id || c.name === decodeURIComponent(req.params.id));
+  if (!cat) return res.status(404).json({ error: 'Category not found.' });
+  const oldName = cat.name;
+  if (req.body?.name !== undefined) {
+    const nextName = safeText(req.body.name, 48);
+    if (nextName.length < 2) return res.status(400).json({ error: 'Category name must be at least 2 characters.' });
+    if (categories.some(c => c.id !== cat.id && c.name.toLowerCase() === nextName.toLowerCase())) {
+      return res.status(409).json({ error: 'Another category already uses this name.' });
+    }
+    cat.name = nextName;
+    catalog.forEach(item => {
+      if (!item.adult && item.category === oldName) item.category = nextName;
+    });
+  }
+  if (req.body?.visible !== undefined) cat.visible = !!req.body.visible;
+  if (req.body?.move === 'up' || req.body?.move === 'down') {
+    const idx = categories.indexOf(cat);
+    const swap = req.body.move === 'up' ? idx - 1 : idx + 1;
+    if (swap >= 0 && swap < categories.length) {
+      [categories[idx], categories[swap]] = [categories[swap], categories[idx]];
+    }
+  }
+  return res.json({ category: cat });
+});
+
+app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
+  const target = decodeURIComponent(req.params.id);
+  const idx = categories.findIndex(c => c.id === target || c.name === target);
+  if (idx < 0) return res.status(404).json({ error: 'Category not found.' });
+  const name = categories[idx].name;
+  if (catalog.some(c => !c.adult && c.category === name)) {
+    return res.status(409).json({ error: 'Move or delete videos inside this category first.' });
+  }
+  categories.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
+// Users Page
+app.get('/api/admin/users', requireAdmin, (_req, res) => {
+  sweepExpiredSubscriptions();
+  const list = Array.from(usersByEmail.values())
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map(publicUser);
+  res.json({ users: list });
+});
+
+app.post('/api/admin/users', requireAdmin, (req, res) => {
+  const name = safeText(req.body?.name, 60);
+  const email = safeText(req.body?.email, 120).toLowerCase();
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const days = Number(req.body?.days) || 0;
+  const role: UserRole = ['user', 'full_access', 'admin'].includes(req.body?.role) ? req.body.role : 'user';
+  if (name.length < 2) return res.status(400).json({ error: 'Name must be at least 2 characters.' });
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (password.length < 6 || password.length > 128) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  if (usersByEmail.has(email)) return res.status(409).json({ error: 'User with this email already exists.' });
+  const { salt, hash } = hashPassword(password);
+  const user: StoredUser = {
+    id: crypto.randomUUID(),
+    name,
+    email,
+    salt,
+    hash,
+    createdAt: new Date().toISOString(),
+    role,
+    status: 'active',
+  };
+  if (days > 0) {
+    const clamped = Math.min(Math.round(days), 3650);
+    user.subscriptionEndsAt = new Date(Date.now() + clamped * 86400000).toISOString();
+    user.planName = safeText(req.body?.planName, 40) || 'Premium';
+    user.subTotalDays = clamped;
+  }
+  usersByEmail.set(email, user);
+  return res.status(201).json({ user: publicUser(user) });
+});
+
+app.put('/api/admin/users/:id', requireAdmin, (req, res) => {
+  const target = Array.from(usersByEmail.values()).find(u => u.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'User not found.' });
+  if (req.body?.role && ['user', 'full_access', 'admin'].includes(req.body.role)) {
+    target.role = req.body.role;
+  }
+  if (req.body?.status === 'suspended' || req.body?.status === 'active') {
+    target.status = req.body.status;
+    if (target.status === 'suspended') {
+      for (const [tk, sess] of sessions.entries()) {
+        if (sess.email === target.email) sessions.delete(tk);
+      }
+    }
+  }
+  const action = req.body?.action;
+  if (action === 'revoke' || req.body?.days === 0 || req.body?.days === '0') {
+    target.planName = '';
+    target.subscriptionEndsAt = null;
+    target.subTotalDays = 30;
+    target.expiredPlanName = '';
+    target.lastExpiredAt = null;
+  } else if (req.body?.days !== undefined && req.body?.days !== '') {
+    const daysRaw = Number(req.body.days);
+    if (!Number.isFinite(daysRaw) || daysRaw < 1 || daysRaw > 3650) {
+      return res.status(400).json({ error: 'Days must be between 1 and 3650.' });
+    }
+    const days = Math.round(daysRaw);
+    const now = Date.now();
+    const base = target.subscriptionEndsAt && new Date(target.subscriptionEndsAt).getTime() > now && action === 'extend'
+      ? new Date(target.subscriptionEndsAt).getTime()
+      : now;
+    const end = new Date(base + days * 86400000);
+    target.subscriptionEndsAt = end.toISOString();
+    target.planName = safeText(req.body?.planName, 40) || target.planName || (days <= 1 ? 'Day Pass' : days <= 7 ? 'Weekly' : days <= 31 ? 'Monthly' : days <= 93 ? 'Quarterly' : 'Premium');
+    target.subTotalDays = Math.max(days, Math.ceil((end.getTime() - now) / 86400000));
+    target.expiredPlanName = '';
+    target.lastExpiredAt = null;
+  } else if (req.body?.planName !== undefined && target.subscriptionEndsAt) {
+    target.planName = safeText(req.body.planName, 40) || target.planName;
+  }
+  return res.json({ user: publicUser(target) });
+});
+
+app.put('/api/admin/users/:id/status', requireAdmin, (req, res) => {
+  const target = Array.from(usersByEmail.values()).find(u => u.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'User not found.' });
+  target.status = req.body?.status === 'suspended' ? 'suspended' : 'active';
+  if (target.status === 'suspended') {
+    for (const [tk, sess] of sessions.entries()) {
+      if (sess.email === target.email) sessions.delete(tk);
+    }
+  }
+  return res.json({ user: publicUser(target) });
+});
+
+app.put('/api/admin/users/:id/subscription', requireAdmin, (req, res) => {
+  const target = Array.from(usersByEmail.values()).find(u => u.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'User not found.' });
+  const daysRaw = Number(req.body?.days);
+  const action = req.body?.action;
+  if (action === 'revoke' || daysRaw === 0) {
+    target.planName = '';
+    target.subscriptionEndsAt = null;
+    target.subTotalDays = 30;
+    target.expiredPlanName = '';
+    target.lastExpiredAt = null;
+    return res.json({ user: publicUser(target) });
+  }
+  if (!Number.isFinite(daysRaw) || daysRaw < 1 || daysRaw > 3650) {
+    return res.status(400).json({ error: 'Days must be between 1 and 3650.' });
+  }
+  const days = Math.round(daysRaw);
+  const now = Date.now();
+  const base = target.subscriptionEndsAt && new Date(target.subscriptionEndsAt).getTime() > now && action === 'extend'
+    ? new Date(target.subscriptionEndsAt).getTime()
+    : now;
+  const end = new Date(base + days * 86400000);
+  target.subscriptionEndsAt = end.toISOString();
+  target.planName = safeText(req.body?.planName, 40) || (days <= 1 ? 'Day Pass' : days <= 7 ? 'Weekly' : days <= 31 ? 'Monthly' : days <= 93 ? 'Quarterly' : 'Premium');
+  target.subTotalDays = Math.max(days, Math.ceil((end.getTime() - now) / 86400000));
+  target.expiredPlanName = '';
+  target.lastExpiredAt = null;
+  return res.json({ user: publicUser(target) });
+});
+
+app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
+  const target = Array.from(usersByEmail.values()).find(u => u.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'User not found.' });
+  usersByEmail.delete(target.email);
+  for (const [tk, sess] of sessions.entries()) {
+    if (sess.email === target.email) sessions.delete(tk);
+  }
+  return res.json({ ok: true });
+});
+
+// Price Center: Plans CRUD
+app.get('/api/admin/plans', requireAdmin, (_req, res) => {
+  res.json({ plans: pricePlans, paymentInfo: appSettings.paymentInfo, lipaNumber: appSettings.lipaNumber });
+});
+
+app.post('/api/admin/plans', requireAdmin, (req, res) => {
+  const name = safeText(req.body?.name, 60);
+  const days = Number(req.body?.days);
+  const price = Number(req.body?.price);
+  if (name.length < 2) return res.status(400).json({ error: 'Plan name must be at least 2 characters.' });
+  if (!Number.isFinite(days) || days < 1 || days > 3650) return res.status(400).json({ error: 'Days must be 1–3650.' });
+  if (!Number.isFinite(price) || price < 0 || price > 100000000) return res.status(400).json({ error: 'Invalid price.' });
+  const plan: PricePlan = {
+    id: 'p-' + crypto.randomBytes(4).toString('hex'),
+    name,
+    days: Math.round(days),
+    price: Math.round(price),
+    currency: ['TZS', 'USD', 'KES'].includes(req.body?.currency) ? req.body.currency : 'TZS',
+    quality: ['HD', '4K', 'Full HD'].includes(req.body?.quality) ? req.body.quality : 'HD',
+    devices: Math.min(Math.max(Number(req.body?.devices) || 1, 1), 10),
+    badge: safeText(req.body?.badge, 24),
+    description: safeText(req.body?.description, 200),
+    active: req.body?.active !== false,
+  };
+  pricePlans.push(plan);
+  return res.status(201).json({ plan });
+});
+
+app.put('/api/admin/plans/:id', requireAdmin, (req, res) => {
+  const plan = pricePlans.find(p => p.id === req.params.id);
+  if (!plan) return res.status(404).json({ error: 'Plan not found.' });
+  if (req.body?.name !== undefined) plan.name = safeText(req.body.name, 60) || plan.name;
+  if (req.body?.days !== undefined && Number.isFinite(Number(req.body.days)) && Number(req.body.days) >= 1) {
+    plan.days = Math.min(Math.round(Number(req.body.days)), 3650);
+  }
+  if (req.body?.price !== undefined && Number.isFinite(Number(req.body.price)) && Number(req.body.price) >= 0) {
+    plan.price = Math.round(Number(req.body.price));
+  }
+  if (req.body?.currency && ['TZS', 'USD', 'KES'].includes(req.body.currency)) plan.currency = req.body.currency;
+  if (req.body?.quality && ['HD', '4K', 'Full HD'].includes(req.body.quality)) plan.quality = req.body.quality;
+  if (req.body?.devices !== undefined) plan.devices = Math.min(Math.max(Number(req.body.devices) || 1, 1), 10);
+  if (req.body?.badge !== undefined) plan.badge = safeText(req.body.badge, 24);
+  if (req.body?.description !== undefined) plan.description = safeText(req.body.description, 200);
+  if (req.body?.active !== undefined) plan.active = !!req.body.active;
+  return res.json({ plan });
+});
+
+app.delete('/api/admin/plans/:id', requireAdmin, (req, res) => {
+  const idx = pricePlans.findIndex(p => p.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Plan not found.' });
+  pricePlans.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
+// Public Render Health Check
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    status: appSettings.maintenance ? 'maintenance' : 'healthy',
+    r2Configured: !!getR2Config(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// App Health Center
+app.get('/api/admin/health', requireAdmin, (_req, res) => {
+  const mem = process.memoryUsage();
+  const now = Date.now();
+  let uploadBytes = 0;
+  let uploadCount = 0;
+  try {
+    for (const f of fs.readdirSync(UPLOAD_DIR)) {
+      const st = fs.statSync(path.join(UPLOAD_DIR, f));
+      if (st.isFile()) { uploadCount++; uploadBytes += st.size; }
+    }
+  } catch {}
+  const missingVideo = catalog.filter(c => !c.videoUrl);
+  const missingThumb = catalog.filter(c => !c.thumbnail);
+  res.json({
+    status: appSettings.maintenance ? 'maintenance' : 'healthy',
+    uptimeSec: Math.round(process.uptime()),
+    nodeVersion: process.version,
+    platform: process.platform,
+    memoryMB: {
+      rss: Math.round(mem.rss / 1048576),
+      heapUsed: Math.round(mem.heapUsed / 1048576),
+      heapTotal: Math.round(mem.heapTotal / 1048576),
+    },
+    sessions: {
+      users: Array.from(sessions.values()).filter(s => s.expiresAt > now).length,
+      admins: Array.from(adminSessions.values()).filter(s => s.expiresAt > now).length,
+    },
+    uploads: { count: uploadCount, totalMB: +(uploadBytes / 1048576).toFixed(2) },
+    services: {
+      expressApi: true,
+      viewerRoute: fs.existsSync(viewerHtmlDev),
+      adminRoute: fs.existsSync(adminHtmlDev),
+      adminPath: '/' + SECRET_ADMIN_PATH,
+      geminiAiKey: !!process.env.GEMINI_API_KEY,
+      adminAuthLocked: !isAdminOpenPreview(),
+      r2Storage: !!getR2Config(),
+    },
+    catalogHealth: {
+      total: catalog.length,
+      readyVideos: catalog.length - missingVideo.length,
+      missingVideoCount: missingVideo.length,
+      missingPosterCount: missingThumb.length,
+      adultCount: catalog.filter(c => !!c.adult).length,
+    },
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Ads & Notification Center
+app.get('/api/admin/ads', requireAdmin, (_req, res) => {
+  res.json({ ads: adsList });
+});
+
+app.post('/api/admin/ads', requireAdmin, (req, res) => {
+  const title = safeText(req.body?.title, 120);
+  const sponsor = safeText(req.body?.sponsor, 60) || 'Sponsor';
+  if (title.length < 2) return res.status(400).json({ error: 'Ad title must be at least 2 characters.' });
+  const imageUrl = safeMediaUrl(req.body?.imageUrl);
+  const targetUrl = safeHttpUrl(req.body?.targetUrl);
+  if (req.body?.imageUrl && !imageUrl) return res.status(400).json({ error: 'Invalid image URL.' });
+  if (req.body?.targetUrl && !targetUrl) return res.status(400).json({ error: 'Target link must start with https:// or http://.' });
+  const placement = ['home_banner', 'pre_roll', 'between_rows', 'adult_18'].includes(req.body?.placement) ? req.body.placement : 'home_banner';
+  const ad: AdItem = {
+    id: 'ad-' + crypto.randomBytes(4).toString('hex'),
+    title,
+    sponsor,
+    placement,
+    imageUrl,
+    targetUrl,
+    active: req.body?.active !== false,
+    impressions: 0,
+    clicks: 0,
+    createdAt: new Date().toISOString(),
+  };
+  adsList.unshift(ad);
+  return res.status(201).json({ ad });
+});
+
+app.put('/api/admin/ads/:id', requireAdmin, (req, res) => {
+  const ad = adsList.find(a => a.id === req.params.id);
+  if (!ad) return res.status(404).json({ error: 'Ad not found.' });
+  if (req.body?.title !== undefined) ad.title = safeText(req.body.title, 120) || ad.title;
+  if (req.body?.sponsor !== undefined) ad.sponsor = safeText(req.body.sponsor, 60) || ad.sponsor;
+  if (req.body?.placement && ['home_banner', 'pre_roll', 'between_rows', 'adult_18'].includes(req.body.placement)) {
+    ad.placement = req.body.placement;
+  }
+  if (req.body?.imageUrl !== undefined) ad.imageUrl = safeMediaUrl(req.body.imageUrl);
+  if (req.body?.targetUrl !== undefined) ad.targetUrl = safeHttpUrl(req.body.targetUrl);
+  if (req.body?.active !== undefined) ad.active = !!req.body.active;
+  return res.json({ ad });
+});
+
+app.delete('/api/admin/ads/:id', requireAdmin, (req, res) => {
+  const idx = adsList.findIndex(a => a.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Ad not found.' });
+  adsList.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
+app.get('/api/admin/notifications', requireAdmin, (_req, res) => {
+  res.json({ notifications: notificationsList, announcement: appSettings.announcement });
+});
+
+app.post('/api/admin/notifications', requireAdmin, (req, res) => {
+  const title = safeText(req.body?.title, 100);
+  const message = safeText(req.body?.message, 400);
+  if (title.length < 2 || message.length < 2) {
+    return res.status(400).json({ error: 'Title and message are required.' });
+  }
+  const type = ['info', 'promo', 'release', 'alert'].includes(req.body?.type) ? req.body.type : 'info';
+  const audience = ['all', 'subscribers', 'expired', 'adult'].includes(req.body?.audience) ? req.body.audience : 'all';
+  const note: AdminNotification = {
+    id: 'n-' + crypto.randomBytes(4).toString('hex'),
+    title,
+    message,
+    type,
+    audience,
+    createdAt: new Date().toISOString(),
+  };
+  notificationsList.unshift(note);
+  if (req.body?.pinAnnouncement) {
+    appSettings.announcement = `${title}: ${message}`.slice(0, 400);
+  }
+  return res.status(201).json({ notification: note });
+});
+
+app.delete('/api/admin/notifications/:id', requireAdmin, (req, res) => {
+  const idx = notificationsList.findIndex(n => n.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Notification not found.' });
+  notificationsList.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
+// Platform Center: General Settings
+app.get('/api/admin/settings', requireAdmin, (_req, res) => {
+  res.json({ settings: appSettings });
+});
+
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const body = req.body || {};
+  appSettings = {
+    appName: body.appName !== undefined ? safeText(body.appName, 60) || appSettings.appName : appSettings.appName,
+    tagline: body.tagline !== undefined ? safeText(body.tagline, 160) : appSettings.tagline,
+    adminDp: body.adminDp !== undefined ? safeMediaUrl(body.adminDp) : appSettings.adminDp,
+    appIcon: body.appIcon !== undefined ? safeMediaUrl(body.appIcon) : appSettings.appIcon,
+    announcement: body.announcement !== undefined ? safeText(body.announcement, 400) : appSettings.announcement,
+    maintenance: body.maintenance !== undefined ? !!body.maintenance : appSettings.maintenance,
+    allowRegistration: body.allowRegistration !== undefined ? !!body.allowRegistration : appSettings.allowRegistration,
+    familyDefault: body.familyDefault !== undefined ? !!body.familyDefault : appSettings.familyDefault,
+    castingEnabled: body.castingEnabled !== undefined ? !!body.castingEnabled : appSettings.castingEnabled,
+    adsEnabled: body.adsEnabled !== undefined ? !!body.adsEnabled : appSettings.adsEnabled,
+    paymentInfo: body.paymentInfo !== undefined ? safeText(body.paymentInfo, 200) : appSettings.paymentInfo,
+    lipaNumber: body.lipaNumber !== undefined ? safeText(body.lipaNumber, 40) : appSettings.lipaNumber,
+    whatsapp: body.whatsapp !== undefined ? safeHttpUrl(body.whatsapp) : appSettings.whatsapp,
+    instagram: body.instagram !== undefined ? safeHttpUrl(body.instagram) : appSettings.instagram,
+    tiktok: body.tiktok !== undefined ? safeHttpUrl(body.tiktok) : appSettings.tiktok,
+  };
+  return res.json({ settings: appSettings });
+});
+
+// PWA Manifests, Service Worker & Static Public Assets (Admin & Viewer)
+const publicDir = path.resolve(process.cwd(), 'public');
+app.get('/firebase-applet-config.json', (_req, res) => {
+  try {
+    const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    const disk = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
+    const merged = {
+      ...disk,
+      projectId: (process.env.FIREBASE_PROJECT_ID || disk.projectId || '').trim(),
+      appId: (process.env.FIREBASE_APP_ID || disk.appId || '').trim(),
+      apiKey: (process.env.FIREBASE_API_KEY || disk.apiKey || '').trim(),
+      authDomain: (process.env.FIREBASE_AUTH_DOMAIN || disk.authDomain || '').trim(),
+      firestoreDatabaseId: (process.env.FIREBASE_DATABASE_ID || disk.firestoreDatabaseId || '').trim(),
+      storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || disk.storageBucket || '').trim(),
+      messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || disk.messagingSenderId || '').trim(),
+    };
+    return res.json(merged);
+  } catch {
+    return res.status(404).json({ error: 'Firebase config not found.' });
+  }
+});
+
+app.get('/admin-sw.js', (_req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache');
+  const adminSw = path.join(publicDir, 'admin-sw.js');
+  if (fs.existsSync(adminSw)) {
+    res.sendFile(adminSw);
+  } else {
+    res.sendFile(path.join(publicDir, 'sw.js'));
+  }
+});
+
+app.get('/sw.js', (_req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Service-Worker-Allowed', '/');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(publicDir, 'sw.js'));
+});
+app.use(express.static(publicDir));
+
+const pwaIconsList = (customUrl?: string) => {
+  const list: Array<{ src: string; sizes: string; type: string; purpose: string }> = [
+    { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ];
+  const clean = customUrl ? safeMediaUrl(customUrl) : '';
+  if (clean && !clean.endsWith('.svg')) {
+    const type = clean.endsWith('.webp') ? 'image/webp' : clean.endsWith('.jpg') || clean.endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
+    list.unshift({ src: clean, sizes: '512x512', type, purpose: 'any' });
+  }
+  return list;
+};
+
+app.get(['/admin-manifest.webmanifest', '/manifest.webmanifest'], (_req, res) => {
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  const isAdminRoot = APP_MODE === 'admin';
+  const startPath = isAdminRoot ? '/' : ('/' + SECRET_ADMIN_PATH);
+  res.json({
+    id: startPath,
+    name: 'KAMBO BRAND ADMIN',
+    short_name: 'Kambo Admin',
+    description: 'Dedicated Admin Studio for KAMBO BRAND TV',
+    start_url: startPath,
+    scope: startPath,
+    display: 'standalone',
+    theme_color: '#0c0913',
+    background_color: '#0c0913',
+    icons: pwaIconsList(appSettings.adminDp || appSettings.appIcon),
+  });
+});
+
+app.get('/viewer-manifest.webmanifest', (_req, res) => {
+  const name = appSettings.appName || 'KAMBO BRAND TV';
+  const shortName = name.length <= 12 ? name : 'Kambo TV';
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  res.json({
+    id: '/',
+    name,
+    short_name: shortName,
+    description: appSettings.tagline || 'Movies, series, interviews and music in one place.',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    theme_color: '#11101a',
+    background_color: '#11101a',
+    icons: pwaIconsList(appSettings.appIcon),
+  });
+});
+
+// App Entry Points
+const adminHtmlDev = path.resolve(process.cwd(), 'admin.html');
+const adminHtmlDist = path.resolve(process.cwd(), 'dist', 'admin.html');
+const viewerHtmlDev = path.resolve(process.cwd(), 'index.html');
+const viewerHtmlDist = path.resolve(process.cwd(), 'dist', 'index.html');
+
+async function startServer() {
+  const adminRoutes = [
+    '/' + SECRET_ADMIN_PATH, '/' + SECRET_ADMIN_PATH + '/', '/' + SECRET_ADMIN_PATH + '/*'
+  ];
+
+  const sendAdmin = (_req: express.Request, res: express.Response) => {
+    const target = process.env.NODE_ENV === 'production' && fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev;
+    res.sendFile(target);
+  };
+
+  const sendViewer = (_req: express.Request, res: express.Response) => {
+    const target = process.env.NODE_ENV === 'production' && fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev;
+    res.sendFile(target);
+  };
+
+  // Block /admin so nobody can access admin studio via '/admin'
+  app.get(['/admin', '/admin/', '/admin/*'], (_req, res) => {
+    res.status(404).send('Not Found');
+  });
+
+  // Explicit admin routes always resolve directly to Admin Studio via secret 10-char slug
+  app.get(adminRoutes, sendAdmin);
+
+  // Explicit viewer routes always resolve directly to Viewer App
+  app.get(['/viewer', '/viewer/', '/viewer/*'], sendViewer);
+
+  if (process.env.NODE_ENV !== 'production') {
+    if (APP_MODE === 'admin') {
+      app.get(['/', '/index.html'], sendAdmin);
+    } else {
+      app.get(['/', '/index.html'], sendViewer);
+    }
+    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(process.cwd(), 'dist');
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath, { index: false }));
+    }
+    if (APP_MODE === 'admin') {
+      app.get('*', sendAdmin);
+    } else {
+      app.get('*', sendViewer);
+    }
+  }
+
+  app.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`KAMBO BRAND TV Viewer running on http://localhost:${PORT} (Admin: /${SECRET_ADMIN_PATH})`);
+
+    const pingTarget = process.env.RENDER_EXTERNAL_URL || process.env.APP_URL || '';
+    if (pingTarget && !pingTarget.includes('localhost') && !pingTarget.includes('127.0.0.1')) {
+      setInterval(() => {
+        const url = `${pingTarget.replace(/\/+$/, '')}/api/health`;
+        const client = url.startsWith('https') ? https : http;
+        client.get(url, (res) => {
+          res.on('data', () => {});
+        }).on('error', () => {});
+      }, 10 * 60 * 1000).unref();
+    }
+  });
+}
+
+startServer();
