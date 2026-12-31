@@ -917,7 +917,7 @@ function AdminApp(){
         const catWithCounts=catList.map(c=>({...c,count:itList.filter(m=>!m.adult&&m.category===c.name).length}));
         const breakdown=catWithCounts.map(c=>({name:c.name,count:c.count}));
         breakdown.push({name:"18+ Page",count:itList.filter(m=>!!m.adult).length});
-        const defSet={appName:"Kambo Brand Tv",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:"",supportEmail:"support@kambobrandtv.com",supportPhone:"",supportHours:"Mon–Sun · 08:00 – 22:00 EAT",supportAddress:"Dar es Salaam, Tanzania",supportNote:"",privacyText:"",termsText:""};
+        const defSet={appName:"Kambo Brand Tv",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",harakaPayEnabled:true,harakaPayMerchantName:"Kambo Brand Tv",lipaNumber:"",paymentInfo:"HarakaPay Mobile Money (M-Pesa / Mixx by Yas / Airtel Money / HaloPesa)",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:"",supportEmail:"support@kambobrandtv.com",supportPhone:"",supportHours:"Mon–Sun · 08:00 – 22:00 EAT",supportAddress:"Dar es Salaam, Tanzania",supportNote:"",privacyText:"",termsText:"",termsOfUseText:""};
         setFbNeedsSeed(!pub.settings&&catList.length===0&&itList.length===0);
         const st={
           totalUsers:usrList.length,
@@ -1377,8 +1377,9 @@ function AdminApp(){
     const em=settings?.supportEmail||"support@kambobrandtv.com";
     const privSw=`1. Taarifa Tunazokusanya\n${nm} hukusanya jina lako, barua pepe na taarifa za usajili ili kukuwezesha kuingia kwenye akaunti na kufurahia huduma ya filamu, series na muziki.\n\n2. Matumizi ya Taarifa\nTaarifa zako hutumika kusimamia akaunti yako, muda wa kifurushi, maktaba yako (My Library) na kukutumia taarifa muhimu za huduma.\n\n3. Usalama wa Data\nHatugawi wala kuuza taarifa zako binafsi kwa wahusika wengine. Mawasiliano yote yanalindwa kwa itifaki salama (HTTPS).\n\n4. Mawasiliano\nKwa maswali kuhusu faragha wasiliana nasi kupitia ${em}.`;
     const termsSw=`1. Kukubali Masharti\nKwa kutumia ${nm}, unakubali kufuata masharti haya ya huduma na sheria zote zinazotumika.\n\n2. Akaunti & Vifurushi\nAkaunti moja ni kwa matumizi yako binafsi. Muda wa kifurushi huisha kiotomatiki baada ya siku ulizolipia kuisha.\n\n3. Maudhui & Haki Miliki\nVideo, sauti na picha zote ndani ya ${nm} ni kwa ajili ya kutazama mtandaoni tu. Hairuhusiwi kupakua kinyume cha sheria au kusambaza upya kibiashara.\n\n4. Sehemu ya 18+\nMaudhui ya 18+ ni kwa watazamaji wenye umri wa miaka 18 na kuendelea pekee. Wazazi wanaweza kuwasha Family Mode kwenye mipangilio.\n\n5. Mawasiliano\nKwa msaada wa kiufundi au malipo wasiliana nasi kupitia ${em}.`;
-    setSettings(old=>old?({...old,privacyText:old.privacyText||privSw,termsText:old.termsText||termsSw}):old);
-    say(x("Muundo wa Privacy & Terms umejazwa — hakiki kisha Hifadhi.","Privacy & Terms template filled — review and Save."));
+    const useSw=`1. Matumizi Yanayokubalika (Acceptable Use)\nHuduma ya ${nm} ni kwa matumizi binafsi yasiyo ya kibiashara. Huruhusiwi kurekodi skrini, kupakua kinyume cha ruhusa, au kushiriki akaunti moja kwa vifaa vingi kupita mpango wako.\n\n2. Usalama wa Akaunti\nUnawajibika kulinda neno lako la siri na kuhakikisha kifaa chako hakitumiwi vibaya.\n\n3. Maudhui ya Jamii & 18+\nHairuhusiwi kuruhusu watoto kutazama maudhui ya 18+. Tumia Family Mode kulinda familia.\n\n4. Ukiukaji wa Masharti\nUkiukaji wowote unaweza kusababisha akaunti kusimamishwa bila taarifa. Wasiliana na ${em} kwa ufafanuzi.`;
+    setSettings(old=>old?({...old,privacyText:old.privacyText||privSw,termsText:old.termsText||termsSw,termsOfUseText:old.termsOfUseText||useSw}):old);
+    say(x("Muundo wa Privacy, Terms & Terms of Use umejazwa — hakiki kisha Hifadhi.","Privacy, Terms & Terms of Use template filled — review and Save."));
   };
 
   const filteredItems=useMemo(()=>{
@@ -1725,11 +1726,22 @@ function AdminApp(){
         </div>
 
         ${settings&&html`<form className="panel" style=${{maxWidth:"760px"}} onSubmit=${e=>saveSettings(e)}>
-          <div className="panel-h"><h3>${x("Njia za Malipo & Lipa Namba","Payment Channels & Checkout Info")}</h3></div>
-          <div className="form-2">
-            <div className="field"><label>${x("Namba ya Malipo / Lipa Namba","Lipa Namba / Merchant ID")}</label><input value=${settings.lipaNumber||""} onChange=${e=>setSettings({...settings,lipaNumber:e.target.value})} placeholder=${x("Mfano: 558899 (M-Pesa / Tigo Pesa)","e.g. 558899 (Mobile Money / Merchant)")}/></div>
-            <div className="field"><label>${x("Maelezo ya Malipo","Payment Note")}</label><input value=${settings.paymentInfo} onChange=${e=>setSettings({...settings,paymentInfo:e.target.value})}/></div>
+          <div className="panel-h">
+            <div>
+              <h3>${x("HarakaPay Gateway & Njia za Malipo","HarakaPay Gateway & Payment Channels")}</h3>
+              <small style=${{color:"var(--muted)",fontSize:"12px"}}>${x("Malipo ya moja kwa moja ya M-Pesa, Mixx by Yas, Airtel Money & HaloPesa kupitia HarakaPay.","Direct mobile money USSD/STK Push via HarakaPay (M-Pesa, Mixx by Yas, Airtel Money, HaloPesa).")}</small>
+            </div>
+            <span className=${"st "+(health?.services?.harakaPayConfigured?"ok":"warn")}>${health?.services?.harakaPayConfigured?x("HarakaPay API Tayari","HarakaPay API Ready"):x("Weka HARAKAPAY_API_KEY","Set HARAKAPAY_API_KEY")}</span>
           </div>
+          <div className="set-row" style=${{marginBottom:"12px"}}>
+            <div><b>${x("Washa Malipo ya HarakaPay","Enable HarakaPay Checkout")}</b><small>${x("Ruhusu watazamaji walipie vifurushi na filamu moja kwa moja kwa simu.","Let viewers pay for plans & movies directly with Tanzanian mobile money.")}</small></div>
+            <button type="button" className="sw" role="switch" aria-checked=${settings.harakaPayEnabled!==false} onClick=${()=>setSettings({...settings,harakaPayEnabled:settings.harakaPayEnabled===false})}><i/></button>
+          </div>
+          <div className="form-2">
+            <div className="field"><label>${x("Jina la Biashara (HarakaPay Merchant)","HarakaPay Merchant Name")}</label><input value=${settings.harakaPayMerchantName||""} onChange=${e=>setSettings({...settings,harakaPayMerchantName:e.target.value})} placeholder="Kambo Brand Tv" maxLength=${80}/></div>
+            <div className="field"><label>${x("Namba ya Malipo / Lipa Namba (Hiari)","Lipa Namba / Merchant ID (Fallback)")}</label><input value=${settings.lipaNumber||""} onChange=${e=>setSettings({...settings,lipaNumber:e.target.value})} placeholder=${x("Mfano: 558899 (M-Pesa / Mixx)","e.g. 558899 (Mobile Money / Merchant)")}/></div>
+          </div>
+          <div className="field"><label>${x("Maelezo ya Malipo","Payment Note")}</label><input value=${settings.paymentInfo||""} onChange=${e=>setSettings({...settings,paymentInfo:e.target.value})}/></div>
           <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi Taarifa za Malipo","Save Payment Details")}</button>
         </form>`}
       </div>`}
@@ -1752,6 +1764,7 @@ function AdminApp(){
             ${[
               ["Firebase Firestore",!!health.services.firebaseFirestore],
               ["Cloudflare R2 Storage",!!health.services.r2Storage],
+              ["HarakaPay Payment Gateway",!!health.services.harakaPayConfigured],
               ["Express API Server",health.services.expressApi],
               ["Viewer App (/)",health.services.viewerRoute],
               ["Admin Studio ("+(health.services.adminPath||"Secret URL")+")",health.services.adminRoute],
@@ -1896,8 +1909,8 @@ function AdminApp(){
         ${settings&&html`<form className="panel" onSubmit=${e=>saveSettings(e)}>
           <div className="panel-h">
             <div>
-              <h3>${x("Sera ya Faragha & Vigezo na Masharti (Privacy & Terms)","Privacy Policy & Terms and Conditions")}</h3>
-              <small style=${{color:"var(--muted)",fontSize:"12px"}}>${x("Maandishi haya huonekana moja kwa moja kwenye kurasa za Privacy Policy na Terms za Viewer App.","Displayed directly inside the Viewer App Privacy Policy and Terms & Conditions pages.")}</small>
+              <h3>${x("Sera ya Faragha, Masharti & Terms of Use","Privacy Policy, Terms & Terms of Use")}</h3>
+              <small style=${{color:"var(--muted)",fontSize:"12px"}}>${x("Kila ukurasa hufunguka kwenye ukurasa kamili mweusi (#000) wenye maandishi meupe (#fff) ndani ya Viewer App.","Each document opens as a dedicated full-page black screen (#000) with crisp white text (#fff) in the Viewer App.")}</small>
             </div>
             <button type="button" className="btn btn-sec btn-sm" onClick=${applyLegalTemplate}><${I} n="description"/>${x("Jaza Mfano (Template)","Fill Starter Template")}</button>
           </div>
@@ -1907,9 +1920,13 @@ function AdminApp(){
           </div>
           <div className="field">
             <label>${x("Vigezo na Masharti (Terms & Conditions)","Terms & Conditions")} <span className="meta-inline">(${(settings.termsText||"").length}/8000)</span></label>
-            <textarea className="legal-area" value=${settings.termsText||""} onChange=${e=>setSettings({...settings,termsText:e.target.value})} maxLength=${8000} placeholder=${x("Andika vigezo na masharti ya matumizi...","Write your Terms & Conditions here...")}/>
+            <textarea className="legal-area" value=${settings.termsText||""} onChange=${e=>setSettings({...settings,termsText:e.target.value})} maxLength=${8000} placeholder=${x("Andika vigezo na masharti...","Write your Terms & Conditions here...")}/>
           </div>
-          <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi Privacy & Terms","Save Privacy & Terms")}</button>
+          <div className="field">
+            <label>${x("Masharti ya Matumizi (Terms of Use — Ukurasa Tofauti)","Terms of Use (Separate Page)")} <span className="meta-inline">(${(settings.termsOfUseText||"").length}/8000)</span></label>
+            <textarea className="legal-area" value=${settings.termsOfUseText||""} onChange=${e=>setSettings({...settings,termsOfUseText:e.target.value})} maxLength=${8000} placeholder=${x("Andika masharti ya matumizi ya Kambo Brand Tv...","Write your Terms of Use here...")}/>
+          </div>
+          <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi Kurasa za Sheria","Save Legal Pages")}</button>
         </form>`}
       </div>`}
     </main>

@@ -160,13 +160,14 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll(['appName', 'tagline', 'maintenance', 'allowRegistration', 'requireAuthForCatalog', 'defaultPlanDays', 'adminDp', 'appIcon', 'updatedAt'])
-        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'defaultPreviewSeconds', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'supportEmail', 'supportPhone', 'supportHours', 'supportAddress', 'supportNote', 'privacyText', 'termsText', 'updatedAt'])
+        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'defaultPreviewSeconds', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'harakaPayEnabled', 'harakaPayMerchantName', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'supportEmail', 'supportPhone', 'supportHours', 'supportAddress', 'supportNote', 'privacyText', 'termsText', 'termsOfUseText', 'updatedAt'])
         && data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60
         && data.tagline is string && data.tagline.size() <= 160
         && data.maintenance is bool
         && data.allowRegistration is bool
         && (!('castingEnabled' in data) || data.castingEnabled is bool)
         && (!('adsEnabled' in data) || data.adsEnabled is bool)
+        && (!('harakaPayEnabled' in data) || data.harakaPayEnabled is bool)
         && data.requireAuthForCatalog is bool
         && (data.defaultPlanDays is int || data.defaultPlanDays is float) && data.defaultPlanDays >= 1 && data.defaultPlanDays <= 3650
         && (!('defaultPreviewSeconds' in data) || ((data.defaultPreviewSeconds is int || data.defaultPreviewSeconds is float) && data.defaultPreviewSeconds >= 1 && data.defaultPreviewSeconds <= 3600))
@@ -174,6 +175,7 @@ service cloud.firestore {
         && data.appIcon is string && data.appIcon.size() <= 1024
         && isOptStr(data, 'lipaNumber', 60)
         && isOptStr(data, 'paymentInfo', 200)
+        && isOptStr(data, 'harakaPayMerchantName', 80)
         && isOptStr(data, 'whatsapp', 300)
         && isOptStr(data, 'instagram', 300)
         && isOptStr(data, 'tiktok', 300)
@@ -185,6 +187,7 @@ service cloud.firestore {
         && isOptStr(data, 'supportNote', 600)
         && isOptStr(data, 'privacyText', 8000)
         && isOptStr(data, 'termsText', 8000)
+        && isOptStr(data, 'termsOfUseText', 8000)
         && data.updatedAt is timestamp;
     }
 

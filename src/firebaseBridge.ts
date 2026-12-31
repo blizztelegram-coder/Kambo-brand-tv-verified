@@ -259,6 +259,8 @@ export async function fetchPublicState() {
           appIcon: String(rawSettings.appIcon || ''),
           lipaNumber: String(rawSettings.lipaNumber || ''),
           paymentInfo: String(rawSettings.paymentInfo || ''),
+          harakaPayEnabled: rawSettings.harakaPayEnabled !== false,
+          harakaPayMerchantName: String(rawSettings.harakaPayMerchantName || ''),
           whatsapp: String(rawSettings.whatsapp || ''),
           instagram: String(rawSettings.instagram || ''),
           tiktok: String(rawSettings.tiktok || ''),
@@ -270,6 +272,7 @@ export async function fetchPublicState() {
           supportNote: String(rawSettings.supportNote || ''),
           privacyText: String(rawSettings.privacyText || ''),
           termsText: String(rawSettings.termsText || ''),
+          termsOfUseText: String(rawSettings.termsOfUseText || ''),
         }
       : null;
 
@@ -592,6 +595,8 @@ export async function saveSettingsFirestore(input: Record<string, unknown>) {
       appIcon: str(input.appIcon ?? prev.appIcon ?? '', 1024),
       lipaNumber: str(input.lipaNumber ?? prev.lipaNumber ?? '', 60),
       paymentInfo: str(input.paymentInfo ?? prev.paymentInfo ?? '', 200),
+      harakaPayEnabled: input.harakaPayEnabled !== undefined ? Boolean(input.harakaPayEnabled) : prev.harakaPayEnabled !== false,
+      harakaPayMerchantName: str(input.harakaPayMerchantName ?? prev.harakaPayMerchantName ?? '', 80),
       whatsapp: str(input.whatsapp ?? prev.whatsapp ?? '', 300),
       instagram: str(input.instagram ?? prev.instagram ?? '', 300),
       tiktok: str(input.tiktok ?? prev.tiktok ?? '', 300),
@@ -603,6 +608,7 @@ export async function saveSettingsFirestore(input: Record<string, unknown>) {
       supportNote: str(input.supportNote ?? prev.supportNote ?? '', 600),
       privacyText: str(input.privacyText ?? prev.privacyText ?? '', 8000),
       termsText: str(input.termsText ?? prev.termsText ?? '', 8000),
+      termsOfUseText: str(input.termsOfUseText ?? prev.termsOfUseText ?? '', 8000),
       updatedAt: serverTimestamp(),
     };
     await setDoc(ref, merged);

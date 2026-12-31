@@ -390,6 +390,13 @@
           "type": "string",
           "maxLength": 200
         },
+        "harakaPayEnabled": {
+          "type": "boolean"
+        },
+        "harakaPayMerchantName": {
+          "type": "string",
+          "maxLength": 80
+        },
         "whatsapp": {
           "type": "string",
           "maxLength": 300
@@ -431,6 +438,10 @@
           "maxLength": 8000
         },
         "termsText": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "termsOfUseText": {
           "type": "string",
           "maxLength": 8000
         },

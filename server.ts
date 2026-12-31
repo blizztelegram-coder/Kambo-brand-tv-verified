@@ -8,6 +8,12 @@ import https from 'https';
 import { GoogleGenAI } from '@google/genai';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
+import {
+  normalizeTzPhone,
+  detectTzNetwork,
+  isHarakaPaidStatus,
+  isHarakaFailedStatus,
+} from './src/harakaPayHelpers.ts';
 
 dotenv.config();
 
@@ -218,6 +224,59 @@ async function getGoogleCerts(): Promise<Record<string, string>> {
   const maxAgeMs = m ? Math.min(Number(m[1]), 21600) * 1000 : 3600 * 1000;
   googleCertCache = { certs, expiresAt: now + Math.max(60_000, maxAgeMs) };
   return certs;
+}
+
+let FIREBASE_DATABASE_ID = (process.env.FIREBASE_DATABASE_ID || '').trim();
+if (!FIREBASE_DATABASE_ID) {
+  try {
+    const fbCfg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+    if (fbCfg && typeof fbCfg.firestoreDatabaseId === 'string') FIREBASE_DATABASE_ID = fbCfg.firestoreDatabaseId.trim();
+  } catch {
+    FIREBASE_DATABASE_ID = '(default)';
+  }
+}
+
+async function verifyFirebaseUserToken(token: string): Promise<{ uid: string; email: string; name: string } | null> {
+  if (!token || !FIREBASE_PROJECT_ID) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const header = JSON.parse(decodeBase64Url(parts[0]).toString('utf8')) as { alg?: string; kid?: string };
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    let certs = await getGoogleCerts();
+    let pem = certs[header.kid];
+    if (!pem) {
+      googleCertCache.expiresAt = 0;
+      certs = await getGoogleCerts();
+      pem = certs[header.kid];
+    }
+    if (!pem) return null;
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${parts[0]}.${parts[1]}`);
+    verifier.end();
+    const sig = decodeBase64Url(parts[2]);
+    if (!verifier.verify(pem, sig)) return null;
+
+    const payload = JSON.parse(decodeBase64Url(parts[1]).toString('utf8')) as {
+      iss?: string;
+      aud?: string;
+      exp?: number;
+      iat?: number;
+      sub?: string;
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+    };
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) return null;
+    if (payload.aud !== FIREBASE_PROJECT_ID) return null;
+    if (!payload.sub || typeof payload.exp !== 'number' || payload.exp <= nowSec) return null;
+    if (typeof payload.iat === 'number' && payload.iat > nowSec + 300) return null;
+    const email = (payload.email || '').trim().toLowerCase();
+    return { uid: payload.sub, email, name: (payload.name || email.split('@')[0] || 'Viewer').trim() };
+  } catch {
+    return null;
+  }
 }
 
 async function verifyFirebaseAdminToken(token: string): Promise<{ email: string; name: string } | null> {
@@ -449,8 +508,10 @@ let appSettings = {
   castingEnabled: true,
   adsEnabled: true,
   defaultPreviewSeconds: 10,
-  paymentInfo: 'M-Pesa / Tigo Pesa / Airtel Money / HaloPesa (Lipa Namba inakuja hivi karibuni)',
+  paymentInfo: 'HarakaPay Mobile Money (M-Pesa / Mixx / Airtel Money / HaloPesa) & Lipa Namba',
   lipaNumber: '',
+  harakaPayEnabled: true,
+  harakaPayMerchantName: 'Kambo Brand Tv',
   whatsapp: 'https://www.whatsapp.com/',
   instagram: 'https://www.instagram.com/',
   tiktok: 'https://www.tiktok.com/',
@@ -461,6 +522,7 @@ let appSettings = {
   supportNote: 'Wasiliana nasi muda wowote kwa msaada wa akaunti, malipo au maoni.',
   privacyText: '',
   termsText: '',
+  termsOfUseText: '',
   brandUpdatedAt: '',
 };
 
@@ -626,6 +688,348 @@ app.post('/api/history', requireAuth, (req, res) => {
     watchHistory.unshift({ id, progress: progress || 0, updatedAt: new Date().toISOString() });
   }
   res.json({ success: true, watchHistory });
+});
+
+// ==================== HARAKAPAY PAYMENT GATEWAY ====================
+interface HarakaPaymentTx {
+  orderId: string;
+  gatewayRef: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  kind: 'plan' | 'movie';
+  targetId: string;
+  targetName: string;
+  days: number;
+  amount: number;
+  currency: string;
+  phone: string;
+  network: string;
+  status: 'pending' | 'completed' | 'failed';
+  checkoutUrl: string;
+  message: string;
+  fulfilled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const harakaTransactions = new Map<string, HarakaPaymentTx>();
+const unlockedMoviesByUser = new Map<string, Set<string>>();
+
+async function resolveViewerIdentity(req: express.Request): Promise<{ userId: string; email: string; name: string; expressUser?: StoredUser } | null> {
+  const sessUser = getSessionUser(req);
+  if (sessUser) {
+    return { userId: sessUser.id, email: sessUser.email, name: sessUser.name, expressUser: sessUser };
+  }
+  const bearer = getBearerToken(req);
+  if (bearer && bearer.split('.').length === 3) {
+    const fbUser = await verifyFirebaseUserToken(bearer);
+    if (fbUser) {
+      return { userId: fbUser.uid, email: fbUser.email || fbUser.uid, name: fbUser.name };
+    }
+  }
+  return null;
+}
+
+async function fetchPublicFirestoreDoc(collectionName: string, docId: string): Promise<Record<string, unknown> | null> {
+  if (!FIREBASE_PROJECT_ID || !/^[a-zA-Z0-9_-]{1,128}$/.test(docId)) return null;
+  const dbId = FIREBASE_DATABASE_ID || '(default)';
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/${encodeURIComponent(dbId)}/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    const raw = (await r.json()) as { fields?: Record<string, Record<string, unknown>> };
+    if (!raw.fields) return null;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(raw.fields)) {
+      if ('stringValue' in v) out[k] = v.stringValue;
+      else if ('integerValue' in v) out[k] = Number(v.integerValue);
+      else if ('doubleValue' in v) out[k] = Number(v.doubleValue);
+      else if ('booleanValue' in v) out[k] = Boolean(v.booleanValue);
+      else if ('arrayValue' in v) {
+        const vals = (v.arrayValue as { values?: Array<Record<string, unknown>> })?.values || [];
+        out[k] = vals.map(x => ('stringValue' in x ? x.stringValue : ''));
+      }
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function fulfillHarakaTransaction(tx: HarakaPaymentTx) {
+  if (tx.fulfilled) return;
+  tx.fulfilled = true;
+  if (tx.kind === 'movie') {
+    const key = tx.userEmail || tx.userId;
+    if (key) {
+      let set = unlockedMoviesByUser.get(key);
+      if (!set) { set = new Set(); unlockedMoviesByUser.set(key, set); }
+      set.add(String(tx.targetId));
+    }
+  } else if (tx.kind === 'plan' && tx.days > 0) {
+    const targetUser = (tx.userEmail && usersByEmail.get(tx.userEmail.toLowerCase())) ||
+      Array.from(usersByEmail.values()).find(u => u.id === tx.userId);
+    if (targetUser) {
+      const now = Date.now();
+      const base = targetUser.subscriptionEndsAt && new Date(targetUser.subscriptionEndsAt).getTime() > now
+        ? new Date(targetUser.subscriptionEndsAt).getTime()
+        : now;
+      const end = new Date(base + tx.days * 86400000);
+      targetUser.subscriptionEndsAt = end.toISOString();
+      targetUser.planName = tx.targetName || targetUser.planName || 'Premium';
+      targetUser.subTotalDays = Math.max(tx.days, Math.ceil((end.getTime() - now) / 86400000));
+      targetUser.expiredPlanName = '';
+      targetUser.lastExpiredAt = null;
+    }
+  }
+}
+
+app.get('/api/payments/unlocked', async (req, res) => {
+  const viewer = await resolveViewerIdentity(req);
+  if (!viewer) return res.status(401).json({ error: 'Authentication required.' });
+  const key = viewer.email || viewer.userId;
+  const movieIds = Array.from(unlockedMoviesByUser.get(key) || []);
+  return res.json({ unlockedMovies: movieIds, user: viewer.expressUser ? publicUser(viewer.expressUser) : null });
+});
+
+app.post('/api/payments/harapay/initiate', async (req, res) => {
+  const viewer = await resolveViewerIdentity(req);
+  if (!viewer) return res.status(401).json({ error: 'Sign in first to continue with payment.' });
+  if (appSettings.harakaPayEnabled === false) {
+    return res.status(403).json({ error: 'HarakaPay payments are currently paused by Admin.' });
+  }
+
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return res.status(429).json({ error: 'Too many payment requests. Please wait a moment.' });
+  }
+
+  const kind = req.body?.kind === 'movie' ? 'movie' : 'plan';
+  const targetId = safeText(req.body?.targetId, 128);
+  const phone255 = normalizeTzPhone(req.body?.phone);
+  if (!targetId) return res.status(400).json({ error: 'Missing plan or movie selection.' });
+  if (!phone255) {
+    return res.status(400).json({ error: 'Enter a valid Tanzanian mobile money number (e.g. 0712345678 or 255712345678).' });
+  }
+
+  let targetName = '';
+  let amount = 0;
+  let currency = 'TZS';
+  let days = 0;
+
+  if (kind === 'plan') {
+    const memPlan = pricePlans.find(p => p.id === targetId && p.active);
+    if (memPlan) {
+      targetName = memPlan.name;
+      amount = Math.round(Number(memPlan.price) || 0);
+      currency = memPlan.currency || 'TZS';
+      days = memPlan.days;
+    } else {
+      const fbPlan = await fetchPublicFirestoreDoc('plans', targetId);
+      if (fbPlan && fbPlan.active !== false) {
+        targetName = safeText(fbPlan.name, 60) || 'Subscription';
+        amount = Math.round(Number(fbPlan.price) || 0);
+        const feats = Array.isArray(fbPlan.features) ? fbPlan.features : [];
+        currency = String(feats[0] || 'TZS');
+        days = Math.max(1, Math.round(Number(fbPlan.days) || 30));
+      }
+    }
+    if (!targetName || amount <= 0) {
+      return res.status(404).json({ error: 'Selected subscription plan not found or inactive.' });
+    }
+  } else {
+    const memMovie = catalog.find(c => String(c.id) === targetId);
+    if (memMovie) {
+      targetName = memMovie.title;
+      amount = Math.round(Number(memMovie.price) > 0 ? Number(memMovie.price) : (memMovie.premium ? 2000 : 0));
+      currency = memMovie.currency || 'TZS';
+    } else {
+      const fbMovie = await fetchPublicFirestoreDoc('content', targetId);
+      if (fbMovie) {
+        targetName = safeText(fbMovie.title, 120) || 'Movie';
+        amount = Math.round(Number(fbMovie.price) || 0);
+        currency = 'TZS';
+      }
+    }
+    if (!targetName || amount <= 0) {
+      return res.status(404).json({ error: 'Paid movie not found or does not require purchase.' });
+    }
+  }
+
+  const apiKey = (process.env.HARAKAPAY_API_KEY || '').trim();
+  const appId = (process.env.HARAKAPAY_APP_ID || '').trim();
+  if (!apiKey) {
+    return res.status(503).json({
+      code: 'HARAKAPAY_NOT_CONFIGURED',
+      error: 'HarakaPay API key haijawekwa kwenye Server Secrets (weka HARAKAPAY_API_KEY). Tumia Lipa Namba au wasiliana na Admin.',
+    });
+  }
+
+  const orderId = `KMB-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  const network = detectTzNetwork(phone255);
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.get('host') || 'localhost:3000';
+  const origin = (process.env.APP_URL || `${proto}://${host}`).replace(/\/+$/, '');
+  const endpoint = (process.env.HARAKAPAY_API_URL || 'https://harakapay.net/api/v1/collect').trim();
+
+  try {
+    const payload = {
+      ...(appId ? { appId } : {}),
+      orderId,
+      reference: orderId,
+      amount: String(amount),
+      currency,
+      phone: phone255,
+      network,
+      payer_name: viewer.name,
+      payer_email: viewer.email,
+      description: `${appSettings.harakaPayMerchantName || appSettings.appName}: ${targetName}`,
+      callBackUrl: `${origin}/#/subscription`,
+      notifyUrl: `${origin}/api/payments/harapay/webhook`,
+    };
+    const gwRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'X-API-Key': apiKey,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
+    const gwData = (await gwRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!gwRes.ok) {
+      return res.status(502).json({
+        error: safeText(gwData.message || gwData.error || 'HarakaPay gateway rejected the payment request.', 240),
+      });
+    }
+
+    const gatewayRef = safeText(gwData.transactionId || gwData.transaction_id || gwData.reference || gwData.id || orderId, 120);
+    const checkoutUrl = safeHttpUrl(gwData.checkoutUrl || gwData.checkout_url || gwData.payment_url || gwData.url);
+    const completed = isHarakaPaidStatus(gwData.status || gwData.payment_status);
+    const nowIso = new Date().toISOString();
+    const tx: HarakaPaymentTx = {
+      orderId,
+      gatewayRef,
+      userId: viewer.userId,
+      userEmail: viewer.email,
+      userName: viewer.name,
+      kind,
+      targetId,
+      targetName,
+      days,
+      amount,
+      currency,
+      phone: phone255,
+      network,
+      status: completed ? 'completed' : 'pending',
+      checkoutUrl,
+      message: safeText(gwData.message, 200) || `USSD push imetumwa kwenda ${phone255} (${network}). Weka PIN kuthibitisha malipo.`,
+      fulfilled: false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    if (tx.status === 'completed') fulfillHarakaTransaction(tx);
+    harakaTransactions.set(orderId, tx);
+
+    return res.status(201).json({
+      ok: true,
+      orderId: tx.orderId,
+      gatewayRef: tx.gatewayRef,
+      status: tx.status,
+      checkoutUrl: tx.checkoutUrl,
+      network: tx.network,
+      phone: tx.phone,
+      amount: tx.amount,
+      currency: tx.currency,
+      targetName: tx.targetName,
+      message: tx.message,
+      user: viewer.expressUser ? publicUser(viewer.expressUser) : null,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Network error reaching HarakaPay.';
+    return res.status(502).json({ error: `HarakaPay connection failed: ${safeText(msg, 180)}` });
+  }
+});
+
+app.get('/api/payments/harapay/status/:orderId', async (req, res) => {
+  const viewer = await resolveViewerIdentity(req);
+  if (!viewer) return res.status(401).json({ error: 'Authentication required.' });
+  const tx = harakaTransactions.get(String(req.params.orderId || '').trim());
+  if (!tx) return res.status(404).json({ error: 'Payment order not found.' });
+  if (tx.userId !== viewer.userId && tx.userEmail !== viewer.email) {
+    return res.status(403).json({ error: 'Access denied.' });
+  }
+
+  const apiKey = (process.env.HARAKAPAY_API_KEY || '').trim();
+  const statusBase = (process.env.HARAKAPAY_STATUS_URL || 'https://harakapay.net/api/v1/status').trim().replace(/\/+$/, '');
+  if (tx.status === 'pending' && apiKey) {
+    try {
+      const checkRes = await fetch(`${statusBase}/${encodeURIComponent(tx.gatewayRef || tx.orderId)}`, {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${apiKey}`, 'X-API-Key': apiKey },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (checkRes.ok) {
+        const body = (await checkRes.json().catch(() => ({}))) as Record<string, unknown>;
+        const stRaw = body.status ?? body.payment_status ?? (body.data as Record<string, unknown> | undefined)?.status;
+        if (isHarakaPaidStatus(stRaw)) {
+          tx.status = 'completed';
+          tx.updatedAt = new Date().toISOString();
+          fulfillHarakaTransaction(tx);
+        } else if (isHarakaFailedStatus(stRaw)) {
+          tx.status = 'failed';
+          tx.message = safeText(body.message, 200) || 'Payment failed or was cancelled.';
+          tx.updatedAt = new Date().toISOString();
+        }
+      }
+    } catch {}
+  }
+
+  return res.json({
+    orderId: tx.orderId,
+    status: tx.status,
+    kind: tx.kind,
+    targetId: tx.targetId,
+    targetName: tx.targetName,
+    amount: tx.amount,
+    currency: tx.currency,
+    network: tx.network,
+    days: tx.days,
+    message: tx.message,
+    unlockedMovies: Array.from(unlockedMoviesByUser.get(viewer.email || viewer.userId) || []),
+    user: viewer.expressUser ? publicUser(viewer.expressUser) : null,
+  });
+});
+
+app.post('/api/payments/harapay/webhook', (req, res) => {
+  const secret = (process.env.HARAKAPAY_WEBHOOK_SECRET || '').trim();
+  if (secret) {
+    const provided = String(
+      req.headers['x-harapay-signature'] ||
+      req.headers['x-webhook-secret'] ||
+      req.headers.authorization?.replace(/^Bearer\s+/i, '') ||
+      ''
+    ).trim();
+    if (!provided || !timingSafeStrEqual(provided, secret)) {
+      return res.status(401).json({ error: 'Invalid webhook signature.' });
+    }
+  }
+  const orderId = safeText(req.body?.orderId || req.body?.reference || req.body?.order_id, 128);
+  const rawStatus = req.body?.status ?? req.body?.payment_status;
+  if (!orderId) return res.status(400).json({ error: 'Missing orderId.' });
+  const tx = harakaTransactions.get(orderId);
+  if (!tx) return res.status(404).json({ error: 'Order not found.' });
+  if (isHarakaPaidStatus(rawStatus)) {
+    tx.status = 'completed';
+    tx.updatedAt = new Date().toISOString();
+    fulfillHarakaTransaction(tx);
+  } else if (isHarakaFailedStatus(rawStatus)) {
+    tx.status = 'failed';
+    tx.updatedAt = new Date().toISOString();
+  }
+  return res.json({ ok: true, orderId: tx.orderId, status: tx.status });
 });
 
 // AI Guide Bot endpoint using Gemini SDK
@@ -1179,7 +1583,13 @@ app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
 
 // Price Center: Plans CRUD
 app.get('/api/admin/plans', requireAdmin, (_req, res) => {
-  res.json({ plans: pricePlans, paymentInfo: appSettings.paymentInfo, lipaNumber: appSettings.lipaNumber });
+  res.json({
+    plans: pricePlans,
+    paymentInfo: appSettings.paymentInfo,
+    lipaNumber: appSettings.lipaNumber,
+    harakaPayEnabled: appSettings.harakaPayEnabled,
+    harakaPayMerchantName: appSettings.harakaPayMerchantName,
+  });
 });
 
 app.post('/api/admin/plans', requireAdmin, (req, res) => {
@@ -1297,6 +1707,7 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       adminRoute: fs.existsSync(adminHtmlDev),
       adminPath: '/' + SECRET_ADMIN_PATH,
       geminiAiKey: !!process.env.GEMINI_API_KEY,
+      harakaPayConfigured: !!process.env.HARAKAPAY_API_KEY,
       adminAuthLocked: !isAdminOpenPreview(),
       r2Storage: !!r2Cfg,
       r2Bucket: r2Cfg ? r2Cfg.bucket : '',
@@ -1479,6 +1890,8 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
       : appSettings.defaultPreviewSeconds,
     paymentInfo: body.paymentInfo !== undefined ? safeText(body.paymentInfo, 200) : appSettings.paymentInfo,
     lipaNumber: body.lipaNumber !== undefined ? safeText(body.lipaNumber, 40) : appSettings.lipaNumber,
+    harakaPayEnabled: body.harakaPayEnabled !== undefined ? !!body.harakaPayEnabled : appSettings.harakaPayEnabled,
+    harakaPayMerchantName: body.harakaPayMerchantName !== undefined ? safeText(body.harakaPayMerchantName, 80) : appSettings.harakaPayMerchantName,
     whatsapp: body.whatsapp !== undefined ? safeHttpUrl(body.whatsapp) : appSettings.whatsapp,
     instagram: body.instagram !== undefined ? safeHttpUrl(body.instagram) : appSettings.instagram,
     tiktok: body.tiktok !== undefined ? safeHttpUrl(body.tiktok) : appSettings.tiktok,
@@ -1489,6 +1902,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     supportNote: body.supportNote !== undefined ? safeText(body.supportNote, 600) : appSettings.supportNote,
     privacyText: body.privacyText !== undefined ? safeText(body.privacyText, 8000) : appSettings.privacyText,
     termsText: body.termsText !== undefined ? safeText(body.termsText, 8000) : appSettings.termsText,
+    termsOfUseText: body.termsOfUseText !== undefined ? safeText(body.termsOfUseText, 8000) : appSettings.termsOfUseText,
     brandUpdatedAt: (nameChanged || iconChanged) ? new Date().toISOString() : appSettings.brandUpdatedAt,
   };
   if ((nameChanged || iconChanged) && !skipNotify) {

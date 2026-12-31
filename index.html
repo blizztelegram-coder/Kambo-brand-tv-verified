@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/pwa-192x192.png">
 <title>Kambo Brand Tv</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 <style>
@@ -57,10 +57,18 @@
   padding: 10px 14px;
   border-radius: 24px;
 }
-.kh-actions { display: flex; align-items: center; gap: 6px; justify-self: end; }
-.kh .get-app-btn { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px; border-radius: 14px; background: linear-gradient(135deg,#ff0000,#ff2a4b); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(145,70,214,.38); }
-.kh .get-app-btn .material-icons-round { font-size: 15px; }
-@media(max-width:300px){ .kh .get-app-btn span:last-child { display: none; } .kh .get-app-btn { padding: 0 8px; } }
+.kh-actions { display: flex; align-items: center; gap: 6px; justify-self: end; flex: none; }
+.kh .get-app-btn { display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px; border-radius: 13px; background: linear-gradient(135deg,#ff1424,#cc0014); color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 16px rgba(220,20,35,.38); border: 1px solid rgba(255,140,150,.35); }
+.kh .get-app-btn .material-icons-round { font-size: 16px; }
+@media(max-width:480px){
+  .kh-bar { padding: 8px 10px; gap: 5px; }
+  .kh-actions { gap: 4px; }
+  .kh .kh-icon { width: 36px; height: 36px; border-radius: 12px; }
+  .kh .kh-logo { width: 26px; height: 26px; }
+  .kh .kh-brand { gap: 6px; padding: 2px; }
+  .kh .kh-name { font-size: 13px; letter-spacing: .01em; }
+  .kh .get-app-btn { padding: 0 8px; font-size: 11px; height: 34px; border-radius: 11px; gap: 3px; }
+}
 
 .kh button {
   font: inherit;
@@ -171,7 +179,7 @@
   .kh button { transition: none; }
 }
 
-body{margin:0;background:linear-gradient(160deg,#1b0308 0%,#090305 55%,#1d0308 100%);color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:linear-gradient(160deg,#180409 0%,#080306 55%,#1b040a 100%);color:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box}a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 .kh.cats{position:static;padding-top:0}.cats .kh-nav{border-radius:20px}.kh.cats ul{gap:6px;padding:4px}.kh.cats .kh-pill{min-height:32px;padding:0 16px;font-size:12px;border-radius:16px}.kh{transition:transform .3s}.kh.off{transform:translateY(-110%)}.kh:has(:focus-visible){transform:none}
@@ -203,17 +211,17 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .fib-acts { display: flex; align-items: center; gap: 8px; flex: none; }
 main,footer{max-width:1120px;margin:0 auto;padding:0 14px}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-h2{font-size:16px;display:flex;justify-content:space-between;margin:28px 0 12px}h2 a{font-size:13px;color:#ff0000}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px}
-.hero{position:relative}.slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;border-radius:20px;padding:12px 16px 32px;display:flex;flex-direction:column;justify-content:flex-end}
-.slide h3{font-size:22px;margin:0 0 2px}.slide p{margin:0 0 6px;color:#ddd5ea;font-size:13px}.slide .cta{padding:7px 18px;font-size:13px}@media(min-width:768px){.slide{aspect-ratio:21/9;padding:24px 28px 40px}.slide h3{font-size:34px}}
-.cta{background:#ff0000;border-radius:14px;padding:12px 22px;font-weight:600;align-self:flex-start;display:inline-block}
+h2{font-family:"Outfit","Plus Jakarta Sans",sans-serif;font-size:clamp(19px,2.4vw,22px);font-weight:800;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}h2 a{font-family:"Plus Jakarta Sans",sans-serif;font-size:13.5px;font-weight:700;color:#ff4555}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:13px}
+.hero{position:relative}.slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;border-radius:22px;padding:16px 18px 34px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(255,255,255,.1)}
+.slide h3{font-family:"Outfit","Plus Jakarta Sans",sans-serif;font-size:clamp(22px,4.5vw,28px);font-weight:800;letter-spacing:-.02em;margin:0 0 4px}.slide p{margin:0 0 8px;color:#e4dceb;font-size:13.5px;font-weight:500}.slide .cta{padding:8px 18px;font-size:13.5px}@media(min-width:768px){.slide{aspect-ratio:21/9;padding:28px 32px 44px}.slide h3{font-size:36px}}
+.cta{background:linear-gradient(135deg,#ff1826,#cc0012);border-radius:14px;padding:11px 20px;font-size:14px;font-weight:700;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 20px rgba(220,20,35,.28)}
 .dots{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center}.dots button{width:24px;height:32px;padding:0;display:grid;place-items:center}.dots button::before{content:'';width:7px;height:7px;border-radius:7px;background:#fff6}.dots .on::before{width:18px;background:#ff0000}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.latest>:nth-child(n+5){display:none}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.latest>:nth-child(n+5){display:none}
 .card{display:block;scroll-snap-align:start;min-width:0;transition:transform .2s}.card:hover{transform:translateY(-3px)}
-.art{position:relative;aspect-ratio:2/3;border-radius:18px;display:grid;place-items:end center;text-align:center;padding:10px;font-weight:800}.art .play{align-self:center}
-.card p{margin:7px 2px 0;font-size:13px;font-weight:600}.card small{color:#aaa2b5;margin-left:2px}
-.badge{position:absolute;top:8px;left:8px;background:#ff0000;border-radius:8px;padding:2px 7px;font-size:10px}
+.art{position:relative;aspect-ratio:2/3;border-radius:18px;display:grid;place-items:end center;text-align:center;padding:10px;font-family:"Outfit","Plus Jakarta Sans",sans-serif;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 24px rgba(0,0,0,.38)}.art .play{align-self:center}
+.card p{margin:8px 2px 2px;font-size:14px;font-weight:700;line-height:1.3}.card small{font-size:12px;color:#b8afc4;margin-left:2px}
+.badge{position:absolute;top:8px;left:8px;background:#ff0000;border-radius:8px;padding:2px 7px;font-size:10.5px;font-weight:800}
 .price-tag{position:absolute;top:8px;right:8px;z-index:2;border-radius:8px;padding:2px 7px;font-size:10px;font-weight:800;letter-spacing:.02em;line-height:1.35;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1px solid #fbbf24aa;box-shadow:0 3px 10px #000a;backdrop-filter:blur(4px);max-width:calc(100% - 54px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .price-tag.free{background:#052e16e0;color:#86efac;border-color:#22c55e88}
 .row .card{flex:0 0 40%}.row.wide .card{flex-basis:70%}.row.sq .card{flex-basis:46%}.wide .art{aspect-ratio:16/9}.sq .art{aspect-ratio:1}
@@ -284,7 +292,7 @@ footer{margin-top:40px;padding-block:24px;border-top:1px solid #ff000033;color:#
 .bottom::before{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;background:conic-gradient(from var(--bnav-angle),rgba(59,130,246,.22) 0deg,rgba(59,130,246,.22) 210deg,#1d4ed8 265deg,#3b82f6 310deg,#7dd3fc 340deg,#ffffff 352deg,#3b82f6 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:bnavBorderMove 3.2s linear infinite;filter:drop-shadow(0 0 6px rgba(59,130,246,.65))}
 @media (prefers-reduced-motion:reduce){.bottom::before{animation:none}}
 .bottom a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;border-radius:14px;font-size:10px;line-height:12px;font-weight:500;color:#e6ddfa;-webkit-tap-highlight-color:transparent;transition:color .2s,background-color .2s,transform .15s}.bottom a:active{transform:scale(.94)}
-.bottom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bottom a.on{color:#fff;background:#ff000038}
+.bottom svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bottom a.on{color:#e0f2fe;background:rgba(59,130,246,.24);box-shadow:inset 0 0 0 1px rgba(96,165,250,.32)}
 aside{position:fixed;top:0;bottom:0;left:0;width:min(280px,82vw);background:#14101d;z-index:80;padding:24px 16px;overflow:auto}aside a{display:block;padding:13px}
 .shade{position:fixed;inset:0;background:#000a;z-index:70}
 @media(min-width:768px){.grid{grid-template-columns:repeat(4,1fr)}.latest>:nth-child(n+5){display:block}.row .card{flex-basis:19%}.row.wide .card{flex-basis:32%}.row.sq .card{flex-basis:22%}}
@@ -345,8 +353,9 @@ body.light .sw{background:#d4ccdf}
 body.light .d-bar{background:#16111e18}
 body.light .d-out{color:#c41e22;border-color:#e5484d66;background:#fff5f5}
 body.light .bottom{background:rgba(255,255,255,.95);color:#433a52;border-color:rgba(59,130,246,.55);box-shadow:0 12px 30px rgba(22,17,30,.14)}
-body.light .bottom a.on{color:#cc0000}
+body.light .bottom a.on{color:#1d4ed8;background:rgba(59,130,246,.16);box-shadow:inset 0 0 0 1px rgba(59,130,246,.26)}
 body.light .bottom a:not(.on){color:#4a4158}
+body.light .art{border-color:rgba(22,17,30,.1);box-shadow:0 10px 24px rgba(22,17,30,.12)}
 body.light .desc{color:#352e42}
 body.light .card p{color:#16111e}
 body.light .card small,body.light .alist small,body.light .explore small,body.light footer,body.light .pref small{color:#5a5268}
@@ -619,12 +628,49 @@ body.light .v-note-top span{background:#fee2e2;color:#b91c1c}
 .legal-tabs a{padding:8px 14px;border-radius:11px;font-size:12.5px;font-weight:700;background:#1e0f13;border:1px solid #ff000033;color:#e5d8df}
 .legal-tabs a[aria-current="page"]{background:#cc0000;border-color:#ff3040;color:#fff}
 .legal-card{background:#0e0711;border:1px solid #ff000033;border-radius:18px;padding:18px;margin-top:8px}
-.legal-body{white-space:pre-wrap;font-size:13.5px;line-height:1.72;color:#e6dce3;margin:0}
-body.light .soc-item,body.light .support-item,body.light .legal-card,body.light .support-note{background:#fff;color:#16111e;border-color:rgba(22,17,30,.12);box-shadow:0 8px 22px rgba(22,17,30,.07)}
+.legal-body{white-space:pre-wrap;font-size:15px;line-height:1.78;color:#f5f5f5;margin:0}
+body.light .soc-item,body.light .support-item,body.light .support-note{background:#fff;color:#16111e;border-color:rgba(22,17,30,.12);box-shadow:0 8px 22px rgba(22,17,30,.07)}
 body.light .soc-item-meta small,body.light .support-item b{color:#574f64}
-body.light .support-item span,body.light .support-item a,body.light .legal-body{color:#16111e}
-body.light .legal-tabs a{background:#ece7f3;color:#16111e;border-color:rgba(22,17,30,.12)}
-body.light .legal-tabs a[aria-current="page"]{background:#cc0000;border-color:#cc0000;color:#fff}
+body.light .support-item span,body.light .support-item a{color:#16111e}
+body:has(.legal-fullpage),body.light:has(.legal-fullpage){background:#000000!important;color:#ffffff!important;padding-bottom:32px!important}
+body:has(.legal-fullpage) footer,body:has(.legal-fullpage) .bottom,body:has(.legal-fullpage) .kh{display:none!important}
+.legal-fullpage{position:relative;min-height:100dvh;width:100%;max-width:860px;margin:0 auto;padding:0 18px 48px;background:#000000;color:#ffffff}
+.legal-fp-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;background:rgba(0,0,0,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:20px}
+.legal-fp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 8px;border-radius:12px;background:#141414;border:1px solid rgba(255,255,255,.22);color:#ffffff;font-size:14px;font-weight:700}
+.legal-fp-back:hover{background:#222222}
+.legal-fp-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.legal-fp-links a{padding:8px 14px;border-radius:11px;font-size:13px;font-weight:700;background:#121212;border:1px solid rgba(255,255,255,.2);color:#e5e5e5}
+.legal-fp-links a[aria-current="page"]{background:#ffffff;color:#000000;border-color:#ffffff}
+.legal-fullpage h1{font-family:"Outfit","Plus Jakarta Sans",sans-serif;font-size:clamp(24px,4vw,32px);font-weight:800;letter-spacing:-.02em;color:#ffffff;margin:0 0 8px}
+.legal-fullpage .legal-sub{font-size:13.5px;color:#b8b8b8;margin:0 0 18px}
+.legal-fullpage .legal-card{background:#0a0a0a;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px}
+.legal-fullpage .legal-body{font-size:15.5px;line-height:1.8;color:#ffffff}
+.legal-fullpage .legal-foot{margin-top:18px;font-size:13.5px;color:#d4d4d4}
+.legal-fullpage .legal-foot a{color:#ffffff;text-decoration:underline;font-weight:700}
+.d-soc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.d-soc-card{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#1b1526;border:1px solid rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700;min-width:0}
+.d-soc-card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.light .d-soc-card{background:#f3eff8;border-color:rgba(22,17,30,.1);color:#16111e}
+.hk-box{background:#120c18;border:1px solid rgba(59,130,246,.36);border-radius:16px;padding:14px;margin-bottom:12px}
+.hk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hk-head b{font-size:14px;display:flex;align-items:center;gap:6px;color:#fff}
+.hk-badge{flex:none;white-space:nowrap;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(59,130,246,.22);border:1px solid rgba(96,165,250,.45);color:#bfdbfe}
+.hk-nets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hk-nets span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.07);color:#e2d9f3}
+.hk-nets span.on{background:rgba(34,197,94,.22);color:#86efac;border:1px solid rgba(74,222,128,.4)}
+.hk-status{border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.45;margin:10px 0;background:rgba(59,130,246,.14);border:1px solid rgba(96,165,250,.38);color:#e0f2fe}
+.hk-status.ok{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.48);color:#dcfce7}
+.hk-status.err{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.48);color:#fee2e2}
+body.light .hk-box{background:#f8f6fc;border-color:rgba(59,130,246,.32);color:#16111e}
+body.light .hk-head b{color:#16111e}
+body.light .hk-badge{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.35);color:#1d4ed8}
+body.light .hk-nets span{background:#eae4f2;color:#3f3650}
+body.light .hk-nets span.on{background:#dcfce7;color:#166534;border-color:#86efac}
+body.light .hk-status{background:#eff6ff;color:#1e3a8a;border-color:#93c5fd}
+body.light .hk-status.ok{background:#dcfce7;color:#14532d;border-color:#86efac}
+body.light .hk-status.err{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}
+.sub-plan-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.pay-now-btn{padding:8px 14px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px rgba(37,99,235,.38)}
 </style>
 </head>
 <body>
@@ -910,8 +956,131 @@ const buildCastLoadReq=(m,url,startAt,unlocked,previewSec=10)=>{
   return req;
 };
 
+function HarakaCheckoutBox({target,user,cfg,lang,getBearerToken,onSuccess,onCancel}){
+  const x=(sw,en)=>lang==="sw"?sw:en;
+  const st=(cfg&&cfg.settings)||{};
+  const enabled=st.harakaPayEnabled!==false;
+  const [phone,setPhone]=useState(()=>localStorage.getItem("kambo-pay-phone")||"");
+  const [payerName,setPayerName]=useState(()=>String((user&&user.name)||""));
+  const [busy,setBusy]=useState(false);
+  const [status,setStatus]=useState("idle"); // idle | pending | paid | error | unconfigured
+  const [orderId,setOrderId]=useState("");
+  const [network,setNetwork]=useState("");
+  const [checkoutUrl,setCheckoutUrl]=useState("");
+  const [msg,setMsg]=useState("");
+  const timerRef=useRef(null);
+  const detectNet=raw=>{
+    const d=String(raw||"").replace(/\D/g,"");
+    const loc=d.startsWith("255")?"0"+d.slice(3):d.startsWith("0")?d:"0"+d;
+    if(/^0(74|75|76|79)/.test(loc))return"M-Pesa";
+    if(/^0(65|67|71|77)/.test(loc))return"Mixx by Yas";
+    if(/^0(68|69|78)/.test(loc))return"Airtel Money";
+    if(/^062/.test(loc))return"HaloPesa";
+    return"";
+  };
+  const liveNet=network||detectNet(phone);
+  useEffect(()=>()=>{if(timerRef.current)clearTimeout(timerRef.current)},[]);
+  const pollStatus=async(oid,attempt=0)=>{
+    if(!oid)return;
+    try{
+      const tk=getBearerToken?await getBearerToken():"";
+      const r=await fetch("/api/payments/harapay/status/"+encodeURIComponent(oid),{headers:tk?{Authorization:"Bearer "+tk}:{}});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.status==="paid"){
+        setStatus("paid");
+        setMsg(x("Malipo yamekamilika! Huduma imewashwa moja kwa moja.","Payment confirmed! Your access is now unlocked."));
+        if(onSuccess)onSuccess(d);
+        return;
+      }
+      if(r.ok&&d.status==="failed"){
+        setStatus("error");
+        setMsg(x("Malipo hayakukamilika au yalighairiwa. Jaribu tena.","Payment failed or cancelled. Please try again."));
+        return;
+      }
+      if(attempt<24){
+        timerRef.current=setTimeout(()=>pollStatus(oid,attempt+1),3000);
+      }
+    }catch(e){
+      if(attempt<15)timerRef.current=setTimeout(()=>pollStatus(oid,attempt+1),4000);
+    }
+  };
+  const startPay=async e=>{
+    e.preventDefault();
+    setMsg("");
+    const cleaned=phone.trim();
+    if(!cleaned||cleaned.replace(/\D/g,"").length<9){
+      setStatus("error");
+      setMsg(x("Weka namba sahihi ya simu ya Tanzania (mfano 0712 345 678).","Enter a valid Tanzanian mobile number (e.g. 0712 345 678)."));
+      return;
+    }
+    try{localStorage.setItem("kambo-pay-phone",cleaned)}catch(err){}
+    setBusy(true);
+    try{
+      const tk=getBearerToken?await getBearerToken():"";
+      if(!tk){
+        setStatus("error");
+        setMsg(x("Ingia kwenye akaunti kwanza ili kufanya malipo.","Please sign in first to complete payment."));
+        return;
+      }
+      const payload=target.type==="movie"
+        ?{kind:"movie",targetId:String(target.movie.id),title:target.movie.t,amount:Number(target.amount)||2000,currency:target.currency||"TZS",phone:cleaned,payerName:payerName.trim()||user?.name||"Viewer"}
+        :{kind:"plan",targetId:String(target.plan.id||target.plan.name),title:target.plan.name,days:Number(target.plan.days)||30,amount:Number(target.plan.price)||0,currency:target.plan.currency||"TZS",phone:cleaned,payerName:payerName.trim()||user?.name||"Viewer"};
+      const r=await fetch("/api/payments/harapay/initiate",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},
+        body:JSON.stringify(payload)
+      });
+      const d=await r.json().catch(()=>({}));
+      if(r.status===503||d.code==="HARAKAPAY_NOT_CONFIGURED"){
+        setStatus("unconfigured");
+        setMsg(x("HarakaPay API bado haijawashwa kwenye server (HARAKAPAY_API_KEY). Tumia Lipa Namba au WhatsApp hapa chini.","HarakaPay API key is not configured on the server yet. Use Lipa Namba or WhatsApp confirmation below."));
+        return;
+      }
+      if(!r.ok){
+        setStatus("error");
+        setMsg(d.error||x("Imeshindikana kuanzisha malipo ya HarakaPay.","Could not start HarakaPay checkout."));
+        return;
+      }
+      setOrderId(d.orderId||"");
+      setNetwork(d.network||"");
+      setCheckoutUrl(safeHref(d.checkoutUrl||""));
+      if(d.status==="paid"){
+        setStatus("paid");
+        setMsg(x("Malipo yamethibitishwa!","Payment confirmed!"));
+        if(onSuccess)onSuccess(d);
+      }else{
+        setStatus("pending");
+        setMsg(d.message||x("Ombi la malipo limetumwa kwenye simu yako! Weka PIN yako ya M-Pesa / Mixx / Airtel Money kuthibitisha.","Payment prompt sent to your phone! Enter your mobile money PIN to confirm."));
+        if(d.orderId)timerRef.current=setTimeout(()=>pollStatus(d.orderId,0),3000);
+      }
+    }catch(err){
+      setStatus("error");
+      setMsg(x("Tatizo la mtandao wakati wa malipo. Jaribu tena.","Network error starting checkout. Please try again."));
+    }finally{setBusy(false)}
+  };
+  if(!enabled)return null;
+  const amountNum=target.type==="movie"?Number(target.amount||0):Number(target.plan?.price||0);
+  const currencyTxt=target.type==="movie"?(target.currency||"TZS"):(target.plan?.currency||"TZS");
+  return html`<div className="hk-box">
+    <div className="hk-head"><b><${GI} n="payments"/>${x("Lipia Moja kwa Moja (HarakaPay)","Instant Mobile Money (HarakaPay)")}</b><span className="hk-badge">${st.harakaPayMerchantName||"HarakaPay"}</span></div>
+    <div className="hk-nets">${["M-Pesa","Mixx by Yas","Airtel Money","HaloPesa"].map(n=>html`<span key=${n} className=${liveNet===n?"on":""}>${n}</span>`)}</div>
+    <form onSubmit=${startPay}>
+      <input type="tel" inputMode="tel" value=${phone} onChange=${e=>setPhone(e.target.value)} placeholder=${x("Namba ya Simu (mfano 0712 345 678)","Mobile Number (e.g. 0712 345 678)")} maxLength=${20} required/>
+      <input type="text" value=${payerName} onChange=${e=>setPayerName(e.target.value)} placeholder=${x("Jina la Mlipaji","Payer Name")} maxLength=${80}/>
+      ${msg&&html`<div className=${"hk-status"+(status==="paid"?" ok":status==="error"||status==="unconfigured"?" err":"")} role="status">${msg}${orderId&&status==="pending"&&html`<div style=${{marginTop:"4px",fontSize:"11px",opacity:.85}}>Order ID: ${orderId}</div>`}</div>`}
+      <div style=${{display:"flex",gap:"8px",flexWrap:"wrap"}}>
+        ${status!=="paid"&&html`<button type="submit" className="buy-btn" style=${{flex:1,justifyContent:"center",padding:"11px 14px"}} disabled=${busy}>
+          <${GI} n="smartphone"/>${busy?x("Inatuma ombi...","Sending push..."):x(`Lipia ${amountNum.toLocaleString()} ${currencyTxt} na HarakaPay`,`Pay ${amountNum.toLocaleString()} ${currencyTxt} via HarakaPay`)}
+        </button>`}
+        ${status==="pending"&&orderId&&html`<button type="button" className="sec-btn" onClick=${()=>pollStatus(orderId,0)}><${GI} n="refresh"/>${x("Hakiki Malipo","Check Status")}</button>`}
+        ${checkoutUrl&&html`<a className="sec-btn" href=${checkoutUrl} target="_blank" rel="noopener noreferrer"><${GI} n="open_in_new"/>${x("Fungua Checkout","Open Checkout")}</a>`}
+      </div>
+    </form>
+  </div>`;
+}
+
 // To connect a movie: src:"movie.mp4", or sources:{"480p":"a.mp4","720p":"b.mp4"}, subs:[{label:"Kiswahili",lang:"sw",src:"sw.vtt"}], age:"13+"
-function Player({m,user,castingEnabled=true,cfg=null}){
+function Player({m,user,castingEnabled=true,cfg=null,unlockedMovies=[],getBearerToken=null,onPaymentComplete=null}){
   const box=useRef(),video=useRef(),gesture=useRef(null),lastTap=useRef(null),resume=useRef({t:watched[m.id]||0,play:false});
   const [quality,setQuality]=useState("Auto");
   const src=(m.sources&&(m.sources[quality]||m.sources["720p"]||Object.values(m.sources)[0]))||m.src||"";
@@ -928,12 +1097,13 @@ function Player({m,user,castingEnabled=true,cfg=null}){
   const sw=prefs.lang==="sw",cx=(a,b)=>sw?a:b;
   const hasFullAccess=!!(user&&(user.role==="full_access"||user.role==="admin"));
   const hasActiveSub=subInfo(user,prefs).active;
+  const isMovieBought=Array.isArray(unlockedMovies)&&unlockedMovies.includes(String(m.id));
   const vidPrice=Number(m.price)>0?Math.round(Number(m.price)):(m.price===undefined&&m.premium?2000:0);
   const vidCur=m.currency||"TZS";
   const isPaid=vidPrice>0;
   const globalPreview=Math.max(1,Math.min(3600,Math.round(Number(cfg?.settings?.defaultPreviewSeconds)||10)));
   const previewSec=Number(m.previewSeconds)>0?Math.min(3600,Math.round(Number(m.previewSeconds))):globalPreview;
-  const unlocked=!isPaid||hasFullAccess||hasActiveSub;
+  const unlocked=!isPaid||hasFullAccess||hasActiveSub||isMovieBought;
   const locked=!unlocked&&t>=previewSec, limit=!unlocked?Math.min(previewSec,dur||previewSec):dur, visible=show;
   const isTall=()=>innerHeight>innerWidth&&matchMedia("(pointer:coarse)").matches;
   const [tall,setTall]=useState(isTall);
@@ -1203,6 +1373,7 @@ function Player({m,user,castingEnabled=true,cfg=null}){
       return html`<div className="veil" onClick=${()=>setBuyOpen(false)}><div className="sheet" role="dialog" aria-label=${cx("Nunua Movie","Buy Movie")} onClick=${e=>e.stopPropagation()}>
         <h2><span style=${{display:"inline-flex",alignItems:"center",gap:"8px"}}><${GI} n="shopping_bag"/>${cx("Nunua Movie","Buy Movie")}</span><button aria-label=${cx("Funga","Close")} onClick=${()=>setBuyOpen(false)}>✕</button></h2>
         <div className="buy-summary"><div><b>${m.t}</b><small>${cx(`Preview ya ${previewSec}s imeisha — lipia mara moja uone yote`,`${previewSec}s preview ended — pay to unlock full movie`)}</small></div><span className="buy-amt">${vidPrice.toLocaleString()} ${vidCur}</span></div>
+        <${HarakaCheckoutBox} target=${{type:"movie",movie:m,amount:vidPrice,currency:vidCur}} user=${user} cfg=${cfg} lang=${prefs.lang} getBearerToken=${getBearerToken} onSuccess=${d=>{if(onPaymentComplete)onPaymentComplete(d);setBuyOpen(false);setToast(cx("Movie imefunguliwa! Unaweza kutazama yote.","Movie unlocked! Enjoy full playback."))}}/>
         ${lipa&&html`<div className="buy-lipa"><div><small>${cx("Lipa Namba / Merchant ID","Lipa Namba / Merchant ID")}</small><b>${lipa}</b></div><button type="button" className="sec-btn" onClick=${copyLipa}>${cx("Nakili","Copy")}</button></div>`}
         <p className="cast-tip" style=${{margin:"0 2px 12px"}}>${payInfo}</p>
         <div style=${{display:"grid",gap:"8px"}}>
@@ -1241,7 +1412,7 @@ function Player({m,user,castingEnabled=true,cfg=null}){
 function readLibrary(){try{return JSON.parse(localStorage.getItem("kambo-library")||"[]").filter(i=>byId(i))}catch(e){return[]}}
 let library=[];
 
-function Details({m,user,castingEnabled=true,cfg=null}){
+function Details({m,user,castingEnabled=true,cfg=null,unlockedMovies=[],getBearerToken=null,onPaymentComplete=null}){
   const [saved,setSaved]=useState(library.includes(m.id)),[more,setMore]=useState(false);
   const toggleSave=()=>{const next=!saved;library=saved?library.filter(i=>i!==m.id):[...library,m.id];setSaved(next);emitAct("save",{saved:next,title:m.t});try{localStorage.setItem("kambo-library",JSON.stringify(library))}catch(e){}if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser&&user&&user.uid){window.KamboFirebase.setWatchlistFirestore(user.uid,String(m.id),next).catch(()=>{})}};
   const isPaid=Number(m.price)>0||(m.price===undefined&&!!m.premium);
@@ -1249,7 +1420,7 @@ function Details({m,user,castingEnabled=true,cfg=null}){
     ?[...ADULT.filter(x=>x.genre===m.genre),...ADULT.filter(x=>x.genre!==m.genre&&x.type===m.type),...ADULT.filter(x=>x.genre!==m.genre&&x.type!==m.type)].filter(x=>String(x.id)!==String(m.id)).slice(0,8)
     :[...items.filter(x=>x.cat===m.cat),...topTen.filter(x=>x.cat!==m.cat)].filter(x=>String(x.id)!==String(m.id)).slice(0,8);
   return html`<section className="watch">
-    <${Player} m=${m} user=${user} castingEnabled=${castingEnabled} cfg=${cfg}/>
+    <${Player} m=${m} user=${user} castingEnabled=${castingEnabled} cfg=${cfg} unlockedMovies=${unlockedMovies} getBearerToken=${getBearerToken} onPaymentComplete=${onPaymentComplete}/>
     <h1>${m.t}</h1><div className="chips"><span>${m.cat}</span><span>${m.year}</span><span className="hd">${m.q}</span><span>${m.age||"Not rated"}</span><span>${isPaid?`${Number(m.price||2000).toLocaleString()} ${m.currency||"TZS"}`:(prefs.lang==="sw"?"Bure":"Free")}</span></div>
     <div className="acts"><button aria-pressed=${saved} onClick=${toggleSave}>${saved?"✓ In Library":"+ Add to Library"}</button></div>
     <p className=${"desc"+(more?"":" short")}>${m.desc||"Placeholder description until real movie content is connected. Add the story of this title here, including its main characters, where it takes place and what is at stake. Longer text stays folded until the viewer asks to read more."}</p>
@@ -1300,30 +1471,41 @@ const subInfo=(user,p,nowMs=Date.now())=>{
   const pct=clamp(Math.round(ms/(totalDays*86400000)*100),4,100);
   return{active:true,fullAccess:false,expired:false,plan:(user&&user.planName)||"Premium",days,hours,mins,pct,endStr:new Date(end).toLocaleDateString()};
 };
-function Subscription({p,user,cfg,nowMs}){
+function Subscription({p,user,cfg,nowMs,getBearerToken,onPaymentComplete}){
   const x=(sw,en)=>p.lang==="sw"?sw:en;
   const s=subInfo(user,p,nowMs);
+  const [payPlan,setPayPlan]=useState(null);
   const livePlans=(cfg&&Array.isArray(cfg.plans)&&cfg.plans.length)?cfg.plans:[
     {id:"d1",name:x("Wiki 1","Weekly"),days:7,price:5000,currency:"TZS",quality:"4K",devices:2,badge:x("Maarufu","Popular"),description:x("Siku 7 · HD & 4K · Casting","7 days · HD & 4K · Casting")},
     {id:"d2",name:x("Mwezi 1","Monthly"),days:30,price:15000,currency:"TZS",quality:"4K",devices:3,badge:x("Bora Zaidi","Best Value"),description:x("Siku 30 · Bila kikomo + Casting","30 days · Unlimited + Casting")},
     {id:"d3",name:x("Miezi 3","Quarterly"),days:90,price:39000,currency:"TZS",quality:"4K",devices:4,badge:x("Okoa 13%","Save 13%"),description:x("Siku 90 · Familia + 4K","90 days · Family + 4K")},
   ];
-  const payInfo=(cfg&&cfg.settings&&cfg.settings.paymentInfo)||x("Malipo kupitia M-Pesa / Tigo Pesa / Airtel Money / Kadi.","Payment checkout via mobile money & cards.");
+  const payInfo=(cfg&&cfg.settings&&cfg.settings.paymentInfo)||x("Malipo kupitia HarakaPay (M-Pesa / Mixx by Yas / Airtel Money / HaloPesa).","Payment checkout via HarakaPay Tanzanian mobile money.");
   const lipa=(cfg&&cfg.settings&&cfg.settings.lipaNumber)||"";
   return html`<section className="prof">
     <h2>${x("Muda wa Kifurushi","Subscription")}</h2>
     <div className="sub-card">
       <div className="d-sub-row"><span><${GI} n="workspace_premium"/>${s.plan}</span><em className=${"d-badge"+(s.active?" on":"")}>${s.fullAccess?"Full Access":s.active?x("Inatumika","Active"):s.expired?x("Kimeisha","Ended"):x("Haijalipiwa","Inactive")}</em></div>
       <div className="sub-big">${s.fullAccess?x("Bila Kikomo","Unlimited"):s.active?`${s.days} ${x("siku","days")} ${s.hours} ${x("saa","hrs")}`:x("Siku 0 zimebaki","0 days left")}</div>
-      <small>${s.fullAccess?x("Akaunti yako ina ruhusa kamili ya kutazama video zote.","Your account has Full Access to watch all videos."):s.active?x("Kinaisha tarehe ","Expires on ")+s.endStr:s.expired?x("Muda wa kifurushi chako umeisha moja kwa moja. Chagua kifurushi kipya au wasiliana na Admin.","Your plan expired automatically. Pick a new plan or contact Admin."):x("Akaunti yako ikishalipiwa au kuwashwa na Admin, muda uliobaki utaonekana na kuhesabiwa hapa moja kwa moja.","Once your plan is activated, your remaining time will count down live here.")}</small>
+      <small>${s.fullAccess?x("Akaunti yako ina ruhusa kamili ya kutazama video zote.","Your account has Full Access to watch all videos."):s.active?x("Kinaisha tarehe ","Expires on ")+s.endStr:s.expired?x("Muda wa kifurushi chako umeisha moja kwa moja. Chagua kifurushi kipya au wasiliana na Admin.","Your plan expired automatically. Pick a new plan or contact Admin."):x("Chagua kifurushi hapa chini ulipe moja kwa moja kwa HarakaPay.","Pick a plan below to pay instantly with HarakaPay.")}</small>
       <div className="d-bar"><i style=${{width:s.pct+"%"}}/></div>
     </div>
     <h3>${x("Vifurushi vya Kambo Brand TV","Available Plans")}</h3>
     <div className="sub-plans">${livePlans.map(pl=>html`<div key=${pl.id||pl.name} className="sub-plan">
       <div><b>${pl.name}</b><small>${pl.description||`${pl.days} ${x("siku","days")} · ${pl.quality||"HD"}`}${pl.devices?` · ${pl.devices} ${x("vifaa","devices")}`:""}</small><div className="sub-price">${Number(pl.price||0).toLocaleString()} ${pl.currency||"TZS"}</div></div>
-      <em>${pl.badge||(pl.days+" "+x("Siku","Days"))}</em>
+      <div className="sub-plan-actions">
+        <em>${pl.badge||(pl.days+" "+x("Siku","Days"))}</em>
+        <button type="button" className="pay-now-btn" onClick=${()=>setPayPlan(pl)}>${x("Lipia Sasa","Pay Now")}</button>
+      </div>
     </div>`)}</div>
     ${(lipa||payInfo)&&html`<div className="sub-lipa">${lipa&&html`<b>Lipa Namba: ${lipa}</b>`}<span>${payInfo}</span></div>`}
+    ${payPlan&&html`<div className="veil" onClick=${()=>setPayPlan(null)}><div className="sheet" role="dialog" aria-label=${x("Lipia Kifurushi","Pay Plan")} onClick=${e=>e.stopPropagation()}>
+      <h2><span style=${{display:"inline-flex",alignItems:"center",gap:"8px"}}><${GI} n="payments"/>${x("Lipia Kifurushi","Checkout Plan")}</span><button aria-label=${x("Funga","Close")} onClick=${()=>setPayPlan(null)}>✕</button></h2>
+      <div className="buy-summary"><div><b>${payPlan.name}</b><small>${payPlan.days} ${x("siku","days")} · ${payPlan.quality||"HD"}</small></div><span className="buy-amt">${Number(payPlan.price||0).toLocaleString()} ${payPlan.currency||"TZS"}</span></div>
+      <${HarakaCheckoutBox} target=${{type:"plan",plan:payPlan}} user=${user} cfg=${cfg} lang=${p.lang} getBearerToken=${getBearerToken} onSuccess=${d=>{if(onPaymentComplete)onPaymentComplete(d);setPayPlan(null)}}/>
+      ${lipa&&html`<div className="buy-lipa"><div><small>${x("Lipa Namba / Merchant ID","Lipa Namba / Merchant ID")}</small><b>${lipa}</b></div></div>`}
+      <p className="cast-tip" style=${{margin:"0 2px 6px"}}>${payInfo}</p>
+    </div></div>`}
   </section>`;
 }
 function NotificationsPage({p,cfg,notifPerm,onReqNotify,onTestNotify,onUpdateApp}){
@@ -1353,15 +1535,6 @@ function NotificationsPage({p,cfg,notifPerm,onReqNotify,onTestNotify,onUpdateApp
     </div>`)}</div>`:html`<p className="msg" style=${{opacity:.75}}>${x("Hakuna arifa mpya kwa sasa.","No new notifications right now.")}</p>`}
   </section>`;
 }
-function LegalTabs({p,cur}){
-  const x=(sw,en)=>p.lang==="sw"?sw:en;
-  return html`<div className="legal-tabs" role="navigation" aria-label=${x("Mawasiliano na Sheria","Contacts and Legal")}>
-    <a href="#/contact" aria-current=${cur==="contact"?"page":undefined}>${x("Mawasiliano","Contacts Center")}</a>
-    <a href="#/help" aria-current=${cur==="help"?"page":undefined}>${x("Msaada","Help & Support")}</a>
-    <a href="#/privacy" aria-current=${cur==="privacy"?"page":undefined}>${x("Faragha","Privacy Policy")}</a>
-    <a href="#/terms" aria-current=${cur==="terms"?"page":undefined}>${x("Masharti","Terms & Conditions")}</a>
-  </div>`;
-}
 function ContactCenter({p,cfg}){
   const x=(sw,en)=>p.lang==="sw"?sw:en;
   const st=(cfg&&cfg.settings)||{};
@@ -1371,7 +1544,6 @@ function ContactCenter({p,cfg}){
   const addr=st.supportAddress||"Dar es Salaam, Tanzania";
   return html`<section className="prof">
     <h2>${x("Kituo cha Mawasiliano (Contacts Center)","Contacts Center")}</h2>
-    <${LegalTabs} p=${p} cur="contact"/>
     ${st.supportNote&&html`<div className="support-note">${st.supportNote}</div>`}
     <h3>${x("Msaada wa App (App Support Info)","App Support Info")}</h3>
     <div className="support-grid">
@@ -1396,11 +1568,10 @@ function HelpPage({p,cfg}){
   const email=st.supportEmail||"support@kambobrandtv.com";
   return html`<section className="prof">
     <h2>${x("Msaada na Maelekezo (Help & Support)","Help & Support")}</h2>
-    <${LegalTabs} p=${p} cur="help"/>
     ${st.supportNote&&html`<div className="support-note">${st.supportNote}</div>`}
     <div className="v-notes">
-      <div className="v-note"><div className="v-note-top"><b>${x("1. Malipo na Vifurushi","1. Payments & Plans")}</b><span>SUBSCRIPTION</span></div><p>${st.lipaNumber?`${x("Lipa Namba","Payment ID")}: ${st.lipaNumber} — `:""}${st.paymentInfo||x("Tembelea ukurasa wa Subscription kuona vifurushi vinavyopatikana.","Visit Subscription to view active plans and pricing.")}</p></div>
-      <div className="v-note"><div className="v-note-top"><b>${x("2. Kuwasiliana na Timu ya Msaada","2. Direct Support")}</b><span>CONTACT</span></div><p>${x("Tuma barua pepe kwenda","Email us at")} ${email}${st.supportPhone?` ${x("au piga","or call")} ${st.supportPhone}`:""} (${st.supportHours||"Mon–Sun · 08:00 – 22:00"}).</p></div>
+      <div className="v-note"><div className="v-note-top"><b>${x("1. Malipo na Vifurushi","1. Payments & Plans")}</b><span>SUBSCRIPTION</span></div><p>${st.lipaNumber?`${x("Lipa Namba","Payment ID")}: ${st.lipaNumber} — `:""}${st.paymentInfo||x("Tembelea ukurasa wa Subscription kuona vifurushi vinavyop available na kulipia kupitia HarakaPay.","Visit Subscription to view active plans and pay with HarakaPay.")}</p></div>
+      <div className="v-note"><div className="v-note-top"><b>${x("2. Kuwasiliana na Timu ya Msaada","2. Direct Support")}</b><span>CONTACT</span></div><p>${x("Tuma barua pepe kwenda","Email us at")} ${email}${st.supportPhone?` ${x("au piga","or call")} ${st.supportPhone}`:""} (${st.supportHours||"Mon–Sun · 08:00 – 22:00"}). <a href="#/contact" style=${{textDecoration:"underline"}}>${x("Fungua Contacts Center","Open Contacts Center")}</a></p></div>
       <div className="v-note"><div className="v-note-top"><b>${x("3. Family Mode & 18+","3. Family Mode & Safety")}</b><span>SAFETY</span></div><p>${x("Unaweza kuficha maudhui ya 18+ wakati wowote kupitia Profile > Family Mode.","You can hide 18+ titles anytime from Profile > Family Mode.")}</p></div>
     </div>
   </section>`;
@@ -1410,7 +1581,6 @@ function LegalPage({p,cfg,mode}){
   const st=(cfg&&cfg.settings)||{};
   const nm=st.appName||"Kambo Brand Tv";
   const em=st.supportEmail||"support@kambobrandtv.com";
-  const isPriv=mode==="privacy";
   const defPriv=x(
     `1. Taarifa Tunazokusanya\n${nm} hukusanya jina lako, barua pepe na taarifa za akaunti ili kukuwezesha kuingia na kufurahia filamu, series na muziki.\n\n2. Matumizi ya Taarifa\nTaarifa zako hutumika kusimamia akaunti yako, muda wa kifurushi, maktaba yako (My Library) na kukutumia arifa muhimu za huduma.\n\n3. Usalama wa Data\nHatugawi wala kuuza taarifa zako kwa wahusika wengine. Mawasiliano yote yanalindwa kwa HTTPS.\n\n4. Mawasiliano\nKwa maswali ya faragha wasiliana nasi kupitia ${em}.`,
     `1. Information We Collect\n${nm} collects your name, email, and subscription status so you can sign in and stream movies, series, and music.\n\n2. How We Use Information\nYour information is used to manage your account, subscription access, My Library watchlist, and important service updates.\n\n3. Data Security\nWe do not sell or share your personal data with third parties. All traffic is secured over HTTPS.\n\n4. Contact\nFor privacy inquiries contact ${em}.`
@@ -1419,13 +1589,28 @@ function LegalPage({p,cfg,mode}){
     `1. Kukubali Masharti\nKwa kutumia ${nm}, unakubali kufuata vigezo na masharti haya ya huduma.\n\n2. Akaunti & Vifurushi\nAkaunti moja ni kwa matumizi yako binafsi. Muda wa kifurushi huisha kiotomatiki baada ya siku ulizolipia kuisha.\n\n3. Haki Miliki ya Maudhui\nVideo, sauti na picha zote ndani ya ${nm} ni kwa ajili ya kutazama mtandaoni tu. Hairuhusiwi kusambaza upya kibiashara.\n\n4. Sehemu ya 18+\nMaudhui ya 18+ ni kwa watazamaji wenye umri wa miaka 18+ pekee.\n\n5. Msaada\nWasiliana nasi kupitia ${em} kwa msaada wowote.`,
     `1. Acceptance of Terms\nBy using ${nm}, you agree to follow these Terms and Conditions.\n\n2. Accounts & Subscriptions\nAccounts are for personal streaming use. Active subscription plans expire automatically at the end of their term.\n\n3. Content Rights\nAll films, series, audio, and artwork on ${nm} are licensed for personal streaming only and may not be redistributed.\n\n4. 18+ Section\nAdult-rated titles are strictly for viewers aged 18 and above. Parents can enable Family Mode in settings.\n\n5. Support\nContact ${em} if you have questions.`
   );
-  const content=isPriv?(st.privacyText||defPriv):(st.termsText||defTerms);
-  return html`<section className="prof">
-    <h2>${isPriv?x("Sera ya Faragha (Privacy Policy)","Privacy Policy"):x("Vigezo na Masharti (Terms & Conditions)","Terms & Conditions")}</h2>
-    <${LegalTabs} p=${p} cur=${mode}/>
+  const defUse=x(
+    `1. Matumizi Yanayokubalika\nHuduma ya ${nm} ni kwa matumizi binafsi yasiyo ya kibiashara. Huruhusiwi kurekodi skrini, kupakua kinyume cha ruhusa, au kushiriki akaunti moja kwa vifaa vingi kupita kifurushi chako.\n\n2. Usalama wa Akaunti\nUnawajibika kulinda neno lako la siri na kuhakikisha kifaa chako hakitumiwi vibaya.\n\n3. Maudhui ya Jamii & 18+\nHairuhusiwi kuruhusu watoto kutazama maudhui ya 18+. Tumia Family Mode kulinda familia.\n\n4. Ukiukaji\nUkiukaji unaweza kusababisha akaunti kusimamishwa. Wasiliana na ${em} kwa ufafanuzi.`,
+    `1. Acceptable Use\n${nm} is provided strictly for personal, non-commercial streaming. Screen recording, unauthorized downloading, or sharing one account across excessive devices is prohibited.\n\n2. Account Security\nYou are responsible for safeguarding your login credentials and authorized devices.\n\n3. 18+ & Family Controls\nMinors must not access 18+ content. Use Family Mode in Profile to restrict mature sections.\n\n4. Enforcement\nViolations may lead to suspension. For inquiries contact ${em}.`
+  );
+  const isPriv=mode==="privacy",isUse=mode==="terms-of-use";
+  const title=isPriv?x("Sera ya Faragha (Privacy Policy)","Privacy Policy"):isUse?x("Masharti ya Matumizi (Terms of Use)","Terms of Use"):x("Vigezo na Masharti (Terms & Conditions)","Terms & Conditions");
+  const content=isPriv?(st.privacyText||defPriv):isUse?(st.termsOfUseText||defUse):(st.termsText||defTerms);
+  return html`<div className="legal-fullpage">
+    <div className="legal-fp-bar">
+      <button type="button" className="legal-fp-back" onClick=${goBack}><${Icon} n="left"/><span>${x("Rudi","Back")}</span></button>
+      <b style=${{fontSize:"14px",color:"#ffffff"}}>${nm}</b>
+    </div>
+    <div className="legal-fp-links" role="navigation" aria-label=${x("Nyaraka za Sheria","Legal Documents")}>
+      <a href="#/privacy" aria-current=${mode==="privacy"?"page":undefined}>${x("Privacy Policy","Privacy Policy")}</a>
+      <a href="#/terms" aria-current=${mode==="terms"?"page":undefined}>${x("Terms & Conditions","Terms & Conditions")}</a>
+      <a href="#/terms-of-use" aria-current=${mode==="terms-of-use"?"page":undefined}>${x("Terms of Use","Terms of Use")}</a>
+    </div>
+    <h1>${title}</h1>
+    <p className="legal-sub">${nm} · ${x("Hati rasmi ya kisheria","Official Legal Document")}</p>
     <div className="legal-card"><p className="legal-body">${content}</p></div>
-    <p className="msg" style=${{opacity:.78,marginTop:"12px"}}>${x("Mawasiliano ya huduma","Support contact")}: <a href=${"mailto:"+em} style=${{textDecoration:"underline"}}>${em}</a></p>
-  </section>`;
+    <p className="legal-foot">${x("Mawasiliano ya huduma","Support contact")}: <a href=${"mailto:"+em}>${em}</a></p>
+  </div>`;
 }
 function AdBanner({ad,lang}){
   if(!ad)return null;
@@ -1497,10 +1682,11 @@ function AuthPage({p,save,modeInit="login",onAuth,showBack=false,cfg=null,isInst
     <div className="auth-topbar">
       ${showBack
         ?html`<button type="button" className="auth-back" aria-label=${x("Rudi nyuma","Go back")} onClick=${goBack}><${Icon} n="left"/></button>`
-        :(!isInstalled&&onInstall
-          ?html`<button type="button" className="auth-install" onClick=${onInstall}><${GI} n="download"/>${x("Weka App","Install App")}</button>`
-          :html`<span/>`)}
-      ${save&&html`<div className="auth-lang" role="group" aria-label=${x("Chagua lugha","Select language")}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${p.lang===v} onClick=${()=>save({lang:v})}>${l}</button>`)}</div>`}
+        :html`<span/>`}
+      <div style=${{display:"flex",alignItems:"center",gap:"8px"}}>
+        ${!isInstalled&&onInstall&&html`<button type="button" className="auth-install" onClick=${onInstall}><${GI} n="download"/>${x("Install App","Install App")}</button>`}
+        ${save&&html`<div className="auth-lang" role="group" aria-label=${x("Chagua lugha","Select language")}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${p.lang===v} onClick=${()=>save({lang:v})}>${l}</button>`)}</div>`}
+      </div>
     </div>
     <div className="auth-shell">
       <div className="auth-showcase" aria-label="Kambo Brand Tv">
@@ -1560,7 +1746,7 @@ function AuthPage({p,save,modeInit="login",onAuth,showBack=false,cfg=null,isInst
     </div>
   </div>`;
 }
-function Profile({p,save,user,onLogout}){
+function Profile({p,save,user,onLogout,isInstalled=false,onInstall=null}){
   const [msg,setMsg]=useState(""),[sure,setSure]=useState(false);
   const x=(sw,en)=>p.lang==="sw"?sw:en;
   const photo=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
@@ -1579,6 +1765,7 @@ function Profile({p,save,user,onLogout}){
       ${p.photo&&html`<button className="link" onClick=${()=>save({photo:""})}>${x("Ondoa picha","Remove picture")}</button>`}
       ${!user&&html`<a className="auth-cta" href="#/auth"><${GI} n="login"/>${x("Ingia / Jisajili","Login / Register")}</a>`}</div>
     <div className="group mail">${Row("mail","Email",null,user?user.email:x("Hujaingia bado","Not signed in yet"))}</div>
+    ${!isInstalled&&onInstall&&html`<button type="button" className="cta wide" style=${{marginTop:"12px"}} onClick=${onInstall}><${GI} n="install_mobile"/>${x("Sakinisha App (Install App)","Install App")}</button>`}
     <p className="msg" role="status">${msg}</p>
     <h3>${x("Mapendeleo","Preferences")}</h3><div className="group">
       ${Row("language",x("Lugha","Language"),Seg("lang",[["sw","SW"],["en","EN"]]))}
@@ -1587,7 +1774,7 @@ function Profile({p,save,user,onLogout}){
       ${Row("smart_toy",x("AI msaidizi","AI guide"),Switch("ai","AI"),x("Inakuongoza ndani ya app","Guides you around the app"))}
       ${Row("family_restroom","Family mode",Switch("family","Family mode"),x("Inaficha kitufe cha 18+","Hides the 18+ button"))}</div>
     <h3>${x("Zaidi","More")}</h3><div className="group">
-      ${Go("subscription","workspace_premium",x("Muda wa Kifurushi","Subscription"))}${Go("library","bookmarks",x("Maktaba yangu","My Library"))}${Go("notifications","notifications",x("Arifa","Notifications"))}${Go("contact","contact_support",x("Mawasiliano","Contacts Center"))}${Go("help","help_outline",x("Msaada","Help"))}${Go("privacy","lock",x("Faragha","Privacy Policy"))}${Go("terms","gavel",x("Vigezo & Masharti","Terms & Conditions"))}</div>
+      ${Go("subscription","workspace_premium",x("Muda wa Kifurushi","Subscription"))}${Go("library","bookmarks",x("Maktaba yangu","My Library"))}${Go("notifications","notifications",x("Arifa","Notifications"))}${Go("contact","contact_support",x("Mawasiliano","Contacts Center"))}${Go("help","help_outline",x("Msaada","Help"))}${Go("privacy","lock",x("Faragha","Privacy Policy"))}${Go("terms","gavel",x("Vigezo & Masharti","Terms & Conditions"))}${Go("terms-of-use","policy",x("Masharti ya Matumizi","Terms of Use"))}</div>
     ${user&&html`<button className="danger" onClick=${onLogout}>${x("Toka kwenye akaunti","Sign out")}</button>`}
     <button className="danger" onClick=${clear}>${sure?x("Bonyeza tena kuthibitisha","Tap again to confirm"):x("Futa taarifa zangu","Delete my data")}</button>
   </section>`;
@@ -1855,8 +2042,7 @@ function Guide({p,page,arg,user}){
   const hello=()=>{const who=(user&&user.name)||x("Rafiki","Friend");const m=state.current.movie;if(m)return{text:x("Tunaangalia "+m.t+(state.current.scary?" — inatisha kidogo! 😱":""),"Watching "+m.t+(state.current.scary?" — kinda scary! 😱":""))};
     const l=[x("Karibu "+who+"! Naweza kukusaidia nini leo?","Welcome "+who+"! How can I help you today?"),x("Habari "+who+"! Unatamani kutazama nini?","Hi "+who+"! What would you like to watch?"),x("Niko hapa kwa ajili yako. Nikutafutie nini?","I'm here for you. What can I find for you?")];return{text:l[Math.floor(Math.random()*l.length)]}};
   useEffect(()=>{botPos=pos},[pos]);
-  useEffect(()=>{if(open&&rot)setKb(true);else setKb(false)},[open,rot]);
-  useEffect(()=>{if(open&&!rot&&field.current)field.current.focus()},[open,rot]);
+  useEffect(()=>{if(!open||!rot)setKb(false)},[open,rot]);
   useEffect(()=>{const f=()=>{setPos(p=>fit(p));redraw(n=>n+1)},v=window.visualViewport||window;v.addEventListener("resize",f);
     const i=setInterval(()=>{const st=state.current;if(d.current||document.hidden||busy.current||st.asleep||st.afraid||Date.now()-touched.current<6000)return;
       const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1887,8 +2073,14 @@ function Guide({p,page,arg,user}){
     if(afraid){act("jump-scare",600);note(x("Usinishike! Ninaogopa sana!! 😱","Don't tap me! I'm terrified!! 😱"),2600);return}
     if(asleep||back){const shock=asleep||Math.random()<.5;setAsleep(false);act(shock?"shock":"hop",900);
       note(asleep?x("Ah! Umenishtua! Nilikuwa nimesinzia.","Oh! You startled me! I dozed off."):shock?x("Ha! Umenishtua! Nilikuwa nimezama kwenye "+(movie?.t||"movie")+".","Whoa! You made me jump! I was into "+(movie?.t||"the movie")+"."):x("Hi! "+(movie?.t||"Movie")+" tamu eh? Unahitaji nini?","Hi! Good one, right? Need anything?"),4000);return}
-    if(now-click.current<300){click.current=0;clearTimeout(timers.current.tap);setOpen(false);setSay({text:x("Asante! Nimefurahi","Thank you! That made me happy")+" 💜"});act("like");later("say",()=>setSay(null),2000);return}
-    click.current=now;later("tap",()=>{clearTimeout(timers.current.say);setOpen(!open);setSay(open?null:hello());act("wave")},300)};
+    if(!open){
+      click.current=now;
+      clearTimeout(timers.current.tap);clearTimeout(timers.current.say);
+      setOpen(true);setSay(hello());act("wave");
+      return;
+    }
+    if(now-click.current<300){click.current=0;clearTimeout(timers.current.tap);setOpen(false);setKb(false);setSay({text:x("Asante! Nimefurahi","Thank you! That made me happy")+" 💜"});act("like");later("say",()=>setSay(null),2000);return}
+    click.current=now;later("tap",()=>{clearTimeout(timers.current.say);setOpen(false);setSay(null);setKb(false)},280)};
   const raf=useRef(0);
   useEffect(()=>()=>cancelAnimationFrame(raf.current),[]);
   const fling=(start,vx,vy)=>{let c={...start},last=performance.now(),hits=0;
@@ -1922,7 +2114,7 @@ function Guide({p,page,arg,user}){
     :{width:bw,left:clamp(botX+W/2-bw/2,12,v.w-bw-12),bottom:v.h-botY+8};
   const tail=clamp(botX+W/2-bubble.left,22,bw-22)+"px";
   return html`<div className=${"guide-layer"+(rot?" rot":"")}>${(open||say)&&html`<div className=${"guide "+(kbOn&&!kbAbove?"kb-side":above?"above":"below")+(full?" fs":"")} role="dialog" aria-label="AI" style=${{...bubble,"--tail":tail}}>
-      <div className=${"ask"+(kbOn?" kb-on":"")}><input ref=${field} readOnly=${rot} inputMode=${rot?"none":"text"} onFocus=${()=>{clearTimeout(timers.current.say);if(!open)setOpen(true)}} onClick=${()=>{if(rot){clearTimeout(timers.current.say);if(!open)setOpen(true);setKb(true)}}} aria-label=${x("Andika ujumbe","Type a message")} placeholder=${x("Andika hapa...","Type here...")} enterKeyHint="send" value=${q} onChange=${e=>{clearTimeout(timers.current.say);if(!open)setOpen(true);setQ(e.target.value)}} onKeyDown=${e=>{if(e.key==="Enter")reply();if(e.key==="Escape"){setOpen(false);setSay(null);setKb(false)}}}/><button aria-label=${x("Tuma","Send")} disabled=${!q.trim()} onClick=${reply}><${GI} n="send"/></button></div>
+      <div className=${"ask"+(kbOn?" kb-on":"")}><input ref=${field} readOnly=${rot} inputMode=${rot?"none":"text"} onFocus=${()=>{clearTimeout(timers.current.say);if(!open)setOpen(true)}} onClick=${()=>{if(rot){clearTimeout(timers.current.say);if(!open)setOpen(true);setKb(true)}}} aria-label=${x("Andika ujumbe","Type a message")} placeholder=${x("Andika ujumbe...","Type a message...")} enterKeyHint="send" value=${q} onChange=${e=>{clearTimeout(timers.current.say);if(!open)setOpen(true);setQ(e.target.value)}} onKeyDown=${e=>{if(e.key==="Enter")reply();if(e.key==="Escape"){setOpen(false);setSay(null);setKb(false)}}}/><button aria-label=${x("Tuma","Send")} disabled=${!q.trim()} onClick=${reply}><${GI} n="send"/></button></div>
       <p role="status">${say?say.text:x("Nikusaidie nini?","How can I help?")}</p>
       ${say&&(say.buyId!==undefined||say.to)&&html`<div style=${{display:"flex",gap:"6px",flexWrap:"wrap"}}>${say.buyId!==undefined&&html`<button type="button" className="cta buy-cta" onClick=${()=>{dispatchEvent(new CustomEvent("kambo-open-buy",{detail:{id:say.buyId}}));setOpen(false);setSay(null);setKb(false)}}><${GI} n="shopping_bag"/>${say.buyLabel||x("Nunua Movie","Buy Movie")}</button>`}${say.to&&html`<a className="cta" href=${"#/"+say.to} onClick=${()=>{setOpen(false);setSay(null);setKb(false)}}>${say.buyId!==undefined?x("Vifurushi","Plans"):x("Nipeleke","Take me there")}</a>`}</div>`}</div>`}
     ${kbOn&&html`<${RotKb} val=${q} setVal=${setQ} onSend=${reply} onHide=${()=>setKb(false)} lang=${p.lang}/>`}
@@ -1938,9 +2130,33 @@ function App(){
   const [notifPerm,setNotifPerm]=useState(()=>typeof Notification==="undefined"?"unsupported":Notification.permission);
   const [installPrompt,setInstallPrompt]=useState(null);
   const [isInstalled,setIsInstalled]=useState(()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);
-  const [installGuide,setInstallGuide]=useState(false),[pwaToast,setPwaToast]=useState(""),[brandUpdate,setBrandUpdate]=useState(null);
+  const [installGuide,setInstallGuide]=useState(false),[pwaToast,setPwaToast]=useState(""),[brandUpdate,setBrandUpdate]=useState(null),[unlockedMovies,setUnlockedMovies]=useState([]);
   const input=useRef(),tokenRef=useRef(""),cfgRef=useRef(null);
   tokenRef.current=authToken;
+  const getBearerToken=async()=>{
+    if(tokenRef.current)return tokenRef.current;
+    const fb=window.KamboFirebase;
+    if(fb&&typeof fb.getIdToken==="function"){
+      try{return(await fb.getIdToken())||""}catch(e){}
+    }
+    return"";
+  };
+  const loadUnlockedMovies=async(tkOverride)=>{
+    const tk=tkOverride!==undefined?tkOverride:await getBearerToken();
+    if(!tk)return;
+    try{
+      const r=await fetch("/api/payments/unlocked",{headers:{Authorization:"Bearer "+tk}});
+      if(!r.ok)return;
+      const d=await r.json();
+      if(Array.isArray(d.unlockedMovies))setUnlockedMovies(d.unlockedMovies.map(String));
+    }catch(e){}
+  };
+  const onPaymentComplete=d=>{
+    if(d&&d.kind==="movie"&&d.targetId)setUnlockedMovies(old=>old.includes(String(d.targetId))?old:[...old,String(d.targetId)]);
+    if(d&&d.user)setAuthUser(d.user);
+    refreshUser();
+    loadUnlockedMovies();
+  };
   const [p,setP]=useState(prefs);
   prefs=p;
   const sayPwa=m=>{setPwaToast(m);clearTimeout(window.__pwaT);window.__pwaT=setTimeout(()=>setPwaToast(""),2800)};
@@ -2018,6 +2234,7 @@ function App(){
         }
       }catch(e){}
     }
+    loadUnlockedMovies(tkOverride);
     const tk=tkOverride!==undefined?tkOverride:tokenRef.current;
     if(!tk)return;
     try{
@@ -2116,18 +2333,21 @@ function App(){
     if(navigator.serviceWorker){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{})}
     const onBip=e=>{e.preventDefault();setInstallPrompt(e)};
     const onAppInstalled=()=>{setIsInstalled(true);setInstallPrompt(null);setInstallGuide(false)};
+    const mm=matchMedia("(display-mode: standalone)");
+    const onModeChange=()=>{if(mm.matches)setIsInstalled(true)};
     addEventListener("beforeinstallprompt",onBip);
     addEventListener("appinstalled",onAppInstalled);
+    if(mm.addEventListener)mm.addEventListener("change",onModeChange);
     loadCfg();
     const f=()=>{loadCfg();refreshUser();setNowMs(Date.now())};
     const onVis=()=>{if(!document.hidden)f()};
     const iv=setInterval(()=>{if(!document.hidden){loadCfg();refreshUser();setNowMs(Date.now())}},20000);
     addEventListener("focus",f);
     document.addEventListener("visibilitychange",onVis);
-    return()=>{unsubFb();removeEventListener("kambo-firebase-ready",attachFb);removeEventListener("beforeinstallprompt",onBip);removeEventListener("appinstalled",onAppInstalled);removeEventListener("focus",f);document.removeEventListener("visibilitychange",onVis);clearInterval(iv)};
+    return()=>{unsubFb();removeEventListener("kambo-firebase-ready",attachFb);removeEventListener("beforeinstallprompt",onBip);removeEventListener("appinstalled",onAppInstalled);if(mm.removeEventListener)mm.removeEventListener("change",onModeChange);removeEventListener("focus",f);document.removeEventListener("visibilitychange",onVis);clearInterval(iv)};
   },[]);
-  const onAuth=(user,token)=>{navStack.length=0;navStack.push("");setAuthUser(user);setAuthToken(token);loadCfg();refreshUser(token)};
-  const onLogout=async()=>{const tk=authToken;navStack.length=0;navStack.push("");setAuthUser(null);setAuthToken("");if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}if(tk){try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}};
+  const onAuth=(user,token)=>{navStack.length=0;navStack.push("");setAuthUser(user);setAuthToken(token);loadCfg();refreshUser(token);loadUnlockedMovies(token)};
+  const onLogout=async()=>{const tk=authToken;navStack.length=0;navStack.push("");setAuthUser(null);setAuthToken("");setUnlockedMovies([]);if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}if(tk){try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}};
   const save=c=>setP(old=>{const n={...old,...c};try{localStorage.setItem("kambo-prefs",JSON.stringify(n))}catch(e){}return n});
   useEffect(()=>{document.body.classList.toggle("light",p.theme==="light");document.documentElement.lang=p.lang},[p.theme,p.lang]);
   const appIcon=safeMedia(cfg&&cfg.settings&&cfg.settings.appIcon)||"/kambo-icon-nobg.png";
@@ -2173,17 +2393,17 @@ function App(){
     body=html`<div className="maint-box"><${GI} n="build_circle"/><h2>${p.lang==="sw"?"Matengenezo Yanaendelea":"Maintenance Mode"}</h2><p>${st.announcement||st.tagline||"Tunaboresha mfumo wetu. Tafadhali rudi baada ya muda mfupi."}</p></div>`;
   }else if(page==="c")body=html`<${Listing} key=${arg} cat=${arg} q=${q}/>`;
   else if(cur&&cur.adult&&p.family)body=html`<section><h2>Family mode</h2><p>${p.lang==="sw"?"Sehemu hii imefichwa.":"This section is hidden."}</p></section>`;
-  else if(cur)body=html`<${Details} key=${arg} m=${cur} user=${authUser} castingEnabled=${castingEnabled} cfg=${cfg}/>`;
+  else if(cur)body=html`<${Details} key=${arg} m=${cur} user=${authUser} castingEnabled=${castingEnabled} cfg=${cfg} unlockedMovies=${unlockedMovies} getBearerToken=${getBearerToken} onPaymentComplete=${onPaymentComplete}/>`;
   else if(page==="search")body=html`<${Search} q=${q} active=${focused} pick=${w=>{setQ(w);setFocused(true)}}/>`;
   else if(page==="library")body=html`<section><h2>My Library</h2>${savedItems.length?html`<div className="grid">${savedItems.map(m=>html`<${MovieCard} key=${m.id} m=${m}/>`)}</div>`:html`<p>Nothing saved yet. Use Add to Library on any title.</p>`}</section>`;
   else if(page==="notifications")body=html`<${NotificationsPage} p=${p} cfg=${cfg} notifPerm=${notifPerm} onReqNotify=${requestViewerNotify} onUpdateApp=${applyBrandUpdate} onTestNotify=${()=>fireViewerNotify(st.appName||"Kambo Brand Tv",p.lang==="sw"?"Arifa zako zinafanya kazi kikamilifu!":"Your notifications are working!","/#/notifications")}/>`;
   else if(page==="contact")body=html`<${ContactCenter} p=${p} cfg=${cfg}/>`;
   else if(page==="help")body=html`<${HelpPage} p=${p} cfg=${cfg}/>`;
-  else if(page==="privacy"||page==="terms")body=html`<${LegalPage} p=${p} cfg=${cfg} mode=${page}/>`;
+  else if(page==="privacy"||page==="terms"||page==="terms-of-use")body=html`<${LegalPage} p=${p} cfg=${cfg} mode=${page}/>`;
   else if(page==="18"&&p.family)body=html`<section><h2>Family mode</h2><p>${p.lang==="sw"?"Sehemu hii imefichwa.":"This section is hidden."}</p></section>`;
   else if(page==="18")body=html`<${Adult} p=${p} cfg=${cfg}/>`;
-  else if(page==="profile")body=html`<${Profile} p=${p} save=${save} user=${authUser} onLogout=${onLogout}/>`;
-  else if(page==="subscription")body=html`<${Subscription} p=${p} user=${authUser} cfg=${cfg} nowMs=${nowMs}/>`;
+  else if(page==="profile")body=html`<${Profile} p=${p} save=${save} user=${authUser} onLogout=${onLogout} isInstalled=${isInstalled} onInstall=${triggerInstall}/>`;
+  else if(page==="subscription")body=html`<${Subscription} p=${p} user=${authUser} cfg=${cfg} nowMs=${nowMs} getBearerToken=${getBearerToken} onPaymentComplete=${onPaymentComplete}/>`;
   else if(page==="auth"||page==="login"||page==="register")body=html`<${AuthPage} p=${p} save=${save} modeInit=${page==="register"?"register":"login"} onAuth=${onAuth} showBack=${true} cfg=${cfg} isInstalled=${isInstalled} onInstall=${triggerInstall}/>`;
   else if(info[page])body=html`<section><h2 style=${{textTransform:"capitalize"}}>${page}</h2><p>${info[page]}</p></section>`;
   else{
@@ -2207,7 +2427,7 @@ function App(){
       })}
     </div>`;
   }
-  const isAuth=page==="auth"||page==="login"||page==="register";
+  const isAuth=page==="auth"||page==="login"||page==="register",isLegal=page==="privacy"||page==="terms"||page==="terms-of-use";
   const IconLink=(to,n,label)=>html`<a className="kh-icon" style=${{display:"grid",placeItems:"center"}} href=${to} aria-label=${label}><${Icon} n=${n}/></a>`;
   const searching=page==="search"||(page==="c"&&find);
   const openSearch=()=>{if(page==="c"){setFind(true);setOff(false)}else location.hash="#/search"};
@@ -2223,7 +2443,7 @@ function App(){
     ${searching?html`<label className="hsearch"><${Icon} n="search"/><input ref=${input} type="search" enterKeyHint="search" aria-label="Search" placeholder=${page==="c"?T("Search")+" "+arg:T("Search")} value=${q} onFocus=${()=>setFocused(true)} onChange=${e=>{setQ(e.target.value);setFocused(true);emitAct("search",{q:e.target.value})}}/></label><button className="kh-icon" aria-label="Close search" onClick=${closeSearch}>✕</button>`
     :html`<a className="kh-brand" href="#/">${appIcon&&html`<img className="kh-logo" src=${appIcon} alt=""/>`}<span className="kh-name">${brandHead} <b>${brandTail||"TV"}</b></span></a><div className="kh-actions">${!isInstalled&&html`<button type="button" className="get-app-btn" onClick=${triggerInstall} aria-label="Install App"><${GI} n="download"/><span>Install App</span></button>`}<button className="kh-icon" aria-label="Search" onClick=${openSearch}><${Icon} n="search"/></button>${IconLink("#/notifications","bell","Notifications")}</div>`}</div></header>`}
   ${(!page||page==="c")&&html`<div className="kh cats"><nav className="kh-nav" aria-label="Categories"><ul>${allCats.map(([label,c])=>html`<li key=${label}><a className="kh-pill" style=${{display:"flex",alignItems:"center"}} aria-pressed=${c?route==="c/"+c:!route} href=${c?link(c):"#/"}>${label}</a></li>`)}</ul></nav></div>`}
-  ${brandUpdate&&!isAuth&&html`<div style=${{padding:"0 14px"}}><div className="update-banner" role="alert"><div className="update-banner-l"><img src=${brandUpdate.icon||appIcon} alt="" referrerpolicy="no-referrer"/><div><b>${brandUpdate.title}</b><small>${brandUpdate.message}</small></div></div><div className="update-banner-r"><button type="button" className="cta" onClick=${()=>applyBrandUpdate(brandUpdate.noteId)}>${sx("Sasisha (Update)","Update")}</button><button type="button" className="upd-x" aria-label=${sx("Funga","Dismiss")} onClick=${dismissBrandUpdate}>✕</button></div></div></div>`}
+  ${brandUpdate&&!isAuth&&!isLegal&&html`<div style=${{padding:"0 14px"}}><div className="update-banner" role="alert"><div className="update-banner-l"><img src=${brandUpdate.icon||appIcon} alt="" referrerpolicy="no-referrer"/><div><b>${brandUpdate.title}</b><small>${brandUpdate.message}</small></div></div><div className="update-banner-r"><button type="button" className="cta" onClick=${()=>applyBrandUpdate(brandUpdate.noteId)}>${sx("Sasisha (Update)","Update")}</button><button type="button" className="upd-x" aria-label=${sx("Funga","Dismiss")} onClick=${dismissBrandUpdate}>✕</button></div></div></div>`}
   ${open&&html`<div><div className="shade" onClick=${()=>setOpen(false)}/><aside className="drawer" aria-label=${sx("Mipangilio na Akaunti","Settings and Account")}>
     <div className="drawer-top"><b style=${{display:"inline-flex",alignItems:"center",gap:"8px"}}>${appIcon&&html`<img src=${appIcon} alt="" style=${{width:"26px",height:"26px",borderRadius:"8px",objectFit:"cover"}}/>`}${brandHead} <em>${brandTail||"TV"}</em></b><button type="button" aria-label=${sx("Funga menyu","Close menu")} onClick=${()=>setOpen(false)}>✕</button></div>
     <a className="d-prof" href="#/profile" onClick=${()=>setOpen(false)}>
@@ -2255,17 +2475,21 @@ function App(){
     ${DLink("help","help_outline",sx("Msaada","Help & Support"))}
     ${DLink("privacy","lock",sx("Faragha","Privacy Policy"))}
     ${DLink("terms","gavel",sx("Vigezo & Masharti","Terms & Conditions"))}
+    ${DLink("terms-of-use","policy",sx("Masharti ya Matumizi","Terms of Use"))}
     ${DLink("about","info",sx("Kuhusu sisi","About Us"))}
     <h3>${sx("Tufuate","Follow Us")}</h3>
-    ${dynamicSocial.map(s=>html`<a className="d-link" key=${s.id||s.name} href=${s.url} target="_blank" rel="noopener noreferrer"><${SocialIconEl} item=${s}/><span>${s.name}</span></a>`)}
+    <div className="d-soc-grid">
+      ${dynamicSocial.slice(0,4).map(s=>html`<a className="d-soc-card" key=${s.id||s.name} href=${s.url} target="_blank" rel="noopener noreferrer"><${SocialIconEl} item=${s}/><span>${s.name}</span></a>`)}
+    </div>
+    ${dynamicSocial.length>4&&DLink("contact","open_in_new",sx("Ona mitandao yote","View all channels"))}
     <button type="button" className="d-out" onClick=${()=>{setOpen(false);onLogout()}}><${GI} n="logout"/>${sx("Toka kwenye akaunti","Sign out")}</button>
   </aside></div>`}
   ${installModalEl}
   ${pwaToast&&html`<div className="pwa-toast" role="status">${pwaToast}</div>`}
-  ${!isAuth&&p.ai&&html`<${Guide} p=${p} page=${page||""} arg=${arg} user=${authUser}/>`}
+  ${!isAuth&&!isLegal&&!open&&p.ai&&html`<${Guide} p=${p} page=${page||""} arg=${arg} user=${authUser}/>`}
   <main className=${page&&!["c","search","m"].includes(page)?"bare":""}>${body}</main>
-  ${!isAuth&&html`<footer><b>${brandTitle}</b><p>${st.tagline||"Movies, series, interviews and music in one place."}</p><${Social}/><nav>${[["about","About Us"],["contact","Contact Us"],["privacy","Privacy Policy"],["terms","Terms and Conditions"],["help","Help and Support"]].map(([to,l])=>html`<a key=${to} href=${"#/"+to}>${l}</a>`)}</nav>© 2026 ${brandTitle}</footer>`}
-  ${!isAuth&&html`<nav className="bottom" aria-label="Main">${[["","house","Home"],["c/"+(categoriesList[0]||"Films"),"clapperboard","Movie"],["c/Music","music-2","Music"],["18","lock","18+"],["profile","user-round","Profile"]].filter(([to])=>!(p.family&&to==="18")).map(([to,n,l])=>html`<a key=${l} className=${route===to?"on":""} aria-current=${route===to?"page":undefined} href=${"#/"+encodeURI(to)}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:L[n]}}/>${T(l)}</a>`)}</nav>`}</div>`;
+  ${!isAuth&&!isLegal&&html`<footer><b>${brandTitle}</b><p>${st.tagline||"Movies, series, interviews and music in one place."}</p><${Social}/><nav>${[["about","About Us"],["contact","Contact Us"],["privacy","Privacy Policy"],["terms","Terms & Conditions"],["terms-of-use","Terms of Use"],["help","Help & Support"]].map(([to,l])=>html`<a key=${to} href=${"#/"+to}>${l}</a>`)}</nav>© 2026 ${brandTitle}</footer>`}
+  ${!isAuth&&!isLegal&&html`<nav className="bottom" aria-label="Main">${[["","house","Home"],["c/"+(categoriesList[0]||"Films"),"clapperboard","Movie"],["c/Music","music-2","Music"],["18","lock","18+"],["profile","user-round","Profile"]].filter(([to])=>!(p.family&&to==="18")).map(([to,n,l])=>{const activeNav=route===to||(to&&route.toLowerCase()===to.toLowerCase());return html`<a key=${l} className=${activeNav?"on":""} aria-current=${activeNav?"page":undefined} href=${"#/"+encodeURI(to)}><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:L[n]}}/>${T(l)}</a>`})}</nav>`}</div>`;
 }
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
 </script>
