@@ -6,7 +6,7 @@ import crypto from 'crypto';
 import http from 'http';
 import https from 'https';
 import { GoogleGenAI } from '@google/genai';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
 import {
   normalizeTzPhone,
@@ -14,6 +14,7 @@ import {
   isHarakaPaidStatus,
   isHarakaFailedStatus,
 } from './src/harakaPayHelpers.ts';
+import { buildStorageSummary } from './src/storageStats.ts';
 
 dotenv.config();
 
@@ -373,6 +374,49 @@ function getR2Config() {
   const publicUrl = (process.env.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '');
   if (!endpoint || !accessKeyId || !secretAccessKey || !bucket || !publicUrl) return null;
   return { endpoint, accessKeyId, secretAccessKey, bucket, publicUrl };
+}
+
+let r2UsageCache: { key: string; expiresAt: number; objectCount: number; usedBytes: number; error: string } | null = null;
+
+async function measureR2BucketUsage(r2: NonNullable<ReturnType<typeof getR2Config>>) {
+  const cacheKey = `${r2.endpoint}|${r2.bucket}`;
+  const now = Date.now();
+  if (r2UsageCache && r2UsageCache.key === cacheKey && r2UsageCache.expiresAt > now) {
+    return { objectCount: r2UsageCache.objectCount, usedBytes: r2UsageCache.usedBytes, error: r2UsageCache.error };
+  }
+  try {
+    const client = new S3Client({
+      region: 'auto',
+      endpoint: r2.endpoint,
+      credentials: { accessKeyId: r2.accessKeyId, secretAccessKey: r2.secretAccessKey },
+    });
+    let objectCount = 0;
+    let usedBytes = 0;
+    let continuationToken: string | undefined;
+    for (let page = 0; page < 15; page++) {
+      const resp = await client.send(
+        new ListObjectsV2Command({
+          Bucket: r2.bucket,
+          ContinuationToken: continuationToken,
+          MaxKeys: 1000,
+        }),
+        { abortSignal: AbortSignal.timeout(6000) }
+      );
+      const contents = resp.Contents || [];
+      for (const obj of contents) {
+        objectCount += 1;
+        usedBytes += Number(obj.Size || 0);
+      }
+      if (!resp.IsTruncated || !resp.NextContinuationToken) break;
+      continuationToken = resp.NextContinuationToken;
+    }
+    r2UsageCache = { key: cacheKey, expiresAt: now + 20_000, objectCount, usedBytes, error: '' };
+    return { objectCount, usedBytes, error: '' };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Failed to read R2 bucket';
+    r2UsageCache = { key: cacheKey, expiresAt: now + 5_000, objectCount: 0, usedBytes: 0, error: msg };
+    return { objectCount: 0, usedBytes: 0, error: msg };
+  }
 }
 
 function extToMime(ext: string): string {
@@ -1239,6 +1283,7 @@ app.post(
           Body: buf,
           ContentType: extToMime(ext),
         }));
+        r2UsageCache = null;
         return res.status(201).json({
           url: `${r2.publicUrl}/${key}`,
           size: buf.length,
@@ -1652,7 +1697,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // App Health Center
-app.get('/api/admin/health', requireAdmin, (_req, res) => {
+app.get('/api/admin/health', requireAdmin, async (_req, res) => {
   const mem = process.memoryUsage();
   const now = Date.now();
   let uploadBytes = 0;
@@ -1663,25 +1708,36 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       if (st.isFile()) { uploadCount++; uploadBytes += st.size; }
     }
   } catch {}
-  let disk = { available: false, totalGB: 0, usedGB: 0, availableGB: 0, usedPct: 0 };
-  try {
-    if (typeof (fs as unknown as { statfsSync?: (p: string) => { blocks: number; bavail: number; bsize: number } }).statfsSync === 'function') {
-      const stfs = (fs as unknown as { statfsSync: (p: string) => { blocks: number; bavail: number; bsize: number } }).statfsSync(process.cwd());
-      const totalBytes = Number(stfs.blocks) * Number(stfs.bsize);
-      const availBytes = Number(stfs.bavail) * Number(stfs.bsize);
-      const usedBytes = Math.max(0, totalBytes - availBytes);
-      if (totalBytes > 0) {
-        disk = {
-          available: true,
-          totalGB: +(totalBytes / 1073741824).toFixed(2),
-          usedGB: +(usedBytes / 1073741824).toFixed(2),
-          availableGB: +(availBytes / 1073741824).toFixed(2),
-          usedPct: Math.min(100, Math.max(0, Math.round((usedBytes / totalBytes) * 100))),
-        };
-      }
-    }
-  } catch {}
   const r2Cfg = getR2Config();
+  const rawR2Quota = (process.env.R2_QUOTA_GB || '').trim();
+  const parsedR2Quota = rawR2Quota ? Number(rawR2Quota) : undefined;
+  const rawLocalQuota = (process.env.LOCAL_QUOTA_GB || '').trim();
+  const parsedLocalQuota = rawLocalQuota ? Number(rawLocalQuota) : undefined;
+
+  let storage;
+  if (r2Cfg) {
+    const r2Stats = await measureR2BucketUsage(r2Cfg);
+    storage = buildStorageSummary({
+      provider: 'r2',
+      bucket: r2Cfg.bucket,
+      objectCount: r2Stats.objectCount,
+      usedBytes: r2Stats.usedBytes,
+      quotaGB: parsedR2Quota !== undefined && Number.isFinite(parsedR2Quota) ? parsedR2Quota : undefined,
+      localCount: uploadCount,
+      localBytes: uploadBytes,
+      error: r2Stats.error,
+    });
+  } else {
+    storage = buildStorageSummary({
+      provider: 'local',
+      objectCount: uploadCount,
+      usedBytes: uploadBytes,
+      quotaGB: parsedLocalQuota !== undefined && Number.isFinite(parsedLocalQuota) ? parsedLocalQuota : undefined,
+      localCount: uploadCount,
+      localBytes: uploadBytes,
+    });
+  }
+
   const missingVideo = catalog.filter(c => !c.videoUrl);
   const missingThumb = catalog.filter(c => !c.thumbnail);
   res.json({
@@ -1700,7 +1756,7 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       admins: Array.from(adminSessions.values()).filter(s => s.expiresAt > now).length,
     },
     uploads: { count: uploadCount, totalMB: +(uploadBytes / 1048576).toFixed(2) },
-    disk,
+    storage,
     services: {
       expressApi: true,
       viewerRoute: fs.existsSync(viewerHtmlDev),

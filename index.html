@@ -504,80 +504,103 @@ main.bare{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 @keyframes spLinePulse{from{opacity:.72;transform:scaleX(.94)}to{opacity:1;transform:scaleX(1.02)}}
 .splash-cur{display:none}
 @media (prefers-reduced-motion:reduce){.splash-img,.sp-sparks i,.splash-title.done .splash-word-wrap,.splash-word.go .ch,.splash-word::after,.splash-line{animation:none!important}.splash-word .ch{opacity:1;transform:none}.splash-line{opacity:1;transform:scaleX(1)}.splash{transition:opacity .25s ease}}
-.auth-page{position:fixed;inset:0;z-index:90;background:#080205;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:calc(68px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.auth-page{position:fixed;inset:0;z-index:90;background:#080205;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;min-height:100dvh}
 .auth-bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .auth-bg{position:absolute;inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);object-fit:cover;filter:blur(32px) brightness(.26) saturate(1.15);transform:scale(1.04)}
-.auth-img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;max-width:620px;height:100%;object-fit:cover;object-position:center 68%;opacity:.38;filter:saturate(1.05)}
+.auth-img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;max-width:620px;height:100%;object-fit:cover;object-position:center 68%;opacity:.32;filter:saturate(1.05)}
 .auth-shade{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 15%,rgba(195,0,22,.36),transparent 54%),radial-gradient(ellipse at 82% 86%,rgba(110,28,150,.28),transparent 52%),linear-gradient(180deg,rgba(8,2,5,.82) 0%,rgba(8,2,5,.62) 48%,rgba(8,2,5,.92) 100%);pointer-events:none}
-.auth-topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;pointer-events:none}
+.auth-topbar{position:sticky;top:0;z-index:5;width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) clamp(12px,3vw,28px) 8px;pointer-events:none}
 .auth-topbar>*{pointer-events:auto}
-.auth-back{width:42px;height:42px;border-radius:12px;background:rgba(18,7,12,.78);border:1px solid rgba(255,40,55,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:grid;place-items:center;transition:border-color .16s,background .16s}
+.auth-topbar-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.auth-back{width:40px;height:40px;border-radius:12px;background:rgba(18,7,12,.82);border:1px solid rgba(255,40,55,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:grid;place-items:center;transition:border-color .16s,background .16s;flex:none}
 .auth-back:hover{border-color:rgba(255,55,70,.68);background:rgba(36,10,16,.88)}
-.auth-install{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:linear-gradient(135deg,#e50914,#b3000f);border:1px solid rgba(255,110,120,.4);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(229,9,20,.28);transition:transform .12s,filter .16s}
+.auth-install{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:11px;background:linear-gradient(135deg,#e50914,#b3000f);border:1px solid rgba(255,110,120,.4);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 8px 20px rgba(229,9,20,.28);transition:transform .12s,filter .16s}
 .auth-install:hover{filter:brightness(1.08)}.auth-install:active{transform:scale(.97)}
 .auth-install .material-icons-round{font-size:17px}
-.auth-lang{display:inline-flex;background:rgba(18,7,12,.8);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:3px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.auth-lang button{padding:6px 11px;min-height:32px;border-radius:8px;font-size:11.5px;font-weight:700;color:#d6c0c7;transition:background .16s,color .16s;white-space:nowrap}
+.auth-lang{display:inline-flex;background:rgba(18,7,12,.82);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:3px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);flex:none}
+.auth-lang button{padding:5px 10px;min-height:30px;border-radius:8px;font-size:11.5px;font-weight:700;color:#d6c0c7;transition:background .16s,color .16s;white-space:nowrap}
 .auth-lang button[aria-pressed="true"]{background:linear-gradient(135deg,#e50914,#b3000f);color:#fff}
-.auth-shell{position:relative;z-index:2;width:100%;max-width:416px;display:grid;gap:28px;align-items:stretch}
-.auth-showcase{display:none}
-.auth-card{position:relative;width:100%;padding:28px 22px 22px;border-radius:22px;background:linear-gradient(168deg,rgba(24,7,12,.92) 0%,rgba(11,4,8,.95) 100%);-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);border:1.5px solid rgba(255,34,48,.52);box-shadow:0 28px 72px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07);color:#fff5f5;animation:authIn .34s cubic-bezier(.16,1,.3,1)}
+.auth-main{position:relative;z-index:2;flex:1 0 auto;width:100%;display:flex;align-items:center;justify-content:center;padding:8px clamp(12px,4vw,32px) calc(24px + env(safe-area-inset-bottom,0px))}
+.auth-shell{width:100%;max-width:430px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
+.auth-showcase{display:none;min-width:0}
+.auth-card{position:relative;width:100%;max-width:430px;margin:0 auto;padding:22px 18px 18px;border-radius:20px;background:linear-gradient(168deg,rgba(24,7,12,.92) 0%,rgba(11,4,8,.95) 100%);-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);border:1.5px solid rgba(255,34,48,.52);box-shadow:0 24px 64px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07);color:#fff5f5;animation:authIn .34s cubic-bezier(.16,1,.3,1)}
 @keyframes authIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-.auth-brand{text-align:center;margin-bottom:18px}
-.auth-logo-full{width:min(232px,80%);aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 auto 12px;display:block;border:1px solid rgba(255,40,55,.38);box-shadow:0 12px 30px rgba(0,0,0,.62)}
-.auth-logo-ic{width:64px;height:64px;border-radius:16px;object-fit:cover;margin:0 auto 10px;display:block;border:1.5px solid rgba(255,40,55,.5);box-shadow:0 10px 26px rgba(0,0,0,.6)}
-.auth-brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.01em;text-wrap:balance;line-height:1.2}
+.auth-brand{text-align:center;margin-bottom:14px}
+.auth-logo-full{width:min(188px,62%);aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 auto 10px;display:block;border:1px solid rgba(255,40,55,.38);box-shadow:0 10px 26px rgba(0,0,0,.62)}
+.auth-logo-ic{width:56px;height:56px;border-radius:14px;object-fit:cover;margin:0 auto 10px;display:block;border:1.5px solid rgba(255,40,55,.5);box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.auth-brand h1{margin:0;font-size:clamp(19px,4.5vw,22px);font-weight:800;letter-spacing:.01em;text-wrap:balance;line-height:1.2}
 .auth-brand h1 b{color:#ff3545}
-.auth-kicker{margin:0 0 6px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:#f3a8b2;text-transform:none}
-.auth-sub{margin:6px 0 0;font-size:13px;line-height:1.5;color:#d6c0c7}
-.auth-google{width:100%;height:46px;border-radius:12px;background:#fff;border:1px solid rgba(255,255,255,.9);color:#1a1518;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 22px rgba(0,0,0,.38);transition:transform .14s,background .16s,box-shadow .16s;cursor:pointer}
+.auth-kicker{margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#f3a8b2;text-transform:none}
+.auth-sub{margin:5px 0 0;font-size:12.5px;line-height:1.45;color:#d6c0c7}
+.auth-google{width:100%;height:44px;border-radius:12px;background:#fff;border:1px solid rgba(255,255,255,.9);color:#1a1518;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 22px rgba(0,0,0,.38);transition:transform .14s,background .16s,box-shadow .16s;cursor:pointer}
 .auth-google:hover{background:#f7f2f4;box-shadow:0 10px 26px rgba(0,0,0,.46)}
 .auth-google:active{transform:scale(.985)}.auth-google:disabled{opacity:.65;cursor:default}
-.auth-div{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:11.5px;font-weight:600;color:#b89ba5}
+.auth-div{display:flex;align-items:center;gap:10px;margin:13px 0;font-size:11.5px;font-weight:600;color:#b89ba5}
 .auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);margin-bottom:14px}
-.auth-tabs button{min-height:40px;padding:8px;border-radius:9px;font-size:13px;font-weight:700;color:#d6c0c7;transition:background .16s,color .16s;white-space:nowrap}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);margin-bottom:12px}
+.auth-tabs button{min-height:38px;padding:7px 8px;border-radius:9px;font-size:13px;font-weight:700;color:#d6c0c7;transition:background .16s,color .16s;white-space:nowrap}
 .auth-tabs button:hover{color:#fff}
 .auth-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#e50914,#b3000f);color:#fff;box-shadow:0 6px 16px rgba(229,9,20,.32)}
-.auth-field-wrap{margin-bottom:11px}
-.auth-field{position:relative;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border-radius:12px;background:rgba(8,3,6,.78);border:1px solid rgba(255,70,85,.28);transition:border-color .16s,box-shadow .16s,background .16s}
+.auth-field-wrap{margin-bottom:10px}
+.auth-field{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:12px;background:rgba(8,3,6,.78);border:1px solid rgba(255,70,85,.28);transition:border-color .16s,box-shadow .16s,background .16s}
 .auth-field:focus-within{border-color:#ff3040;background:rgba(16,5,9,.92);box-shadow:0 0 0 3px rgba(255,34,48,.18)}
 .auth-field .material-icons-round{font-size:19px;color:#ff6b76;flex:none}
-.auth-field input,body.light .auth-field input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0;outline:0;border-radius:0;background:none;font-size:14px;color:#fff5f5}
+.auth-field input,body.light .auth-field input{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0;border:0;outline:0;border-radius:0;background:none;font-size:15px;color:#fff5f5}
 .auth-field input::placeholder{color:#a88d97}
-.auth-eye{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;color:#cfb6be;flex:none;transition:color .14s,background .14s}
+.auth-eye{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;color:#cfb6be;flex:none;transition:color .14s,background .14s}
 .auth-eye:hover{color:#fff;background:rgba(255,255,255,.07)}
 .auth-eye .material-icons-round{font-size:19px;color:inherit}
-.auth-hint{margin:5px 2px 0;font-size:11.5px;color:#bfa4ad;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.auth-hint{margin:4px 2px 0;font-size:11.5px;color:#bfa4ad;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .auth-hint.ok{color:#86efac}.auth-hint.bad{color:#fca5a5}
-.auth-err{display:flex;align-items:flex-start;gap:8px;margin:2px 0 11px;padding:10px 12px;border-radius:11px;background:rgba(229,9,20,.16);border:1px solid rgba(255,80,92,.48);color:#ffd8dc;font-size:12.5px;line-height:1.4}
+.auth-err{display:flex;align-items:flex-start;gap:8px;margin:2px 0 10px;padding:9px 12px;border-radius:11px;background:rgba(229,9,20,.16);border:1px solid rgba(255,80,92,.48);color:#ffd8dc;font-size:12.5px;line-height:1.4}
 .auth-err .material-icons-round{font-size:17px;color:#ff6b76;flex:none;margin-top:1px}
-.auth-ok{display:flex;align-items:flex-start;gap:8px;margin:2px 0 11px;padding:10px 12px;border-radius:11px;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.45);color:#d1fae5;font-size:12.5px;line-height:1.4}
+.auth-ok{display:flex;align-items:flex-start;gap:8px;margin:2px 0 10px;padding:9px 12px;border-radius:11px;background:rgba(34,197,94,.14);border:1px solid rgba(74,222,128,.45);color:#d1fae5;font-size:12.5px;line-height:1.4}
 .auth-ok .material-icons-round{font-size:17px;color:#4ade80;flex:none;margin-top:1px}
-.auth-submit{width:100%;height:48px;margin-top:4px;border-radius:12px;background:linear-gradient(135deg,#ff1f2d,#b80010);color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 26px rgba(229,9,20,.36);transition:transform .12s,filter .16s,opacity .16s}
+.auth-submit{width:100%;height:46px;margin-top:4px;border-radius:12px;background:linear-gradient(135deg,#ff1f2d,#b80010);color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 26px rgba(229,9,20,.36);transition:transform .12s,filter .16s,opacity .16s}
 .auth-submit:hover{filter:brightness(1.07)}.auth-submit:active{transform:scale(.985)}.auth-submit:disabled{opacity:.6;cursor:default}
 .auth-submit .material-icons-round{font-size:19px}
 .auth-page button:focus-visible,.auth-page a:focus-visible{outline:2px solid #ff4555;outline-offset:2px}
-.auth-foot{margin:15px 0 0;text-align:center;font-size:12.5px;color:#d6c0c7}
+.auth-foot{margin:13px 0 0;text-align:center;font-size:12.5px;color:#d6c0c7}
 .auth-foot button{color:#ff8f99;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .auth-foot button:hover{color:#fff}
-.auth-secure{margin:14px 0 0;padding-top:13px;border-top:1px solid rgba(255,255,255,.08);text-align:center;font-size:11.5px;color:#ae939d}
+.auth-secure{margin:12px 0 0;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);text-align:center;font-size:11.5px;color:#ae939d}
 .auth-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px 16px;border-radius:13px;background:linear-gradient(135deg,#e50914,#b3000f);color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(229,9,20,.32)}
-@media (min-width:960px){
-  .auth-page{padding:80px 32px 36px}
+@media (max-width:400px){
+  .auth-install{height:36px;padding:0 10px;font-size:11.5px}
+  .auth-lang button{padding:5px 8px;font-size:11px}
+  .auth-card{padding:18px 14px 16px;border-radius:18px}
+  .auth-logo-full{width:min(164px,58%)}
+}
+@media (min-width:600px){
+  .auth-shell{max-width:460px}
+  .auth-card{max-width:460px;padding:28px 26px 22px;border-radius:22px}
+  .auth-logo-full{width:min(212px,68%)}
+  .auth-field input,body.light .auth-field input{font-size:14px}
+}
+@media (min-width:900px){
+  .auth-main{padding:12px 32px 36px}
   .auth-img{left:auto;right:0;transform:none;max-width:58%;opacity:.26}
-  .auth-shell{max-width:940px;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
-  .auth-showcase{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:12px 8px}
-  .auth-showcase img{width:min(340px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:1.5px solid rgba(255,40,55,.42);box-shadow:0 22px 54px rgba(0,0,0,.68)}
-  .auth-showcase h2{display:block;margin:0;font-size:clamp(28px,3.2vw,38px);font-weight:800;line-height:1.14;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+  .auth-shell{max-width:960px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,48px);align-items:center}
+  .auth-showcase{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:16px 8px}
+  .auth-showcase img{width:min(320px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:1.5px solid rgba(255,40,55,.42);box-shadow:0 22px 54px rgba(0,0,0,.68)}
+  .auth-showcase h2{display:block;margin:0;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.14;letter-spacing:-.02em;color:#fff;text-wrap:balance}
   .auth-showcase h2 b{color:#ff3545}
-  .auth-showcase p{margin:0;max-width:44ch;font-size:15px;line-height:1.65;color:#d6c0c7}
-  .auth-feats{display:grid;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+  .auth-showcase p{margin:0;max-width:42ch;font-size:14.5px;line-height:1.65;color:#d6c0c7}
+  .auth-feats{display:grid;gap:11px;width:100%;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
   .auth-feat{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#efe3e7}
   .auth-feat .material-icons-round{font-size:19px;color:#ff4d5c;flex:none}
-  .auth-card{padding:32px 28px 24px}
-  .auth-card .auth-logo-full{display:none}
-  .auth-card .auth-brand{text-align:left}
+  .auth-card{max-width:440px;padding:28px 26px 22px}
+  .auth-card .auth-logo-full,.auth-card .auth-logo-ic{display:none}
+  .auth-card .auth-brand{text-align:center}
+}
+@media (max-height:760px) and (min-width:900px){
+  .auth-showcase{gap:14px}
+  .auth-showcase img{width:min(260px,100%)}
+  .auth-card{padding:22px 24px 18px}
+  .auth-brand{margin-bottom:12px}
+  .auth-div{margin:11px 0}
+  .auth-field{height:44px}
+  .auth-submit{height:44px}
 }
 @media (prefers-reduced-motion:reduce){.auth-card{animation:none}}
 *{-webkit-tap-highlight-color:transparent}a,button,label,[role=slider],.touch,.drag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:focus:not(:focus-visible){outline:none}
@@ -1683,66 +1706,68 @@ function AuthPage({p,save,modeInit="login",onAuth,showBack=false,cfg=null,isInst
       ${showBack
         ?html`<button type="button" className="auth-back" aria-label=${x("Rudi nyuma","Go back")} onClick=${goBack}><${Icon} n="left"/></button>`
         :html`<span/>`}
-      <div style=${{display:"flex",alignItems:"center",gap:"8px"}}>
+      <div className="auth-topbar-acts">
         ${!isInstalled&&onInstall&&html`<button type="button" className="auth-install" onClick=${onInstall}><${GI} n="download"/>${x("Install App","Install App")}</button>`}
         ${save&&html`<div className="auth-lang" role="group" aria-label=${x("Chagua lugha","Select language")}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${p.lang===v} onClick=${()=>save({lang:v})}>${l}</button>`)}</div>`}
       </div>
     </div>
-    <div className="auth-shell">
-      <div className="auth-showcase" aria-label="Kambo Brand Tv">
-        <img src=${appIcon||"/kambo-logo-full.jpg"} alt="Kambo Brand Tv" referrerPolicy="no-referrer" style=${appIcon?{width:"92px",aspectRatio:"1/1",borderRadius:"22px"}:null}/>
-        <h2>${x(html`Burudani halisi ya <b>Kambo Brand Tv</b>`,html`Stream cinema on <b>Kambo Brand Tv</b>`)}</h2>
-        <p>${x("Tazama filamu, tamthilia, vipindi na video za kipekee popote ulipo — kwa ubora wa hali ya juu kwenye simu, tablet au TV yako.","Watch movies, series, shows, and exclusive originals anywhere in crisp quality on phone, tablet, or TV.")}</p>
-        <div className="auth-feats">
-          <div className="auth-feat"><${GI} n="hd"/><span>${x("Ubora wa HD na 4K unaoenda haraka","Fast adaptive HD and 4K streaming")}</span></div>
-          <div className="auth-feat"><${GI} n="devices"/><span>${x("Endelea kutazama kwenye kifaa chochote","Continue watching across any device")}</span></div>
-          <div className="auth-feat"><${GI} n="bookmark"/><span>${x("Hifadhi orodha yako binafsi na historia","Save your personal watchlist and history")}</span></div>
+    <div className="auth-main">
+      <div className="auth-shell">
+        <div className="auth-showcase" aria-label="Kambo Brand Tv">
+          <img src=${appIcon||"/kambo-logo-full.jpg"} alt="Kambo Brand Tv" referrerPolicy="no-referrer" style=${appIcon?{width:"92px",aspectRatio:"1/1",borderRadius:"22px"}:null}/>
+          <h2>${x(html`Burudani halisi ya <b>Kambo Brand Tv</b>`,html`Stream cinema on <b>Kambo Brand Tv</b>`)}</h2>
+          <p>${x("Tazama filamu, tamthilia, vipindi na video za kipekee popote ulipo — kwa ubora wa hali ya juu kwenye simu, tablet au TV yako.","Watch movies, series, shows, and exclusive originals anywhere in crisp quality on phone, tablet, or TV.")}</p>
+          <div className="auth-feats">
+            <div className="auth-feat"><${GI} n="hd"/><span>${x("Ubora wa HD na 4K unaoenda haraka","Fast adaptive HD and 4K streaming")}</span></div>
+            <div className="auth-feat"><${GI} n="devices"/><span>${x("Endelea kutazama kwenye kifaa chochote","Continue watching across any device")}</span></div>
+            <div className="auth-feat"><${GI} n="bookmark"/><span>${x("Hifadhi orodha yako binafsi na historia","Save your personal watchlist and history")}</span></div>
+          </div>
         </div>
+        <form className="auth-card" onSubmit=${submit} noValidate>
+          <div className="auth-brand">
+            ${appIcon
+              ?html`<img className="auth-logo-ic" src=${appIcon} alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`
+              :html`<img className="auth-logo-full" src="/kambo-logo-full.jpg" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}
+            <p className="auth-kicker">${x("Filamu · Tamthilia · Burudani","Movies · Series · Entertainment")}</p>
+            <h1>${reg?x(html`Fungua akaunti ya <b>Kambo Brand Tv</b>`,html`Join <b>Kambo Brand Tv</b>`):x(html`Karibu <b>Kambo Brand Tv</b>`,html`Welcome back`)}</h1>
+            <p className="auth-sub">${reg?x("Jisajili sasa uanze kutazama papo hapo.","Create your account to start watching right away."):x("Ingia kwenye akaunti yako uendelee kutazama.","Sign in to continue watching your favorites.")}</p>
+          </div>
+          <button type="button" className="auth-google" onClick=${googleLogin} disabled=${busy}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>${busy?x("Inaingia...","Please wait..."):x("Endelea na Google","Continue with Google")}</span>
+          </button>
+          <div className="auth-div">${x("au tumia barua pepe","or continue with email")}</div>
+          <div className="auth-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected=${!reg} onClick=${()=>switchMode("login")}>${x("Ingia","Login")}</button>
+            <button type="button" role="tab" aria-selected=${reg} onClick=${()=>switchMode("register")}>${x("Jisajili","Register")}</button>
+          </div>
+          ${reg&&html`<div className="auth-field-wrap"><label className="auth-field"><${GI} n="person"/><input type="text" autoComplete="name" aria-label=${x("Jina kamili","Full name")} placeholder=${x("Jina kamili","Full name")} value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></label></div>`}
+          <div className="auth-field-wrap"><label className="auth-field"><${GI} n="mail"/><input type="email" autoComplete="email" aria-label=${x("Barua pepe","Email address")} placeholder=${x("Barua pepe (Email)","Email address")} value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></label></div>
+          <div className="auth-field-wrap">
+            <label className="auth-field"><${GI} n="lock"/><input type=${showP?"text":"password"} autoComplete=${reg?"new-password":"current-password"} aria-label=${x("Neno la siri","Password")} placeholder=${x("Neno la siri","Password")} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/>
+              <button type="button" className="auth-eye" aria-label=${showP?x("Ficha neno la siri","Hide password"):x("Onyesha neno la siri","Show password")} onClick=${()=>setShowP(v=>!v)}><${GI} n=${showP?"visibility_off":"visibility"}/></button></label>
+            ${reg&&pass.length>0&&html`<p className=${"auth-hint "+(passOk?"ok":"")}><span>${passOk?x("Neno la siri linakidhi urefu","Password length looks good"):x("Angalau herufi 6 zinahitajika","At least 6 characters required")}</span></p>`}
+          </div>
+          ${reg&&html`<div className="auth-field-wrap">
+            <label className="auth-field"><${GI} n="verified_user"/><input type=${showP?"text":"password"} autoComplete="new-password" aria-label=${x("Thibitisha neno la siri","Confirm password")} placeholder=${x("Thibitisha neno la siri","Confirm password")} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></label>
+            ${pass2.length>0&&html`<p className=${"auth-hint "+(matchOk?"ok":"bad")}><span>${matchOk?x("Maneno ya siri yanafanana","Passwords match"):x("Maneno ya siri hayafanani","Passwords do not match")}</span></p>`}
+          </div>`}
+          ${err&&html`<p className="auth-err" role="alert"><${GI} n="error_outline"/><span>${err}</span></p>`}
+          ${ok&&html`<p className="auth-ok" role="status"><${GI} n="check_circle"/><span>${ok}</span></p>`}
+          <button className="auth-submit" type="submit" disabled=${busy}>
+            <span>${busy?x("Subiri...","Please wait..."):reg?x("Fungua Akaunti","Create Account"):x("Ingia","Sign In")}</span>
+            ${!busy&&html`<${GI} n="arrow_forward"/>`}
+          </button>
+          <p className="auth-foot">${reg?x("Una akaunti tayari? ","Already have an account? "):x("Huna akaunti bado? ","New to Kambo Brand Tv? ")}
+            <button type="button" onClick=${()=>switchMode(reg?"login":"register")}>${reg?x("Ingia hapa","Login here"):x("Jisajili sasa","Register now")}</button></p>
+          <p className="auth-secure">${x("Akaunti yako inalindwa kwa Firebase Authentication","Secured with Google Firebase Authentication")}</p>
+        </form>
       </div>
-      <form className="auth-card" onSubmit=${submit} noValidate>
-        <div className="auth-brand">
-          ${appIcon
-            ?html`<img className="auth-logo-ic" src=${appIcon} alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`
-            :html`<img className="auth-logo-full" src="/kambo-logo-full.jpg" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}
-          <p className="auth-kicker">${x("Filamu · Tamthilia · Burudani","Movies · Series · Entertainment")}</p>
-          <h1>${reg?x(html`Fungua akaunti ya <b>Kambo Brand Tv</b>`,html`Join <b>Kambo Brand Tv</b>`):x(html`Karibu <b>Kambo Brand Tv</b>`,html`Welcome back`)}</h1>
-          <p className="auth-sub">${reg?x("Jisajili sasa uanze kutazama papo hapo.","Create your account to start watching right away."):x("Ingia kwenye akaunti yako uendelee kutazama.","Sign in to continue watching your favorites.")}</p>
-        </div>
-        <button type="button" className="auth-google" onClick=${googleLogin} disabled=${busy}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-          </svg>
-          <span>${busy?x("Inaingia...","Please wait..."):x("Endelea na Google","Continue with Google")}</span>
-        </button>
-        <div className="auth-div">${x("au tumia barua pepe","or continue with email")}</div>
-        <div className="auth-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected=${!reg} onClick=${()=>switchMode("login")}>${x("Ingia","Login")}</button>
-          <button type="button" role="tab" aria-selected=${reg} onClick=${()=>switchMode("register")}>${x("Jisajili","Register")}</button>
-        </div>
-        ${reg&&html`<div className="auth-field-wrap"><label className="auth-field"><${GI} n="person"/><input type="text" autoComplete="name" aria-label=${x("Jina kamili","Full name")} placeholder=${x("Jina kamili","Full name")} value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></label></div>`}
-        <div className="auth-field-wrap"><label className="auth-field"><${GI} n="mail"/><input type="email" autoComplete="email" aria-label=${x("Barua pepe","Email address")} placeholder=${x("Barua pepe (Email)","Email address")} value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></label></div>
-        <div className="auth-field-wrap">
-          <label className="auth-field"><${GI} n="lock"/><input type=${showP?"text":"password"} autoComplete=${reg?"new-password":"current-password"} aria-label=${x("Neno la siri","Password")} placeholder=${x("Neno la siri","Password")} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/>
-            <button type="button" className="auth-eye" aria-label=${showP?x("Ficha neno la siri","Hide password"):x("Onyesha neno la siri","Show password")} onClick=${()=>setShowP(v=>!v)}><${GI} n=${showP?"visibility_off":"visibility"}/></button></label>
-          ${reg&&pass.length>0&&html`<p className=${"auth-hint "+(passOk?"ok":"")}><span>${passOk?x("Neno la siri linakidhi urefu","Password length looks good"):x("Angalau herufi 6 zinahitajika","At least 6 characters required")}</span></p>`}
-        </div>
-        ${reg&&html`<div className="auth-field-wrap">
-          <label className="auth-field"><${GI} n="verified_user"/><input type=${showP?"text":"password"} autoComplete="new-password" aria-label=${x("Thibitisha neno la siri","Confirm password")} placeholder=${x("Thibitisha neno la siri","Confirm password")} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></label>
-          ${pass2.length>0&&html`<p className=${"auth-hint "+(matchOk?"ok":"bad")}><span>${matchOk?x("Maneno ya siri yanafanana","Passwords match"):x("Maneno ya siri hayafanani","Passwords do not match")}</span></p>`}
-        </div>`}
-        ${err&&html`<p className="auth-err" role="alert"><${GI} n="error_outline"/><span>${err}</span></p>`}
-        ${ok&&html`<p className="auth-ok" role="status"><${GI} n="check_circle"/><span>${ok}</span></p>`}
-        <button className="auth-submit" type="submit" disabled=${busy}>
-          <span>${busy?x("Subiri...","Please wait..."):reg?x("Fungua Akaunti","Create Account"):x("Ingia","Sign In")}</span>
-          ${!busy&&html`<${GI} n="arrow_forward"/>`}
-        </button>
-        <p className="auth-foot">${reg?x("Una akaunti tayari? ","Already have an account? "):x("Huna akaunti bado? ","New to Kambo Brand Tv? ")}
-          <button type="button" onClick=${()=>switchMode(reg?"login":"register")}>${reg?x("Ingia hapa","Login here"):x("Jisajili sasa","Register now")}</button></p>
-        <p className="auth-secure">${x("Akaunti yako inalindwa kwa Firebase Authentication","Secured with Google Firebase Authentication")}</p>
-      </form>
     </div>
   </div>`;
 }
