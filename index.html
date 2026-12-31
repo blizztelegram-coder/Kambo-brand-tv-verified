@@ -588,14 +588,20 @@ function MovieCard({m,fresh,video,cls="",size=[400,600]}){
   return html`<a className=${"card "+cls} href=${"#/m/"+m.id}><div className="art" style=${{background:pic(m,...size)}}>${fresh&&html`<span className="badge">NEW</span>`}<span className=${"price-tag"+(isPaid?"":" free")}>${priceLabel}</span>${m.cat==="Music"&&html`<span className="badge vid"><svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML=${{__html:L.video}}/>VIDEO</span>`}${video?html`<span className="play"><${Icon} n="play"/></span>`:m.t}</div><p>${m.t}</p><small>${m.who||m.year+" · "+m.q}</small></a>`;
 }
 const Title=({text,cat})=>html`<h2>${text}<a href=${link(cat)}>${T("See All")}</a></h2>`;
-const Carousel=({text,cat,kind="",video})=>html`<section><${Title} text=${text} cat=${cat}/><div className=${"track row "+kind}>${items.filter(m=>m.cat===cat).map(m=>html`<${MovieCard} key=${m.id} m=${m} video=${video} size=${kind==="wide"?[640,360]:kind==="sq"?[400,400]:[400,600]}/>`)}</div></section>`;
+const Carousel=({text,cat,kind="",video})=>{
+  const list=items.filter(m=>m.cat===cat);
+  if(!list.length)return null;
+  return html`<section><${Title} text=${text} cat=${cat}/><div className=${"track row "+kind}>${list.map(m=>html`<${MovieCard} key=${m.id} m=${m} video=${video} size=${kind==="wide"?[640,360]:kind==="sq"?[400,400]:[400,600]}/>`)}</div></section>`;
+};
 
 function TopTenSlider(){
   const ref=useRef(),idle=useRef(0),[n,setN]=useState(0);
-  const go=i=>{const el=ref.current;if(el)el.scrollTo({left:((i+10)%10)*(el.clientWidth+12),behavior:"smooth"})};
+  const len=topTen.length;
+  const go=i=>{const el=ref.current;if(!el||!len)return;el.scrollTo({left:((i+len)%len)*(el.clientWidth+12),behavior:"smooth"})};
   const hold=()=>{idle.current=Date.now()+8000};
-  useEffect(()=>{let t=setTimeout(function tick(){if(prefs.auto&&Date.now()>=idle.current&&!document.hidden)go(n+1);else t=setTimeout(tick,1000)},5000);return()=>clearTimeout(t)},[n]);
-  return html`<section className="hero" aria-label="Top 10 movies" onPointerDown=${hold} onTouchMove=${hold} onWheel=${hold}>
+  useEffect(()=>{if(!len)return;let t=setTimeout(function tick(){if(prefs.auto&&Date.now()>=idle.current&&!document.hidden)go(n+1);else t=setTimeout(tick,1000)},5000);return()=>clearTimeout(t)},[n,len]);
+  if(!len)return null;
+  return html`<section className="hero" aria-label="Top movies" onPointerDown=${hold} onTouchMove=${hold} onWheel=${hold}>
   <div className="track" ref=${ref} onScroll=${e=>setN(Math.round(e.target.scrollLeft/(e.target.clientWidth+12)))}>${topTen.map((m,i)=>html`<article key=${m.id} className="slide" style=${{background:pic(m,960,540)}}><h3>${m.t}</h3><p>${m.cat} · ${m.year}</p><a className="cta" href=${"#/m/"+m.id}>${T("Watch Now")}</a></article>`)}</div>
   <div className="dots">${topTen.map((m,i)=>html`<button key=${i} aria-label=${"Slide "+(i+1)} className=${i===n?"on":""} onClick=${()=>go(i)}/>`)}</div></section>`;
 }
@@ -1317,10 +1323,13 @@ function applyViewerConfig(cfg){
       bg:`linear-gradient(160deg,hsl(${(i*47+310)%360} 62% 38%),#14101d 85%)`
     };
   });
-  items=[...customNormal,...baseItems];
-  ADULT=[...customAdult,...baseAdult];
+  const isCloud=cfg.source==="firestore";
+  const hasRealContent=isCloud||custom.length>0;
+  items=hasRealContent?customNormal:baseItems;
+  ADULT=hasRealContent?customAdult:baseAdult;
   const pool=items.filter(m=>!["Interviews","Music"].includes(m.cat));
-  topTen=[...pool.filter(m=>m.featured),...pool.filter(m=>!m.featured)].slice(0,10);
+  const topPool=pool.length?pool:items;
+  topTen=[...topPool.filter(m=>m.featured),...topPool.filter(m=>!m.featured)].slice(0,10);
   const st=cfg.settings||{};
   dynamicSocial=[
     ["WhatsApp","whatsapp",safeHref(st.whatsapp)||SOCIAL[0][2]],
@@ -1334,14 +1343,17 @@ function Adult({p,cfg}){
   const [n,setN]=useState(0),[all,setAll]=useState(false);
   const x=(sw,en)=>p.lang==="sw"?sw:en;
   const open=m=>{location.hash="#/m/"+m.id};
-  const scroll=e=>{const el=e.currentTarget;setN(Math.round(el.scrollLeft/(el.firstElementChild.offsetWidth+14)))};
+  const scroll=e=>{const el=e.currentTarget;if(!el?.firstElementChild)return;setN(Math.round(el.scrollLeft/(el.firstElementChild.offsetWidth+14)))};
   const adultAd=(cfg&&Array.isArray(cfg.ads))?cfg.ads.find(a=>a.placement==="adult_18"&&a.active):null;
+  if(!ADULT.length){
+    return html`<section className="adult"><${AdBanner} ad=${adultAd} lang=${p.lang}/><h2>18+</h2><p>${x("Hakuna video za 18+ zilizoongezwa kwenye Admin bado.","No 18+ videos have been added in Admin yet.")}</p></section>`;
+  }
   return html`<section className="adult">
     <div className="deck" onScroll=${scroll}>${ADULT.slice(0,4).map((m,i)=>html`<button key=${m.id} className=${"big-card"+(i===n?" on":"")} style=${{background:pic(m,600,840)}} onClick=${()=>open(m)}>
       <span className="tag">${m.type} · 18+</span><b>${m.t}</b><span className="go"><${GI} n="north_east"/></span></button>`)}</div>
     <${AdBanner} ad=${adultAd} lang=${p.lang}/>
-    <h2>${x("Endelea na nyingine","Stay for another story")}<button onClick=${()=>setAll(!all)}>${all?x("Punguza","Show less"):x("Ona zote","View all")}</button></h2>
-    <div className="duo">${ADULT.slice(4,all?ADULT.length:10).map(m=>html`<button key=${m.id} className="mini" style=${{background:pic(m,400,600)}} onClick=${()=>open(m)}><b>${m.t}</b><small>${m.type} · ${m.genre}</small></button>`)}</div></section>`;
+    ${ADULT.length>4&&html`<div><h2>${x("Endelea na nyingine","Stay for another story")}<button onClick=${()=>setAll(!all)}>${all?x("Punguza","Show less"):x("Ona zote","View all")}</button></h2>
+    <div className="duo">${ADULT.slice(4,all?ADULT.length:10).map(m=>html`<button key=${m.id} className="mini" style=${{background:pic(m,400,600)}} onClick=${()=>open(m)}><b>${m.t}</b><small>${m.type} · ${m.genre}</small></button>`)}</div></div>`}</section>`;
 }
 
 // Majibu yamepangwa tayari. Kwa AI halisi, badilisha reply() iite server yako.
@@ -1661,23 +1673,26 @@ function App(){
   };
   const loadCfg=async()=>{
     try{
-      const [apiRes,fbPub]=await Promise.all([
-        fetch("/api/viewer/config").then(r=>r.ok?r.json():null).catch(()=>null),
-        (window.KamboFirebase&&window.KamboFirebase.fetchPublicState().catch(()=>null))||Promise.resolve(null),
+      const fb=window.KamboFirebase;
+      const [fbPub,apiRes]=await Promise.all([
+        (fb&&typeof fb.fetchPublicState==="function"?fb.fetchPublicState().catch(()=>null):Promise.resolve(null)),
+        fetch("/api/viewer/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null),
       ]);
-      const d=apiRes?{...apiRes}:{};
-      if(fbPub){
-        if(fbPub.settings)d.settings={...(d.settings||{}),...fbPub.settings};
-        if(Array.isArray(fbPub.categoryObjects)&&fbPub.categoryObjects.length){
-          d.categories=fbPub.categoryObjects.filter(c=>c.visible!==false).map(c=>c.name);
-        }
-        if(Array.isArray(fbPub.items)&&fbPub.items.length){
-          const seen=new Set(fbPub.items.map(i=>String(i.id)));
-          d.customCatalog=[...fbPub.items,...(Array.isArray(d.customCatalog)?d.customCatalog.filter(x=>!seen.has(String(x.id))):[])];
-        }
-        if(Array.isArray(fbPub.plans)&&fbPub.plans.length)d.plans=fbPub.plans.filter(p=>p.active!==false);
-        if(Array.isArray(fbPub.ads)&&fbPub.ads.length)d.ads=fbPub.ads.filter(a=>a.active!==false);
-        if(Array.isArray(fbPub.notifications)&&fbPub.notifications.length)d.notifications=fbPub.notifications;
+      const fbActive=!!(fbPub&&(fbPub.settings||(Array.isArray(fbPub.categoryObjects)&&fbPub.categoryObjects.length)||(Array.isArray(fbPub.items)&&fbPub.items.length)||(Array.isArray(fbPub.plans)&&fbPub.plans.length)||(Array.isArray(fbPub.ads)&&fbPub.ads.length)||(Array.isArray(fbPub.notifications)&&fbPub.notifications.length)));
+      let d;
+      if(fbActive){
+        const mergedSettings={...((apiRes&&apiRes.settings)||{}),...(fbPub.settings||{})};
+        d={
+          source:"firestore",
+          settings:mergedSettings,
+          categories:Array.isArray(fbPub.categoryObjects)?fbPub.categoryObjects.filter(c=>c.visible!==false).map(c=>c.name):[],
+          customCatalog:Array.isArray(fbPub.items)?fbPub.items:[],
+          plans:Array.isArray(fbPub.plans)?fbPub.plans.filter(p=>p.active!==false):[],
+          ads:mergedSettings.adsEnabled===false?[]:(Array.isArray(fbPub.ads)?fbPub.ads.filter(a=>a.active!==false):[]),
+          notifications:Array.isArray(fbPub.notifications)?fbPub.notifications:[],
+        };
+      }else{
+        d=apiRes?{...apiRes,source:"express"}:null;
       }
       if(!d||(!d.settings&&!d.categories&&!d.customCatalog))return;
       applyViewerConfig(d);
@@ -1703,6 +1718,7 @@ function App(){
     const attachFb=()=>{
       const fb=window.KamboFirebase;
       if(!fb||typeof fb.onAuth!=="function")return;
+      loadCfg();
       unsubFb();
       unsubFb=fb.onAuth(async u=>{
         if(u){
@@ -1731,9 +1747,11 @@ function App(){
     addEventListener("appinstalled",onAppInstalled);
     loadCfg();
     const f=()=>{loadCfg();refreshUser();setNowMs(Date.now())};
-    const iv=setInterval(()=>{loadCfg();refreshUser();setNowMs(Date.now())},15000);
+    const onVis=()=>{if(!document.hidden)f()};
+    const iv=setInterval(()=>{if(!document.hidden){loadCfg();refreshUser();setNowMs(Date.now())}},20000);
     addEventListener("focus",f);
-    return()=>{unsubFb();removeEventListener("kambo-firebase-ready",attachFb);removeEventListener("beforeinstallprompt",onBip);removeEventListener("appinstalled",onAppInstalled);removeEventListener("focus",f);clearInterval(iv)};
+    document.addEventListener("visibilitychange",onVis);
+    return()=>{unsubFb();removeEventListener("kambo-firebase-ready",attachFb);removeEventListener("beforeinstallprompt",onBip);removeEventListener("appinstalled",onAppInstalled);removeEventListener("focus",f);document.removeEventListener("visibilitychange",onVis);clearInterval(iv)};
   },[]);
   const onAuth=(user,token)=>{navStack.length=0;navStack.push("");setAuthUser(user);setAuthToken(token);loadCfg();refreshUser(token)};
   const onLogout=async()=>{const tk=authToken;navStack.length=0;navStack.push("");setAuthUser(null);setAuthToken("");if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}if(tk){try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}};
@@ -1796,11 +1814,13 @@ function App(){
   else{
     const filmCat=categoriesList.find(c=>/Films|Movies/i.test(c))||categoriesList[0]||"Films";
     const rowCats=categoriesList.filter(c=>c!=="Films");
+    const latestList=items.filter(m=>/Movies|Films/.test(m.cat)||m.cat===filmCat);
+    const homeLatest=(latestList.length?latestList:items).slice(0,8);
     body=html`<div>
       ${st.announcement&&html`<div className="v-ann"><${GI} n="campaign"/><span>${st.announcement}</span></div>`}
       <${TopTenSlider}/>
       <${AdBanner} ad=${homeAd} lang=${p.lang}/>
-      <section><${Title} text="LATEST MOVIES" cat=${filmCat}/><div className="grid latest">${items.filter(m=>/Movies|Films/.test(m.cat)||m.cat===filmCat).slice(0,8).map(m=>html`<${MovieCard} key=${m.id} m=${m} fresh=${m.year===2026||String(m.id).startsWith("v-")}/>`)}</div></section>
+      <section><${Title} text="LATEST MOVIES" cat=${filmCat}/>${homeLatest.length?html`<div className="grid latest">${homeLatest.map(m=>html`<${MovieCard} key=${m.id} m=${m} fresh=${m.year===2026||String(m.id).startsWith("v-")}/>`)}</div>`:html`<p>${p.lang==="sw"?"Hakuna video zilizoongezwa bado. Ongeza video kwenye Admin Studio.":"No videos added yet. Add videos in Admin Studio."}</p>`}</section>
       ${rowCats.map((cat,idx)=>{
         const kind=cat==="Interviews"?"wide":cat==="Music"?"sq":"";
         const video=cat==="Interviews";

@@ -725,9 +725,11 @@ function AdminApp(){
   useEffect(()=>{if(token||openPreview||fbAdmin)loadAll()},[token,openPreview,fbAdmin,loadAll]);
   useEffect(()=>{
     if(!token&&!openPreview&&!fbAdmin)return;
+    const onFocus=()=>{if(!document.hidden)loadAll()};
+    addEventListener("focus",onFocus);
     const t=setInterval(()=>{setNowMs(Date.now())},15000);
-    return()=>clearInterval(t);
-  },[token,openPreview,fbAdmin]);
+    return()=>{removeEventListener("focus",onFocus);clearInterval(t)};
+  },[token,openPreview,fbAdmin,loadAll]);
 
   const logout=async()=>{
     const tk=token;setAdmin(null);setToken("");setFbAdmin(false);
@@ -1084,8 +1086,8 @@ function AdminApp(){
     </div>
 
     <main className="content">
-      ${!fbAdmin&&html`<div className="panel" style=${{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap",background:"linear-gradient(135deg,#211738,#181228)"}}>
-        <div><b style=${{fontSize:"13.5px"}}>${x("Unganisha Firebase (Cloud Save)","Connect Firebase Firestore")}</b><div style=${{fontSize:"12px",color:"var(--muted)"}}>${x("Ingia na Google (blizzkonami@gmail.com) ili kuhifadhi video, watumiaji na mipangilio moja kwa moja kwenye Firebase.","Sign in with Google to save all videos, users, plans, and settings live in Firebase Firestore.")}</div></div>
+      ${!fbAdmin&&html`<div className="panel" style=${{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap",background:"linear-gradient(135deg,#2a0d14,#18090d)",borderColor:"#ff000066"}}>
+        <div><b style=${{fontSize:"13.5px"}}>${x("Haujaunganisha Firebase (Data haziendi Cloud)","Not connected to Firebase (Preview memory only)")}</b><div style=${{fontSize:"12px",color:"var(--muted)"}}>${x("Kwa sasa unaona data za muda (Express memory) — zitatofautiana na Video App. Ingia na Google (blizzkonami@gmail.com) kusync moja kwa moja na Firestore.","You are viewing temporary server memory data which can differ from the Video App. Sign in with Google (blizzkonami@gmail.com) to sync directly with Firestore.")}</div></div>
         <button type="button" className="btn btn-pri btn-sm" onClick=${connectGoogleAdmin}><${I} n="cloud_sync"/>${x("Ingia Google (Firebase)","Sign in with Google")}</button>
       </div>`}
       ${fbAdmin&&fbNeedsSeed&&html`<div className="panel" style=${{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",flexWrap:"wrap"}}>

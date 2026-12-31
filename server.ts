@@ -760,6 +760,7 @@ app.post('/api/ai/chat', requireAuth, async (req, res) => {
 
 // Viewer bootstrap endpoint (reflects live Admin uploads, 18+ items, categories, price plans, ads & notifications)
 app.get('/api/viewer/config', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.json({
     settings: appSettings,
     categories: categories.filter(c => c.visible).map(c => c.name),
@@ -1605,11 +1606,17 @@ async function startServer() {
 
   const sendAdmin = (_req: express.Request, res: express.Response) => {
     const target = process.env.NODE_ENV === 'production' && fs.existsSync(adminHtmlDist) ? adminHtmlDist : adminHtmlDev;
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     res.sendFile(target);
   };
 
   const sendViewer = (_req: express.Request, res: express.Response) => {
     const target = process.env.NODE_ENV === 'production' && fs.existsSync(viewerHtmlDist) ? viewerHtmlDist : viewerHtmlDev;
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     res.sendFile(target);
   };
 
