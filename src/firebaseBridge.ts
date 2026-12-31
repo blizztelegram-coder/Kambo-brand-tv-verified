@@ -245,7 +245,7 @@ export async function fetchPublicState() {
     const rawSettings = settingsSnap.exists() ? settingsSnap.data() : null;
     const settings = rawSettings
       ? {
-          appName: String(rawSettings.appName || 'KAMBO BRAND TV'),
+          appName: String(rawSettings.appName || 'Kambo Brand Tv'),
           tagline: String(rawSettings.tagline || 'Movies, series, interviews and music in one place.'),
           maintenance: Boolean(rawSettings.maintenance),
           allowRegistration: rawSettings.allowRegistration !== false,
@@ -527,7 +527,7 @@ export async function saveSettingsFirestore(input: Record<string, unknown>) {
     const prevSnap = await getDoc(ref);
     const prev = prevSnap.exists() ? prevSnap.data() : {};
     const merged = {
-      appName: str(input.appName ?? prev.appName ?? 'KAMBO BRAND TV', 60) || 'KAMBO BRAND TV',
+      appName: str(input.appName ?? prev.appName ?? 'Kambo Brand Tv', 60) || 'Kambo Brand Tv',
       tagline: str(input.tagline ?? prev.tagline ?? 'Movies, series, interviews and music in one place.', 160),
       maintenance: input.maintenance !== undefined ? Boolean(input.maintenance) : Boolean(prev.maintenance),
       allowRegistration: input.allowRegistration !== undefined ? Boolean(input.allowRegistration) : prev.allowRegistration !== false,

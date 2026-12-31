@@ -3,74 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0913">
+<meta name="theme-color" content="#231437">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/admin-manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/pwa-192x192.png">
-<title>KAMBO BRAND TV — Admin Studio</title>
-<meta name="description" content="Separate Admin Dashboard for KAMBO BRAND TV">
+<title>Kambo Brand Tv — Admin Studio</title>
+<meta name="description" content="Dedicated Admin Studio for Kambo Brand Tv">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
-  --bg:#0c0913;--surface:#151120;--surface2:#1e182e;--border:#b66bfa26;--border2:#b66bfa4d;
-  --text:#f5f2fb;--muted:#a49ab8;--accent:#b66bfa;--accent2:#8a38f5;--ok:#4ade80;--warn:#f5c542;--bad:#f87171;--pink:#fb7185;
+  --bg:#090305;--surface:#14070b;--surface2:#1f0b11;--border:rgba(255,30,45,.32);--border2:rgba(255,40,55,.52);
+  --text:#fff5f5;--muted:#d0aeb4;--accent:#ff3040;--accent2:#c40014;--ok:#4ade80;--warn:#f5c542;--bad:#f87171;--pink:#fb7185;
   --radius:16px;--font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
 }
-html,body{margin:0;padding:0;min-height:100%;width:100%;overflow-x:clip;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;min-height:100%;width:100%;overflow-x:clip;background:linear-gradient(160deg,#1a0308 0%,#090305 56%,#1f0308 100%);background-attachment:fixed;color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none}
 .mi{font-family:'Material Icons Round';font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;user-select:none}
 
 /* Auth */
-.auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 18% 12%,#99000055,transparent 52%),radial-gradient(ellipse at 82% 88%,#e5091438,transparent 50%),linear-gradient(160deg,#1a0308 0%,#090306 58%,#22040a 100%)}
-.auth-card{width:100%;max-width:420px;background:linear-gradient(165deg,rgba(26,6,11,.94),rgba(11,5,8,.96));border:1.5px solid #ff000066;border-radius:24px;padding:30px 26px;box-shadow:0 24px 68px #000c,0 0 0 1px #ff00001a inset,0 0 42px #e5091418;backdrop-filter:blur(18px)}
-.auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.auth-mark{width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,#e50914,#5c0008);border:1.5px solid #ff3b5c66;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 10px 26px #e5091444;overflow:hidden;position:relative;flex:none}
+.auth-wrap{position:relative;min-height:100dvh;display:grid;place-items:center;padding:calc(68px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 14% 12%,rgba(195,0,22,.34),transparent 52%),radial-gradient(ellipse at 86% 88%,rgba(104,28,150,.28),transparent 50%),linear-gradient(160deg,#160308 0%,#080205 56%,#1c0309 100%);overflow:hidden}
+.auth-wrap::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 20%,transparent 75%)}
+.auth-topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;pointer-events:none}
+.auth-topbar>*{pointer-events:auto}
+.auth-shell{position:relative;z-index:2;width:100%;max-width:430px;display:grid;gap:28px;align-items:center}
+.auth-side{display:none}
+.auth-card{width:100%;background:linear-gradient(168deg,rgba(24,7,12,.94),rgba(10,4,8,.97));border:1.5px solid rgba(255,34,48,.56);border-radius:22px;padding:28px 24px 22px;box-shadow:0 28px 72px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(20px);animation:authCardIn .34s cubic-bezier(.16,1,.3,1)}
+@keyframes authCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.auth-mark{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#e50914,#5c0008);border:1.5px solid rgba(255,60,75,.55);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 10px 26px rgba(229,9,20,.32);overflow:hidden;position:relative;flex:none}
 .auth-mark img{width:100%;height:100%;object-fit:cover;display:block}
-.auth-logo h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.01em}.auth-logo h1 em{font-style:normal;color:#ff4545}.auth-logo p{margin:2px 0 0;font-size:12px;color:#d6b8be}
-.auth-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#e509141f;border:1px solid #ff3b5c4d;color:#ffb4be;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
-.auth-badge .mi{font-size:14px;color:#ff4d5a}
-.auth-desc{margin:0 0 18px;font-size:13px;line-height:1.55;color:#cbb8be}
+.auth-logo h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.005em;line-height:1.2}.auth-logo h1 em{font-style:normal;color:#ff3545}.auth-logo p{margin:3px 0 0;font-size:12px;color:#d6b8be}
+.auth-kicker{margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:#f3a8b2;display:flex;align-items:center;gap:6px}
+.auth-kicker .mi{font-size:15px;color:#ff4555}
+.auth-desc{margin:0 0 18px;font-size:13px;line-height:1.58;color:#d4bfc5}
 .auth-desc strong{color:#fff}
-.auth-note{background:#e509141a;border:1px solid #ff3b5c44;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45;color:#ffd0d6;margin-bottom:14px}
-.btn-google{background:linear-gradient(135deg,#e50914,#990000);border:1.5px solid #ff4d5a77;color:#fff;font-size:14px;padding:13px 16px;border-radius:14px;box-shadow:0 10px 24px #e5091440;gap:10px}
-.btn-google:hover{filter:brightness(1.07)}
+.auth-note{background:rgba(229,9,20,.13);border:1px solid rgba(255,68,82,.38);border-radius:11px;padding:10px 12px;font-size:12px;line-height:1.48;color:#ffd8dc;margin:10px 0 12px}
+.btn-google{background:linear-gradient(135deg,#e50914,#a8000f);border:1.5px solid rgba(255,95,108,.6);color:#fff;font-size:14px;font-weight:700;padding:13px 16px;min-height:48px;border-radius:12px;box-shadow:0 10px 26px rgba(229,9,20,.34);gap:10px;transition:transform .14s,filter .16s,box-shadow .16s}
+.btn-google:hover{filter:brightness(1.07);box-shadow:0 12px 30px rgba(229,9,20,.44)}.btn-google:active{transform:scale(.985)}
 .g-chip{width:24px;height:24px;border-radius:7px;background:#fff;display:inline-grid;place-items:center;flex:none}
-.auth-meta{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#cbb8be;line-height:1.4}
-.auth-meta .mi{font-size:17px;color:#ff5c66;flex:none}
-.auth-div{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9d838a}
-.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
-.auth-alt{border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.02);overflow:hidden}
-.auth-alt summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:12px;font-weight:700;color:#d6c1c7;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+.auth-meta{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);font-size:12px;color:#d2bcc3;line-height:1.45}
+.auth-meta .mi{font-size:17px;color:#ff5c66;flex:none;margin-top:1px}
+.auth-meta.ready .mi{color:#4ade80}
+.auth-trust{margin:12px 0 0;font-size:11.5px;color:#bfa4ad;text-align:center}
+.auth-div{display:flex;align-items:center;gap:12px;margin:18px 0 12px;font-size:11.5px;font-weight:600;color:#ad9099}
+.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.11)}
+.auth-alt{border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.025);overflow:hidden;transition:border-color .16s}
+.auth-alt[open]{border-color:rgba(255,55,70,.38)}
+.auth-alt summary{list-style:none;cursor:pointer;min-height:44px;padding:11px 14px;font-size:12.5px;font-weight:700;color:#e0ccd2;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;transition:background .15s,color .15s}
 .auth-alt summary::-webkit-details-marker{display:none}
-.auth-alt summary:hover{color:#fff;background:rgba(255,255,255,.03)}
-.auth-alt-body{padding:4px 14px 14px;border-top:1px solid rgba(255,255,255,.06)}
+.auth-alt summary:hover{color:#fff;background:rgba(255,255,255,.04)}
+.auth-alt summary .mi{transition:transform .2s;color:#ff6b76}
+.auth-alt[open] summary .mi{transform:rotate(180deg)}
+.auth-alt-body{padding:2px 14px 14px;border-top:1px solid rgba(255,255,255,.07)}
+.auth-viewer-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:600;color:#d6b8be;transition:color .15s}
+.auth-viewer-link:hover{color:#fff}
+.auth-viewer-link .mi{font-size:16px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
-.inp-box{position:relative;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:12px;transition:border-color .15s}
-.inp-box:focus-within{border-color:var(--accent)}
-.inp-box .mi{padding-left:12px;color:var(--muted);font-size:19px}
-.inp-box input,.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13.5px;outline:0;color:var(--text)}
+.inp-box{position:relative;display:flex;align-items:center;background:rgba(9,3,6,.78);border:1px solid var(--border);border-radius:11px;min-height:44px;transition:border-color .15s,box-shadow .15s}
+.inp-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,34,48,.16)}
+.inp-box .mi{padding-left:12px;color:#ff6b76;font-size:19px}
+.inp-box input,.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-size:13.5px;outline:0;color:var(--text)}
 .inp-box input{background:transparent;border:0}
 .field textarea{min-height:80px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
-.eye{padding:8px 12px;color:var(--muted)}
-.err-box{background:#f871711c;border:1px solid #f8717155;color:#fecaca;border-radius:12px;padding:9px 12px;font-size:12.5px;margin:10px 0}
-.lang-seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:2px}
-.lang-seg button{padding:4px 9px;font-size:11px;font-weight:700;border-radius:8px;color:var(--muted)}
-.lang-seg button[aria-pressed="true"]{background:var(--accent);color:#14101d}
+.eye{padding:8px 12px;min-height:40px;color:var(--muted);display:grid;place-items:center}
+.eye:hover{color:#fff}
+.err-box{display:flex;align-items:flex-start;gap:8px;background:rgba(229,9,20,.16);border:1px solid rgba(255,80,92,.48);color:#ffd8dc;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin:10px 0 12px}
+.err-box .mi{font-size:17px;color:#ff6b76;flex:none;margin-top:1px}
+.lang-seg{display:inline-flex;background:rgba(18,7,12,.84);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:3px;backdrop-filter:blur(12px)}
+.lang-seg button{padding:5px 10px;min-height:30px;font-size:11.5px;font-weight:700;border-radius:7px;color:#d6c0c7;transition:background .15s,color .15s}
+.lang-seg button[aria-pressed="true"]{background:linear-gradient(135deg,#e50914,#b3000f);color:#fff}
+.auth-wrap button:focus-visible,.auth-wrap a:focus-visible,.auth-wrap summary:focus-visible{outline:2px solid #ff4555;outline-offset:2px}
+@media (min-width:960px){
+  .auth-wrap{padding:80px 32px 36px}
+  .auth-shell{max-width:960px;grid-template-columns:1.05fr .95fr;gap:44px}
+  .auth-side{display:flex;flex-direction:column;gap:20px;padding:10px 8px}
+  .auth-side-logo{width:min(330px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:1.5px solid rgba(255,40,55,.45);box-shadow:0 22px 54px rgba(0,0,0,.68)}
+  .auth-side h2{margin:0;font-size:clamp(28px,3.1vw,38px);font-weight:800;line-height:1.14;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+  .auth-side h2 em{font-style:normal;color:#ff3545}
+  .auth-side p{margin:0;max-width:44ch;font-size:15px;line-height:1.65;color:#d4bfc5}
+  .auth-caps{display:grid;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
+  .auth-cap{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#f1e3e8}
+  .auth-cap .mi{font-size:19px;color:#ff4d5c;flex:none}
+  .auth-card{padding:32px 28px 24px}
+}
+@media (prefers-reduced-motion:reduce){.auth-card{animation:none}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700;transition:opacity .15s,background .15s,border-color .15s,transform .12s;white-space:nowrap;flex-shrink:0}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
 .btn .mi{font-size:16px}
-.btn-pri{background:linear-gradient(135deg,#9f52f5,#7a26d4);color:#fff}
+.btn-pri{background:linear-gradient(135deg,#e50914,#b3000f);color:#fff;box-shadow:0 4px 14px rgba(229,9,20,.32)}
 .btn-sec{background:var(--surface2);border:1px solid var(--border);color:var(--text)}.btn-sec:hover{border-color:var(--border2)}
 .btn-ok{background:#4ade801a;border:1px solid #4ade804d;color:var(--ok)}
 .btn-warn{background:#f5c5421a;border:1px solid #f5c5424d;color:var(--warn)}
@@ -81,7 +112,7 @@ a{color:inherit;text-decoration:none}
 
 /* Top Header & Navigation Bar Directly Below Header */
 .shell{min-height:100dvh;width:100%;min-width:0;display:flex;flex-direction:column;overflow-x:clip}
-.hdr-wrap{position:sticky;top:0;z-index:40;width:100%;background:rgba(12,9,19,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.hdr-wrap{position:sticky;top:0;z-index:40;width:100%;background:rgba(35,20,55,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(160,32,240,.35)}
 .topbar{max-width:1400px;width:100%;margin:0 auto;padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar-l{display:flex;align-items:center;gap:10px;min-width:0}
 .dp-btn{position:relative;padding:0;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center}
@@ -90,23 +121,23 @@ a{color:inherit;text-decoration:none}
 .dp-btn:active{transform:scale(.96)}
 .dp-cam{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--accent2);border:1.5px solid var(--bg);display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px #0009}
 .dp-cam .mi{font-size:10px}
-.brand-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);min-width:0}
-.brand-prev{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#9146d6,#ff3b5c);border:1px solid var(--border2);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:800;font-size:16px;color:#fff}
+.brand-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--surface2);border:1.5px solid var(--border);min-width:0}
+.brand-prev{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#e50914,#5c0008);border:1px solid var(--border2);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:800;font-size:16px;color:#fff}
 .brand-prev img{width:100%;height:100%;object-fit:cover;display:block}
 .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;min-width:0;overflow:hidden}
 .brand .auth-mark{width:34px;height:34px;font-size:14px;border-radius:10px;flex:none}
-.brand b{font-size:clamp(13px,3.5vw,15px);font-weight:800;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis}.brand b em{font-style:normal;color:var(--accent)}
+.brand b{font-size:clamp(13px,3.5vw,15px);font-weight:800;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis}.brand b em{font-style:normal;color:#ff4d5a}
 .topbar-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
 
-.subnav-bar{border-top:1px solid #ffffff0d;background:rgba(21,17,32,.72);width:100%}
+.subnav-bar{border-top:1px solid #ffffff14;background:rgba(28,15,46,.86);width:100%}
 .subnav{max-width:1400px;width:100%;margin:0 auto;padding:6px 22px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .subnav::-webkit-scrollbar{display:none}
-.nav-tab{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
-.nav-tab:hover{background:#ffffff0a;color:var(--text)}
-.nav-tab.on{background:#b66bfa22;border-color:var(--border2);color:#fff}
-.nav-tab.on .mi{color:var(--accent)}
-.nav-tab .cnt{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);opacity:.85}
-.nav-tab.on .cnt{color:#dec1ff;opacity:1}
+.nav-tab{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;font-size:13px;font-weight:600;color:#e6ddfa;white-space:nowrap;flex-shrink:0;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+.nav-tab:hover{background:#ffffff12;color:#fff}
+.nav-tab.on{background:#e5091433;border-color:#ff304088;color:#fff}
+.nav-tab.on .mi{color:#ff4d5a}
+.nav-tab .cnt{font-size:11px;font-variant-numeric:tabular-nums;color:#cbbfe3;opacity:.9}
+.nav-tab.on .cnt{color:#ffc2c7;opacity:1}
 
 .content{max-width:1400px;width:100%;min-width:0;margin:0 auto;padding:20px 22px 48px;flex:1}
 
@@ -132,19 +163,19 @@ a{color:inherit;text-decoration:none}
 
 /* Layout Cards */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;min-width:0}
+.kpi{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:15px;min-width:0}
 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:var(--muted);font-size:12px;font-weight:600}
-.kpi-top .mi{width:30px;height:30px;border-radius:9px;background:#b66bfa1a;color:var(--accent);font-size:17px;flex:none}
+.kpi-top .mi{width:30px;height:30px;border-radius:9px;background:#e509141f;color:var(--accent);font-size:17px;flex:none}
 .kpi strong{display:block;font-size:clamp(20px,3vw,24px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi small{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
 .grid2>*,.kpis>*,.form-2>*,.dest-pick>*{min-width:0}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0;max-width:100%}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0;max-width:100%}
 .panel+.panel{margin-top:14px}
 .panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;min-width:0}
 .panel-h h3{margin:0;font-size:15px;font-weight:700}
 .bar-row{margin-bottom:10px}.bar-row:last-child{margin-bottom:0}
 .bar-meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:5px;font-variant-numeric:tabular-nums}.bar-meta span{color:var(--muted)}
-.bar-track{height:7px;border-radius:99px;background:#ffffff14;overflow:hidden}.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9146d6,#f5c542)}
+.bar-track{height:7px;border-radius:99px;background:#ffffff14;overflow:hidden}.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e50914,#f5c542)}
 
 /* Upload & Forms */
 .dest-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -321,58 +352,73 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
     }finally{setBusy(false)}
   };
 
-  return html`<div className="auth-wrap"><div className="auth-card">
-    <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"8px",marginBottom:"16px"}}>
-      ${!isInstalled&&onInstall?html`<button type="button" className="btn btn-sec btn-sm" onClick=${onInstall}><${I} n="install_mobile"/>Install App</button>`:html`<span/>`}
-      <div className="lang-seg">${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div>
+  return html`<div className="auth-wrap">
+    <div className="auth-topbar">
+      ${!isInstalled&&onInstall?html`<button type="button" className="btn btn-sec btn-sm" onClick=${onInstall}><${I} n="install_mobile"/>${x("Weka App","Install App")}</button>`:html`<span/>`}
+      <div className="lang-seg" role="group" aria-label=${x("Chagua lugha","Select language")}>${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div>
     </div>
-    <div className="auth-logo">
-      <div className="auth-mark"><img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/></div>
-      <div>
-        <h1>KAMBO BRAND <em>ADMIN</em></h1>
-        <p>${x("Kituo salama cha usimamizi","Protected management studio")}</p>
+    <div className="auth-shell">
+      <aside className="auth-side" aria-label="Kambo Brand Tv Admin Studio">
+        <img className="auth-side-logo" src="/kambo-logo-full.jpg" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>
+        <h2>${x(html`Kituo cha <em>Admin Studio</em>`,html`Control center for <em>Kambo Brand Tv</em>`)}</h2>
+        <p>${x("Dhibiti filamu, tamthilia, watumiaji, mipango ya malipo, matangazo na arifa za moja kwa moja kwenye Kambo Brand Tv.","Manage movies, series, viewers, subscription plans, ads, and live alerts across Kambo Brand Tv.")}</p>
+        <div className="auth-caps">
+          <div className="auth-cap"><${I} n="cloud_sync"/><span>${x("Usawazishaji wa moja kwa moja wa Firestore","Direct live Firestore synchronization")}</span></div>
+          <div className="auth-cap"><${I} n="shield"/><span>${x("Ulinzi wa akaunti ya mmiliki pekee","Protected owner-only access verification")}</span></div>
+          <div className="auth-cap"><${I} n="video_library"/><span>${x("Upakiaji wa video na mabango kupitia R2","Fast video and poster uploads via R2")}</span></div>
+        </div>
+      </aside>
+      <div className="auth-card">
+        <div className="auth-logo">
+          <div className="auth-mark"><img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/></div>
+          <div>
+            <h1>Kambo Brand <em>Tv</em></h1>
+            <p>${x("Admin Studio · Kituo salama","Admin Studio · Protected workspace")}</p>
+          </div>
+        </div>
+        <p className="auth-kicker"><${I} n="verified_user"/><span>${x("Firestore Cloud Sync · Mmiliki Pekee","Firestore Cloud Sync · Owner Only")}</span></p>
+        <p className="auth-desc">${x(
+          html`Ingia kwa akaunti ya Google ya mmiliki (<strong>blizzkonami@gmail.com</strong>) ili mabadiliko yako yote yasync moja kwa moja na Video App.`,
+          html`Sign in with the owner Google account (<strong>blizzkonami@gmail.com</strong>) so every update syncs directly with the Video App.`
+        )}</p>
+        ${err&&html`<div className="err-box" role="alert"><${I} n="error_outline"/><span>${err}</span></div>`}
+        <button type="button" className="btn btn-google btn-wide" disabled=${busy} onClick=${googleAdmin}>
+          <span className="g-chip" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+          </span>
+          <span>${busy?x("Inaingia...","Signing in..."):x("Ingia kwa Google (Cloud Sync)","Continue with Google")}</span>
+        </button>
+        <div className=${"auth-meta"+(fbReady?" ready":"")}>
+          <${I} n=${fbReady?"cloud_done":"cloud_sync"}/>
+          <span>${fbReady
+            ?x("Firebase iko tayari. Utaanza kuhariri data halisi za Firestore mara moja.","Firebase is ready. You will edit live Firestore data right away.")
+            :x("Inapakia muunganisho wa Firebase...","Connecting to Firebase...")}</span>
+        </div>
+        <div className="auth-div">${x("au njia ya akiba","or backup access")}</div>
+        <details className="auth-alt">
+          <summary><span>${x("Server Email & Password (Dharura)","Server Email & Password (Backup)")}</span><${I} n="expand_more"/></summary>
+          <form className="auth-alt-body" onSubmit=${submit} noValidate>
+            ${status.loading?html`<p className="empty" style=${{padding:"10px 0"}}>${x("Inapakia...","Loading...")}</p>`:html`<div>
+              ${status.needsSetup&&html`<div className="auth-note">${x("Sanidi akaunti ya akiba ya server Admin (haitasync Firestore hadi uingie kwa Google).","Create a backup server Admin login (Firestore sync still requires Google sign-in).")}</div>`}
+              ${!status.needsSetup&&html`<div className="auth-note">${x("Hii ni kwa dharura tu — data za server memory zinaweza kutofautiana na Firestore.","Emergency backup only — server memory can differ from live Firestore.")}</div>`}
+              ${status.needsSetup&&html`<div className="field"><label>${x("Jina la Admin","Admin name")}</label><div className="inp-box"><${I} n="badge"/><input type="text" value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></div></div>`}
+              <div className="field"><label>${x("Barua pepe ya Admin","Admin email")}</label><div className="inp-box"><${I} n="admin_panel_settings"/><input type="email" value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></div></div>
+              <div className="field"><label>${x("Neno la siri","Password")}</label><div className="inp-box"><${I} n="lock"/><input type=${showP?"text":"password"} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/><button type="button" className="eye" aria-label=${showP?x("Ficha neno la siri","Hide password"):x("Onyesha neno la siri","Show password")} onClick=${()=>setShowP(v=>!v)}><${I} n=${showP?"visibility_off":"visibility"}/></button></div></div>
+              ${status.needsSetup&&html`<div className="field"><label>${x("Thibitisha neno la siri","Confirm password")}</label><div className="inp-box"><${I} n="verified_user"/><input type=${showP?"text":"password"} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></div></div>`}
+              <button type="submit" className="btn btn-sec btn-wide" disabled=${busy}>${busy?x("Subiri...","Please wait..."):status.needsSetup?x("Hifadhi na Ingia Server","Create Server Admin"):x("Ingia Server Admin","Sign in with Server Admin")}</button>
+            </div>`}
+          </form>
+        </details>
+        <p className="auth-trust">${x("Firestore Sync · Ulinzi wa Mmiliki · R2 Media","Firestore Sync · Owner Only · R2 Media")}</p>
+        <div style=${{textAlign:"center"}}><a className="auth-viewer-link" href="/"><${I} n="arrow_back"/><span>${x("Fungua App ya Watazamaji","Open viewer app")}</span></a></div>
       </div>
     </div>
-    <div className="auth-badge"><${I} n="verified_user"/>${x("Firebase Firestore Cloud Sync","Firebase Firestore Cloud Sync")}</div>
-    <p className="auth-desc">${x(
-      html`Ingia kwa akaunti ya Google ya mmiliki (<strong>blizzkonami@gmail.com</strong>) ili data zako zote zisync moja kwa moja na Video App kupitia Firestore.`,
-      html`Sign in with the owner Google account (<strong>blizzkonami@gmail.com</strong>) so all changes sync directly with the Video App via Firestore.`
-    )}</p>
-    ${err&&html`<div className="err-box" role="alert">${err}</div>`}
-    <button type="button" className="btn btn-google btn-wide" disabled=${busy} onClick=${googleAdmin}>
-      <span className="g-chip" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-        </svg>
-      </span>
-      ${busy?x("Inaingia...","Signing in..."):x("Ingia kwa Google (Cloud Sync)","Continue with Google (Cloud Sync)")}
-    </button>
-    <div className="auth-meta">
-      <${I} n="cloud_done"/>
-      <span>${fbReady
-        ?x("Firebase iko tayari. Hutatumia memory ya muda tena baada ya kuingia.","Firebase is ready. Once signed in, you will edit live Firestore data directly.")
-        :x("Inapakia muunganisho wa Firebase...","Connecting to Firebase...")}</span>
-    </div>
-    <div className="auth-div">${x("au","or")}</div>
-    <details className="auth-alt">
-      <summary><span>${x("Kuingia kwa akiba (Server Email & Password)","Backup login (Server Email & Password)")}</span><${I} n="expand_more"/></summary>
-      <form className="auth-alt-body" onSubmit=${submit} noValidate>
-        ${status.loading?html`<p className="empty" style=${{padding:"10px 0"}}>${x("Inapakia...","Loading...")}</p>`:html`<div>
-          ${status.needsSetup&&html`<div className="auth-note">${x("Sanidi akaunti ya akiba ya server Admin (haitasync Firestore hadi uingie kwa Google).","Create a backup server Admin login (Firestore sync still requires Google sign-in).")}</div>`}
-          ${!status.needsSetup&&html`<div className="auth-note">${x("Hii ni kwa dharura tu — data za server memory zinaweza kutofautiana na Firestore.","Emergency backup only — server memory can differ from live Firestore.")}</div>`}
-          ${status.needsSetup&&html`<div className="field"><label>${x("Jina la Admin","Admin name")}</label><div className="inp-box"><${I} n="badge"/><input type="text" value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></div></div>`}
-          <div className="field"><label>${x("Barua pepe ya Admin","Admin email")}</label><div className="inp-box"><${I} n="admin_panel_settings"/><input type="email" value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></div></div>
-          <div className="field"><label>${x("Neno la siri","Password")}</label><div className="inp-box"><${I} n="lock"/><input type=${showP?"text":"password"} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/><button type="button" className="eye" onClick=${()=>setShowP(v=>!v)}><${I} n=${showP?"visibility_off":"visibility"}/></button></div></div>
-          ${status.needsSetup&&html`<div className="field"><label>${x("Thibitisha neno la siri","Confirm password")}</label><div className="inp-box"><${I} n="verified_user"/><input type=${showP?"text":"password"} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></div></div>`}
-          <button type="submit" className="btn btn-sec btn-wide" disabled=${busy}>${busy?x("Subiri...","Please wait..."):status.needsSetup?x("Hifadhi na Ingia Server","Create Server Admin"):x("Ingia Server Admin","Sign in with Server Admin")}</button>
-        </div>`}
-      </form>
-    </details>
-    <div style=${{textAlign:"center",marginTop:"16px"}}><a href="/" style=${{fontSize:"12px",color:"#cbb8be"}}>${x("← Fungua App ya Watazamaji","← Open viewer app")}</a></div>
-  </div></div>`;
+  </div>`;
 }
 
 function MediaField({label,value,onChange,kind="image",accept,placeholder,lang,uploadFile,onBusy}){
@@ -757,7 +803,7 @@ function AdminApp(){
         const catWithCounts=catList.map(c=>({...c,count:itList.filter(m=>!m.adult&&m.category===c.name).length}));
         const breakdown=catWithCounts.map(c=>({name:c.name,count:c.count}));
         breakdown.push({name:"18+ Page",count:itList.filter(m=>!!m.adult).length});
-        const defSet={appName:"KAMBO BRAND TV",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:""};
+        const defSet={appName:"Kambo Brand Tv",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:""};
         setFbNeedsSeed(!pub.settings&&catList.length===0&&itList.length===0);
         const st={
           totalUsers:usrList.length,
@@ -1037,7 +1083,7 @@ function AdminApp(){
       }
       setNoteForm({title:"",message:"",type:"release",audience:"all",pinAnnouncement:true});
       say(x("Taarifa imetumwa kwa watumiaji!","Notification sent!"));
-      fireSystemNotify("Broadcast Sent: "+(sentTitle||"KAMBO BRAND TV"),sentMsg,"/#/notifications");
+      fireSystemNotify("Broadcast Sent: "+(sentTitle||"Kambo Brand Tv"),sentMsg,"/#/notifications");
       await loadAll();
     }catch(ex){say(ex.message)}
   };
@@ -1160,10 +1206,10 @@ function AdminApp(){
         <div className="topbar-l">
           <button className="btn btn-sec btn-sm" onClick=${()=>setSidePanel(true)} aria-label=${x("Fungua menyu na mipangilio","Open menu and settings")} title=${x("Menyu & Mipangilio","Menu & Settings")}><${I} n="menu"/></button>
           <button type="button" className="dp-btn" onClick=${openBrandModal} aria-label=${x("Weka Admin DP na Icon ya App","Set Admin DP & App Icon")} title=${x("Bonyeza kuweka Admin DP & Icon ya App","Click to set Admin DP & App Icon")}>
-            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
+            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
             <span className="dp-cam" aria-hidden="true"><${I} n="photo_camera"/></span>
           </button>
-          <a className="brand" href="#top" onClick=${e=>{e.preventDefault();setTab("dashboard")}}><b>KAMBO BRAND <em>ADMIN</em></b></a>
+          <a className="brand" href="#top" onClick=${e=>{e.preventDefault();setTab("dashboard")}}><b>Kambo Brand <em>Tv</em></b></a>
         </div>
         <div className="topbar-r">
           ${!isInstalled&&html`<button type="button" className="btn btn-sec btn-sm" onClick=${triggerInstall}><${I} n="install_mobile"/><span>Install App</span></button>`}
@@ -1352,7 +1398,7 @@ function AdminApp(){
           </div>
           <div className="form-2" style=${{marginBottom:"12px"}}>
             <div className="brand-row">
-              <div className="brand-prev">${safeMedia(settings.adminDp)?html`<img src=${safeMedia(settings.adminDp)} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
+              <div className="brand-prev">${safeMedia(settings.adminDp)?html`<img src=${safeMedia(settings.adminDp)} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
               <div style=${{minWidth:0,flex:1}}>
                 <b style=${{fontSize:"13px"}}>${x("Picha ya Admin (DP)","Admin DP")}</b>
                 <input type="text" style=${{width:"100%",marginTop:"6px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"6px 9px",fontSize:"12px",outline:0}} value=${settings.adminDp||""} onChange=${e=>setSettings({...settings,adminDp:e.target.value})} placeholder="Image URL (https://...)"/>
@@ -1363,7 +1409,7 @@ function AdminApp(){
               </div>
             </div>
             <div className="brand-row">
-              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="KAMBO BRAND TV" referrerPolicy="no-referrer"/>`}</div>
+              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
               <div style=${{minWidth:0,flex:1}}>
                 <b style=${{fontSize:"13px"}}>${x("Icon ya App","App Icon")}</b>
                 <input type="text" style=${{width:"100%",marginTop:"6px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"6px 9px",fontSize:"12px",outline:0}} value=${settings.appIcon||""} onChange=${e=>setSettings({...settings,appIcon:e.target.value})} placeholder="Image URL (https://...)"/>

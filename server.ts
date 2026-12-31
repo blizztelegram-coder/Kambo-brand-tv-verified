@@ -425,7 +425,7 @@ interface AdminNotification {
 const notificationsList: AdminNotification[] = [];
 
 let appSettings = {
-  appName: 'KAMBO BRAND TV',
+  appName: 'Kambo Brand Tv',
   tagline: 'Movies, series, interviews and music in one place.',
   adminDp: '',
   appIcon: '',
@@ -615,7 +615,7 @@ app.post('/api/ai/chat', requireAuth, async (req, res) => {
 
     if (!process.env.GEMINI_API_KEY) {
       return res.json({
-        reply: "Hello! I am your KAMBO BRAND TV Guide. It looks like the GEMINI_API_KEY is not configured yet, but I recommend checking out 'The Kambo Chronicles' or 'Swahili Empire'!"
+        reply: "Hello! I am your Kambo Brand Tv Guide. It looks like the GEMINI_API_KEY is not configured yet, but I recommend checking out 'The Kambo Chronicles' or 'Swahili Empire'!"
       });
     }
 
@@ -626,14 +626,14 @@ app.post('/api/ai/chat', requireAuth, async (req, res) => {
           role: 'user',
           parts: [
             {
-              text: `You are Bot, the friendly, knowledgeable AI streaming guide for KAMBO BRAND TV. KAMBO BRAND TV features movies, series, Bongo movies (Swahili dramas), music videos, and live TV. Help the user discover shows, recommend what to watch based on their mood, or explain plots. User query: ${prompt}`
+              text: `You are Bot, the friendly, knowledgeable AI streaming guide for Kambo Brand Tv. Kambo Brand Tv features movies, series, Bongo movies (Swahili dramas), music videos, and live TV. Help the user discover shows, recommend what to watch based on their mood, or explain plots. User query: ${prompt}`
             }
           ]
         }
       ]
     });
 
-    res.json({ reply: response.text || "Enjoy streaming on KAMBO BRAND TV!" });
+    res.json({ reply: response.text || "Enjoy streaming on Kambo Brand Tv!" });
   } catch (error: any) {
     console.error('AI Chat Error:', error);
     res.status(500).json({ error: error.message || 'AI service error' });
@@ -1385,7 +1385,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
 
 // PWA Manifests, Service Worker & Static Public Assets (Admin & Viewer)
 const publicDir = path.resolve(process.cwd(), 'public');
-app.get('/firebase-applet-config.json', (_req, res) => {
+app.get('/firebase-applet-config.json', (req, res) => {
   try {
     const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
     const disk = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
@@ -1399,6 +1399,11 @@ app.get('/firebase-applet-config.json', (_req, res) => {
       storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || disk.storageBucket || '').trim(),
       messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || disk.messagingSenderId || '').trim(),
     };
+    if (req.query.import !== undefined) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.send(`export default ${JSON.stringify(merged)};\n`);
+    }
     return res.json(merged);
   } catch {
     return res.status(404).json({ error: 'Firebase config not found.' });
@@ -1447,7 +1452,7 @@ app.get(['/admin-manifest.webmanifest', '/manifest.webmanifest'], (_req, res) =>
     id: startPath,
     name: 'KAMBO BRAND ADMIN',
     short_name: 'Kambo Admin',
-    description: 'Dedicated Admin Studio for KAMBO BRAND TV',
+    description: 'Dedicated Admin Studio for Kambo Brand Tv',
     start_url: startPath,
     scope: startPath,
     display: 'standalone',
@@ -1458,7 +1463,7 @@ app.get(['/admin-manifest.webmanifest', '/manifest.webmanifest'], (_req, res) =>
 });
 
 app.get('/viewer-manifest.webmanifest', (_req, res) => {
-  const name = appSettings.appName || 'KAMBO BRAND TV';
+  const name = appSettings.appName || 'Kambo Brand Tv';
   const shortName = name.length <= 12 ? name : 'Kambo TV';
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.json({
