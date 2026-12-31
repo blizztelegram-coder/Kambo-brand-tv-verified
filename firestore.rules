@@ -98,7 +98,7 @@ service cloud.firestore {
 
     function isValidContentItem(data, contentId) {
       return data.keys().hasAll(['id', 'title', 'type', 'category', 'thumbnail', 'videoUrl', 'price', 'adult', 'featured', 'views', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'title', 'type', 'category', 'year', 'duration', 'rating', 'description', 'thumbnail', 'videoUrl', 'subtitleUrl', 'price', 'adult', 'featured', 'views', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'type', 'category', 'year', 'duration', 'rating', 'description', 'thumbnail', 'videoUrl', 'subtitleUrl', 'price', 'previewSeconds', 'adult', 'featured', 'views', 'createdAt', 'updatedAt'])
         && isValidId(data.id) && data.id == contentId
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
         && data.type in ['movie', 'series', 'biography', 'audio', 'clip', 'video']
@@ -111,6 +111,7 @@ service cloud.firestore {
         && data.videoUrl is string && data.videoUrl.size() <= 1024
         && isOptStr(data, 'subtitleUrl', 1024)
         && (data.price is int || data.price is float) && data.price >= 0 && data.price <= 10000000
+        && (!('previewSeconds' in data) || ((data.previewSeconds is int || data.previewSeconds is float) && data.previewSeconds >= 0 && data.previewSeconds <= 3600))
         && data.adult is bool
         && data.featured is bool
         && (data.views is int || data.views is float) && data.views >= 0
@@ -159,7 +160,7 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll(['appName', 'tagline', 'maintenance', 'allowRegistration', 'requireAuthForCatalog', 'defaultPlanDays', 'adminDp', 'appIcon', 'updatedAt'])
-        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'updatedAt'])
+        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'defaultPreviewSeconds', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'updatedAt'])
         && data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60
         && data.tagline is string && data.tagline.size() <= 160
         && data.maintenance is bool
@@ -168,6 +169,7 @@ service cloud.firestore {
         && (!('adsEnabled' in data) || data.adsEnabled is bool)
         && data.requireAuthForCatalog is bool
         && (data.defaultPlanDays is int || data.defaultPlanDays is float) && data.defaultPlanDays >= 1 && data.defaultPlanDays <= 3650
+        && (!('defaultPreviewSeconds' in data) || ((data.defaultPreviewSeconds is int || data.defaultPreviewSeconds is float) && data.defaultPreviewSeconds >= 1 && data.defaultPreviewSeconds <= 3600))
         && data.adminDp is string && data.adminDp.size() <= 1024
         && data.appIcon is string && data.appIcon.size() <= 1024
         && isOptStr(data, 'lipaNumber', 60)
@@ -304,7 +306,7 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'category', 'year', 'duration', 'rating', 'description', 'thumbnail', 'videoUrl', 'subtitleUrl', 'price', 'adult', 'featured', 'views', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'category', 'year', 'duration', 'rating', 'description', 'thumbnail', 'videoUrl', 'subtitleUrl', 'price', 'previewSeconds', 'adult', 'featured', 'views', 'updatedAt']);
       allow delete: if isValidId(contentId) && isAdmin();
     }
 

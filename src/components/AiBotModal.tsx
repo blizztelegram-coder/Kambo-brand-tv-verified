@@ -140,12 +140,12 @@ export const AiBotModal: React.FC<AiBotModalProps> = ({ onClose }) => {
             placeholder="Ask AI Guide for recommendations..."
             value={input}
             onChange={e => setInput(e.target.value)}
-            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-red-500"
+            className="flex-1 bg-blue-950/90 border border-blue-500 rounded-xl px-4 py-2.5 text-xs text-white placeholder-blue-300 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="p-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white rounded-xl transition-colors shadow-md shadow-red-600/30"
+            className="p-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-xl transition-colors shadow-md shadow-blue-600/30"
           >
             <Send className="w-4 h-4" />
           </button>

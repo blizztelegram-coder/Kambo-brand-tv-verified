@@ -383,6 +383,7 @@ let appSettings = {
   familyDefault: false,
   castingEnabled: true,
   adsEnabled: true,
+  defaultPreviewSeconds: 10,
   paymentInfo: 'M-Pesa / Tigo Pesa / Airtel Money / HaloPesa (Lipa Namba inakuja hivi karibuni)',
   lipaNumber: '',
   whatsapp: 'https://www.whatsapp.com/',
@@ -409,6 +410,7 @@ interface CatalogItem {
   featured: boolean;
   premium: boolean;
   price?: number;
+  previewSeconds?: number;
   currency?: string;
   adult?: boolean;
   createdAt?: string;
@@ -982,6 +984,9 @@ app.post('/api/admin/content', requireAdmin, (req, res) => {
   const priceNum = rawPrice === '' || rawPrice === null || rawPrice === undefined ? 0 : Number(rawPrice);
   const price = Number.isFinite(priceNum) && priceNum > 0 ? Math.round(priceNum) : 0;
   const currency = ['TZS', 'KES', 'USD'].includes(req.body?.currency) ? req.body.currency : 'TZS';
+  const rawPrev = req.body?.previewSeconds;
+  const prevNum = rawPrev === '' || rawPrev === null || rawPrev === undefined ? 0 : Number(rawPrev);
+  const previewSeconds = Number.isFinite(prevNum) && prevNum > 0 ? Math.min(3600, Math.round(prevNum)) : 0;
   const item: CatalogItem = {
     id: 'v-' + crypto.randomBytes(4).toString('hex'),
     title,
@@ -999,6 +1004,7 @@ app.post('/api/admin/content', requireAdmin, (req, res) => {
     featured: !!req.body?.featured,
     premium: price > 0,
     price,
+    previewSeconds,
     currency,
     adult: isAdult,
     createdAt: new Date().toISOString(),
@@ -1033,6 +1039,12 @@ app.put('/api/admin/content/:id', requireAdmin, (req, res) => {
     nextPrice = Number.isFinite(numP) && numP > 0 ? Math.round(numP) : 0;
   }
   const nextCurrency = req.body?.currency && ['TZS', 'KES', 'USD'].includes(req.body.currency) ? req.body.currency : (existing.currency || 'TZS');
+  let nextPreviewSeconds = existing.previewSeconds ?? 0;
+  if (req.body?.previewSeconds !== undefined) {
+    const rawPrev = req.body.previewSeconds;
+    const prevNum = rawPrev === '' || rawPrev === null ? 0 : Number(rawPrev);
+    nextPreviewSeconds = Number.isFinite(prevNum) && prevNum > 0 ? Math.min(3600, Math.round(prevNum)) : 0;
+  }
 
   const updated: CatalogItem = {
     ...existing,
@@ -1051,6 +1063,7 @@ app.put('/api/admin/content/:id', requireAdmin, (req, res) => {
     featured: req.body?.featured !== undefined ? !!req.body.featured : existing.featured,
     premium: nextPrice > 0,
     price: nextPrice,
+    previewSeconds: nextPreviewSeconds,
     currency: nextCurrency,
     adult: nextAdult,
   };
@@ -1475,6 +1488,9 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     familyDefault: body.familyDefault !== undefined ? !!body.familyDefault : appSettings.familyDefault,
     castingEnabled: body.castingEnabled !== undefined ? !!body.castingEnabled : appSettings.castingEnabled,
     adsEnabled: body.adsEnabled !== undefined ? !!body.adsEnabled : appSettings.adsEnabled,
+    defaultPreviewSeconds: body.defaultPreviewSeconds !== undefined
+      ? Math.max(1, Math.min(3600, Math.round(Number(body.defaultPreviewSeconds) || 10)))
+      : appSettings.defaultPreviewSeconds,
     paymentInfo: body.paymentInfo !== undefined ? safeText(body.paymentInfo, 200) : appSettings.paymentInfo,
     lipaNumber: body.lipaNumber !== undefined ? safeText(body.lipaNumber, 40) : appSettings.lipaNumber,
     whatsapp: body.whatsapp !== undefined ? safeHttpUrl(body.whatsapp) : appSettings.whatsapp,

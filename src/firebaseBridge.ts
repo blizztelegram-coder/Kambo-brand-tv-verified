@@ -140,6 +140,7 @@ function mapContentDoc(raw: Record<string, unknown>) {
     videoUrl: String(raw.videoUrl || ''),
     subtitleUrl: String(raw.subtitleUrl || ''),
     price: Number(raw.price) > 0 ? Math.round(Number(raw.price)) : 0,
+    previewSeconds: Number(raw.previewSeconds) > 0 ? Math.min(3600, Math.round(Number(raw.previewSeconds))) : 0,
     premium: Number(raw.price) > 0,
     currency: 'TZS',
     adult: Boolean(raw.adult),
@@ -252,6 +253,7 @@ export async function fetchPublicState() {
           adsEnabled: rawSettings.adsEnabled !== false,
           requireAuthForCatalog: Boolean(rawSettings.requireAuthForCatalog),
           defaultPlanDays: Number(rawSettings.defaultPlanDays) || 30,
+          defaultPreviewSeconds: Number(rawSettings.defaultPreviewSeconds) > 0 ? Math.min(3600, Math.round(Number(rawSettings.defaultPreviewSeconds))) : 10,
           adminDp: String(rawSettings.adminDp || ''),
           appIcon: String(rawSettings.appIcon || ''),
           lipaNumber: String(rawSettings.lipaNumber || ''),
@@ -334,6 +336,7 @@ export async function saveContentFirestore(input: Record<string, unknown>, exist
         ? 'video'
         : 'movie';
   const priceNum = Number(input.price) > 0 ? Math.min(10000000, Math.round(Number(input.price))) : 0;
+  const previewSec = Number(input.previewSeconds) > 0 ? Math.min(3600, Math.round(Number(input.previewSeconds))) : 0;
 
   try {
     const existingSnap = existingId ? await getDoc(ref) : null;
@@ -351,6 +354,7 @@ export async function saveContentFirestore(input: Record<string, unknown>, exist
         videoUrl: str(input.videoUrl || '', 1024),
         subtitleUrl: str(input.subtitleUrl || '', 1024),
         price: priceNum,
+        previewSeconds: previewSec,
         adult: Boolean(input.adult),
         featured: Boolean(input.featured),
         views: Number(prev.views) || 0,
@@ -370,6 +374,7 @@ export async function saveContentFirestore(input: Record<string, unknown>, exist
         videoUrl: str(input.videoUrl || '', 1024),
         subtitleUrl: str(input.subtitleUrl || '', 1024),
         price: priceNum,
+        previewSeconds: previewSec,
         adult: Boolean(input.adult),
         featured: Boolean(input.featured),
         views: 0,
@@ -530,6 +535,7 @@ export async function saveSettingsFirestore(input: Record<string, unknown>) {
       adsEnabled: input.adsEnabled !== undefined ? Boolean(input.adsEnabled) : prev.adsEnabled !== false,
       requireAuthForCatalog: input.requireAuthForCatalog !== undefined ? Boolean(input.requireAuthForCatalog) : Boolean(prev.requireAuthForCatalog),
       defaultPlanDays: Math.max(1, Math.min(3650, Number(input.defaultPlanDays ?? prev.defaultPlanDays ?? 30) || 30)),
+      defaultPreviewSeconds: Math.max(1, Math.min(3600, Math.round(Number(input.defaultPreviewSeconds ?? prev.defaultPreviewSeconds ?? 10) || 10))),
       adminDp: str(input.adminDp ?? prev.adminDp ?? '', 1024),
       appIcon: str(input.appIcon ?? prev.appIcon ?? '', 1024),
       lipaNumber: str(input.lipaNumber ?? prev.lipaNumber ?? '', 60),

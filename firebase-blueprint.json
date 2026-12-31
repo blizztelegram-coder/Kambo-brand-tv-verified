@@ -196,6 +196,9 @@
         "price": {
           "type": "number"
         },
+        "previewSeconds": {
+          "type": "number"
+        },
         "adult": {
           "type": "boolean"
         },
@@ -366,6 +369,9 @@
           "type": "boolean"
         },
         "defaultPlanDays": {
+          "type": "number"
+        },
+        "defaultPreviewSeconds": {
           "type": "number"
         },
         "adminDp": {

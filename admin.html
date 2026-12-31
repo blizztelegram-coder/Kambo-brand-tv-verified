@@ -365,6 +365,7 @@ function MediaField({label,value,onChange,kind="image",accept,placeholder,lang,u
 function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
   const x=(sw,en)=>lang==="sw"?sw:en;
   const initPrice=item?(Number(item.price)>0?String(item.price):(item.premium?"2000":"")):"";
+  const initPreview=item&&Number(item.previewSeconds)>0?String(Math.round(Number(item.previewSeconds))):"";
   const [f,setF]=useState(()=>({
     title:item?.title||"",
     adult:!!item?.adult,
@@ -380,6 +381,7 @@ function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
     subtitleLang:item?.subtitleLang||"sw",
     description:item?.description||"",
     price:initPrice,
+    previewSeconds:initPreview,
     currency:item?.currency||"TZS",
     featured:!!item?.featured,
   }));
@@ -387,6 +389,7 @@ function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
   const up=(k,v)=>setF(o=>({...o,[k]:v}));
   const onMediaBusy=b=>setUpBusyCount(n=>Math.max(0,n+(b?1:-1)));
   const numPrice=Number(f.price)>0?Math.round(Number(f.price)):0;
+  const numPreview=Number(f.previewSeconds)>0?Math.min(3600,Math.round(Number(f.previewSeconds))):0;
 
   const submit=async e=>{
     e.preventDefault();setErr("");
@@ -395,6 +398,7 @@ function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
     const payload={
       ...f,
       price:numPrice,
+      previewSeconds:numPreview,
       premium:numPrice>0,
       category:f.adult?"18+ Adult":f.category,
       rating:f.adult?"18+":f.rating
@@ -403,7 +407,7 @@ function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
     setBusy(false);
     if(res&&res.error)setErr(res.error);
     else if(!item){
-      setF({title:"",adult:false,category:categories[0]||"Films",genre:"",year:new Date().getFullYear(),rating:"PG-13",quality:"HD",duration:"",thumbnail:"",videoUrl:"",subtitleUrl:"",subtitleLang:"sw",description:"",price:"",currency:"TZS",featured:false});
+      setF({title:"",adult:false,category:categories[0]||"Films",genre:"",year:new Date().getFullYear(),rating:"PG-13",quality:"HD",duration:"",thumbnail:"",videoUrl:"",subtitleUrl:"",subtitleLang:"sw",description:"",price:"",previewSeconds:"",currency:"TZS",featured:false});
     }else if(onCancel)onCancel();
   };
 
@@ -440,6 +444,18 @@ function ContentForm({item,categories,lang,uploadFile,onSave,onCancel}){
         <div style=${{display:"flex",gap:"8px",alignItems:"center"}}>
           <select style=${{maxWidth:"110px"}} value=${f.currency} onChange=${e=>up("currency",e.target.value)}><option value="TZS">TZS</option><option value="KES">KES</option><option value="USD">USD</option></select>
           <span className=${"st "+(numPrice>0?"warn":"ok")}>${numPrice>0?`${x("Ya kulipia","Paid")}: ${numPrice.toLocaleString()} ${f.currency}`:x("BURE (Free Video)","Free — No Price Set")}</span>
+        </div>
+      </div>
+    </div>
+    <div className="form-2">
+      <div className="field">
+        <label>${x("Muda wa Preview (sekunde — 0/wazi = tumia default)","Preview Time (seconds — 0/blank = global default)")}</label>
+        <input type="number" min="0" max="3600" value=${f.previewSeconds} onChange=${e=>up("previewSeconds",e.target.value)} placeholder=${x("Mfano: 15 (sekunde)","e.g. 15 (seconds)")}/>
+      </div>
+      <div className="field">
+        <label>${x("Chagua haraka muda wa preview","Quick Preview Presets")}</label>
+        <div style=${{display:"flex",gap:"6px",flexWrap:"wrap",alignItems:"center"}}>
+          ${[0,10,15,30,60].map(sec=>html`<button key=${sec} type="button" className="chip" aria-pressed=${numPreview===sec} onClick=${()=>up("previewSeconds",sec?String(sec):"")}>${sec?sec+"s":x("Default","Default")}</button>`)}
         </div>
       </div>
     </div>
@@ -664,7 +680,7 @@ function AdminApp(){
         const catWithCounts=catList.map(c=>({...c,count:itList.filter(m=>!m.adult&&m.category===c.name).length}));
         const breakdown=catWithCounts.map(c=>({name:c.name,count:c.count}));
         breakdown.push({name:"18+ Page",count:itList.filter(m=>!!m.adult).length});
-        const defSet={appName:"KAMBO BRAND TV",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:""};
+        const defSet={appName:"KAMBO BRAND TV",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:""};
         setFbNeedsSeed(!pub.settings&&catList.length===0&&itList.length===0);
         const st={
           totalUsers:usrList.length,
@@ -1180,10 +1196,11 @@ function AdminApp(){
             <tbody>${filteredItems.map(m=>{
               const poster=safeMedia(m.thumbnail);
               const vidPrice=Number(m.price)>0?Number(m.price):(m.premium?2000:0);
+              const vidPrev=Number(m.previewSeconds)>0?Math.round(Number(m.previewSeconds)):0;
               return html`<tr key=${m.id}>
                 <td><div className="item-cell"><div className="thumb" style=${poster?{backgroundImage:`url(${poster})`}:null}>${!poster&&html`<${I} n="movie"/>`}</div><div><b>${m.title}</b><small>${m.year} · ${m.genre||"—"}${m.duration?" · "+m.duration:""}</small></div></div></td>
                 <td><span className=${"st "+(m.adult?"pink":"accent")}>${m.adult?"18+ Page":m.category}</span></td>
-                <td><span className=${"st "+(vidPrice>0?"warn":"ok")}>${vidPrice>0?`${vidPrice.toLocaleString()} ${m.currency||"TZS"}`:x("Bure","Free")}</span></td>
+                <td><span className=${"st "+(vidPrice>0?"warn":"ok")}>${vidPrice>0?`${vidPrice.toLocaleString()} ${m.currency||"TZS"}`:x("Bure","Free")}</span>${vidPrice>0&&html`<div className="meta-inline" style=${{marginTop:"3px",fontSize:"11px"}}>${vidPrev?`${x("Preview","Preview")}: ${vidPrev}s`:x("Preview: Default","Preview: Default")}</div>`}</td>
                 <td><span className="meta-inline">${m.quality}</span></td>
                 <td><span className=${"st "+(m.videoUrl?"ok":"warn")}>${m.videoUrl?x("Video Ipo","Media Ready"):x("Haina Video","No Video")}</span>${m.subtitleUrl&&html`<span className="meta-inline"> · Subtitles</span>`}${m.featured&&html`<span className="meta-inline"> · Featured</span>`}</td>
                 <td><div className="actions"><button className="btn btn-sec btn-sm" onClick=${()=>setEditItem(m)}><${I} n="edit"/>${x("Hariri","Edit")}</button><button className="btn btn-bad btn-sm" onClick=${()=>delContent(m.id)}>${confirmDel==="c:"+m.id?x("Thibitisha?","Confirm?"):html`<${I} n="delete"/>`}</button></div></td>
@@ -1264,10 +1281,13 @@ function AdminApp(){
           <div className="set-row"><div><b>${x("Onyesha Matangazo (Ads)","Show Ads Across App")}</b><small>${x("Washa au zima matangazo yote","Global ads switch")}</small></div><button type="button" className="sw" role="switch" aria-checked=${!!settings.adsEnabled} onClick=${()=>setSettings({...settings,adsEnabled:!settings.adsEnabled})}><i/></button></div>
           <div className="set-row"><div><b>${x("Hali ya Matengenezo","Maintenance Mode")}</b><small>${x("Weka app kwenye matengenezo","Put viewer app in maintenance")}</small></div><button type="button" className="sw" role="switch" aria-checked=${!!settings.maintenance} onClick=${()=>setSettings({...settings,maintenance:!settings.maintenance})}><i/></button></div>
           <div className="form-2" style=${{marginTop:"12px"}}>
+            <div className="field"><label>${x("Muda wa Preview wa Kawaida (sekunde)","Default Preview Time (seconds)")}</label><input type="number" min="1" max="3600" value=${settings.defaultPreviewSeconds??10} onChange=${e=>setSettings({...settings,defaultPreviewSeconds:e.target.value})}/></div>
             <div className="field"><label>WhatsApp URL</label><input type="url" value=${settings.whatsapp} onChange=${e=>setSettings({...settings,whatsapp:e.target.value})}/></div>
-            <div className="field"><label>Instagram URL</label><input type="url" value=${settings.instagram} onChange=${e=>setSettings({...settings,instagram:e.target.value})}/></div>
           </div>
-          <div className="field"><label>TikTok URL</label><input type="url" value=${settings.tiktok} onChange=${e=>setSettings({...settings,tiktok:e.target.value})}/></div>
+          <div className="form-2">
+            <div className="field"><label>Instagram URL</label><input type="url" value=${settings.instagram} onChange=${e=>setSettings({...settings,instagram:e.target.value})}/></div>
+            <div className="field"><label>TikTok URL</label><input type="url" value=${settings.tiktok} onChange=${e=>setSettings({...settings,tiktok:e.target.value})}/></div>
+          </div>
           <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi Platform Settings","Save Platform Settings")}</button>
         </form>`}
       </div>`}
