@@ -181,11 +181,102 @@ function isAdminOpenPreview() {
   return !getEnvAdmin() && !claimedAdmin;
 }
 
-function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+let FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || '').trim();
+if (!FIREBASE_PROJECT_ID) {
+  try {
+    const fbCfg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8'));
+    if (fbCfg && typeof fbCfg.projectId === 'string') FIREBASE_PROJECT_ID = fbCfg.projectId.trim();
+  } catch {
+    FIREBASE_PROJECT_ID = 'gen-lang-client-0459820458';
+  }
+}
+const FIREBASE_ADMIN_EMAILS = new Set(
+  (process.env.FIREBASE_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'blizzkonami@gmail.com')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+const GOOGLE_CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+let googleCertCache: { certs: Record<string, string>; expiresAt: number } = { certs: {}, expiresAt: 0 };
+
+function decodeBase64Url(input: string): Buffer {
+  const norm = input.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+  return Buffer.from(norm + pad, 'base64');
+}
+
+async function getGoogleCerts(): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (googleCertCache.expiresAt > now && Object.keys(googleCertCache.certs).length > 0) {
+    return googleCertCache.certs;
+  }
+  const resp = await fetch(GOOGLE_CERTS_URL, { signal: AbortSignal.timeout(8000) });
+  if (!resp.ok) throw new Error('Failed to fetch Google certs');
+  const certs = (await resp.json()) as Record<string, string>;
+  const cc = resp.headers.get('cache-control') || '';
+  const m = cc.match(/max-age=(\d+)/i);
+  const maxAgeMs = m ? Math.min(Number(m[1]), 21600) * 1000 : 3600 * 1000;
+  googleCertCache = { certs, expiresAt: now + Math.max(60_000, maxAgeMs) };
+  return certs;
+}
+
+async function verifyFirebaseAdminToken(token: string): Promise<{ email: string; name: string } | null> {
+  if (!token || !FIREBASE_PROJECT_ID) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const header = JSON.parse(decodeBase64Url(parts[0]).toString('utf8')) as { alg?: string; kid?: string };
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    let certs = await getGoogleCerts();
+    let pem = certs[header.kid];
+    if (!pem) {
+      googleCertCache.expiresAt = 0;
+      certs = await getGoogleCerts();
+      pem = certs[header.kid];
+    }
+    if (!pem) return null;
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${parts[0]}.${parts[1]}`);
+    verifier.end();
+    const sig = decodeBase64Url(parts[2]);
+    if (!verifier.verify(pem, sig)) return null;
+
+    const payload = JSON.parse(decodeBase64Url(parts[1]).toString('utf8')) as {
+      iss?: string;
+      aud?: string;
+      exp?: number;
+      iat?: number;
+      sub?: string;
+      email?: string;
+      email_verified?: boolean;
+      name?: string;
+    };
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) return null;
+    if (payload.aud !== FIREBASE_PROJECT_ID) return null;
+    if (!payload.sub || typeof payload.exp !== 'number' || payload.exp <= nowSec) return null;
+    if (typeof payload.iat === 'number' && payload.iat > nowSec + 300) return null;
+    const email = (payload.email || '').trim().toLowerCase();
+    if (!email || payload.email_verified !== true || !FIREBASE_ADMIN_EMAILS.has(email)) return null;
+    return { email, name: (payload.name || 'Admin').trim() };
+  } catch {
+    return null;
+  }
+}
+
+async function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
   const admin = getAdminSession(req);
   if (admin) {
     (req as express.Request & { admin?: { email: string; name: string } }).admin = admin;
     return next();
+  }
+  const bearer = getBearerToken(req);
+  if (bearer && bearer.split('.').length === 3) {
+    const fbAdmin = await verifyFirebaseAdminToken(bearer);
+    if (fbAdmin) {
+      (req as express.Request & { admin?: { email: string; name: string } }).admin = fbAdmin;
+      return next();
+    }
   }
   if (isAdminOpenPreview()) {
     (req as express.Request & { admin?: { email: string; name: string } }).admin = {

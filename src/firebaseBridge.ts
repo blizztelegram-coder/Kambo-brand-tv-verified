@@ -667,6 +667,7 @@ const bridge = {
   onAuth: (cb: (u: FirebaseUser | null) => void) => onAuthStateChanged(auth, cb),
   signInGoogle: () => signInWithPopup(auth, googleProvider),
   signOutGoogle: () => signOut(auth),
+  getIdToken: async () => (auth.currentUser ? auth.currentUser.getIdToken() : ''),
   isFirebaseAdmin,
   ensureUserProfile,
   fetchPublicState,
