@@ -28,13 +28,29 @@ a{color:inherit;text-decoration:none}
 .mi{font-family:'Material Icons Round';font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;user-select:none}
 
 /* Auth */
-.auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 20% 10%,#7928ca44,transparent 55%),radial-gradient(ellipse at 85% 90%,#b66bfa22,transparent 55%),var(--bg)}
-.auth-card{width:100%;max-width:410px;background:rgba(21,17,32,.92);border:1px solid var(--border2);border-radius:24px;padding:28px 24px;box-shadow:0 24px 60px #000a;backdrop-filter:blur(16px)}
-.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.auth-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#9146d6,#ff3b5c);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 8px 22px #9146d655;overflow:hidden;position:relative}
+.auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 18% 12%,#99000055,transparent 52%),radial-gradient(ellipse at 82% 88%,#e5091438,transparent 50%),linear-gradient(160deg,#1a0308 0%,#090306 58%,#22040a 100%)}
+.auth-card{width:100%;max-width:420px;background:linear-gradient(165deg,rgba(26,6,11,.94),rgba(11,5,8,.96));border:1.5px solid #ff000066;border-radius:24px;padding:30px 26px;box-shadow:0 24px 68px #000c,0 0 0 1px #ff00001a inset,0 0 42px #e5091418;backdrop-filter:blur(18px)}
+.auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.auth-mark{width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,#e50914,#5c0008);border:1.5px solid #ff3b5c66;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 10px 26px #e5091444;overflow:hidden;position:relative;flex:none}
 .auth-mark img{width:100%;height:100%;object-fit:cover;display:block}
-.auth-logo h1{margin:0;font-size:18px;font-weight:800}.auth-logo h1 em{font-style:normal;color:var(--accent)}.auth-logo p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.auth-note{background:#b66bfa1a;border:1px solid #b66bfa44;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45;color:#e3c8ff;margin-bottom:16px}
+.auth-logo h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.01em}.auth-logo h1 em{font-style:normal;color:#ff4545}.auth-logo p{margin:2px 0 0;font-size:12px;color:#d6b8be}
+.auth-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#e509141f;border:1px solid #ff3b5c4d;color:#ffb4be;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+.auth-badge .mi{font-size:14px;color:#ff4d5a}
+.auth-desc{margin:0 0 18px;font-size:13px;line-height:1.55;color:#cbb8be}
+.auth-desc strong{color:#fff}
+.auth-note{background:#e509141a;border:1px solid #ff3b5c44;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45;color:#ffd0d6;margin-bottom:14px}
+.btn-google{background:linear-gradient(135deg,#e50914,#990000);border:1.5px solid #ff4d5a77;color:#fff;font-size:14px;padding:13px 16px;border-radius:14px;box-shadow:0 10px 24px #e5091440;gap:10px}
+.btn-google:hover{filter:brightness(1.07)}
+.g-chip{width:24px;height:24px;border-radius:7px;background:#fff;display:inline-grid;place-items:center;flex:none}
+.auth-meta{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#cbb8be;line-height:1.4}
+.auth-meta .mi{font-size:17px;color:#ff5c66;flex:none}
+.auth-div{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9d838a}
+.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+.auth-alt{border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.02);overflow:hidden}
+.auth-alt summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:12px;font-weight:700;color:#d6c1c7;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+.auth-alt summary::-webkit-details-marker{display:none}
+.auth-alt summary:hover{color:#fff;background:rgba(255,255,255,.03)}
+.auth-alt-body{padding:4px 14px 14px;border-top:1px solid rgba(255,255,255,.06)}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .inp-box{position:relative;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:12px;transition:border-color .15s}
@@ -252,9 +268,13 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
   const [status,setStatus]=useState({loading:true,needsSetup:false});
   const [name,setName]=useState("Admin"),[email,setEmail]=useState(""),[pass,setPass]=useState(""),[pass2,setPass2]=useState("");
   const [showP,setShowP]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState("");
+  const [fbReady,setFbReady]=useState(()=>!!window.KamboFirebase);
 
   useEffect(()=>{
     fetch("/api/admin/auth/status").then(r=>r.json()).then(d=>setStatus({loading:false,needsSetup:!!d.needsSetup})).catch(()=>setStatus({loading:false,needsSetup:false}));
+    const onReady=()=>setFbReady(true);
+    addEventListener("kambo-firebase-ready",onReady);
+    return()=>removeEventListener("kambo-firebase-ready",onReady);
   },[]);
 
   const submit=async e=>{
@@ -273,7 +293,7 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
       });
       const d=await r.json().catch(()=>({}));
       if(!r.ok){setErr(d.error||x("Imeshindikana kuingia.","Sign in failed."));return}
-      onAuthed(d.admin,d.token);
+      onAuthed(d.admin,d.token,false,null);
     }catch(ex){setErr(x("Imeshindikana kuwasiliana na server.","Could not reach server."))}
     finally{setBusy(false)}
   };
@@ -281,40 +301,78 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
   const googleAdmin=async()=>{
     setErr("");
     const fb=window.KamboFirebase;
-    if(!fb){setErr(x("Firebase inapakia... jaribu tena.","Firebase SDK loading... try again."));return}
+    if(!fb){setErr(x("Firebase bado inapakia... subiri sekunde moja kisha jaribu tena.","Firebase SDK is still loading... wait a second and try again."));return}
     setBusy(true);
     try{
       const res=await fb.signInGoogle();
       const ok=await fb.isFirebaseAdmin(res.user);
       if(!ok){
-        setErr(x("Akaunti hii haina ruhusa ya Admin ("+res.user.email+").","Not authorized as Admin ("+res.user.email+")."));
+        setErr(x("Akaunti hii haina ruhusa ya Admin ("+res.user.email+"). Tumia akaunti ya mmiliki (blizzkonami@gmail.com).","Not authorized as Admin ("+res.user.email+"). Use the owner account (blizzkonami@gmail.com)."));
         await fb.signOutGoogle();
         return;
       }
-      onAuthed({name:res.user.displayName||"Admin",email:res.user.email},"");
+      onAuthed({name:res.user.displayName||"Admin",email:res.user.email},"",true,res.user);
     }catch(ex){
-      if(ex?.code!=="auth/popup-closed-by-user")setErr(ex?.message||x("Imeshindikana kuingia kwa Google.","Google sign-in failed."));
+      if(ex?.code==="auth/unauthorized-domain"){
+        setErr(x("Domain hii ("+location.hostname+") haijaongezwa kwenye Firebase Authorized Domains. Iongeze kwenye Firebase Console -> Authentication -> Settings.","This domain ("+location.hostname+") is not listed in Firebase Authorized Domains. Add it in Firebase Console -> Authentication -> Settings."));
+      }else if(ex?.code!=="auth/popup-closed-by-user"){
+        setErr(ex?.message||x("Imeshindikana kuingia kwa Google.","Google sign-in failed."));
+      }
     }finally{setBusy(false)}
   };
 
-  return html`<div className="auth-wrap"><form className="auth-card" onSubmit=${submit} noValidate>
-    <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"8px",marginBottom:"10px"}}>
+  return html`<div className="auth-wrap"><div className="auth-card">
+    <div style=${{display:"flex",justifyContent:"space-between",alignItems:"center",gap:"8px",marginBottom:"16px"}}>
       ${!isInstalled&&onInstall?html`<button type="button" className="btn btn-sec btn-sm" onClick=${onInstall}><${I} n="install_mobile"/>Install App</button>`:html`<span/>`}
       <div className="lang-seg">${[["sw","SW"],["en","EN"]].map(([v,l])=>html`<button key=${v} type="button" aria-pressed=${lang===v} onClick=${()=>setLang(v)}>${l}</button>`)}</div>
     </div>
-    <div className="auth-logo"><div className="auth-mark">KB</div><div><h1>KAMBO BRAND <em>ADMIN</em></h1><p>${x("Mfumo maalum wa usimamizi","Dedicated management console")}</p></div></div>
-    ${status.loading?html`<p className="empty">${x("Inapakia...","Loading...")}</p>`:html`<div>
-      <button type="button" className="btn btn-sec btn-wide" style=${{marginBottom:"12px"}} disabled=${busy} onClick=${googleAdmin}><${I} n="login"/>${x("Ingia kwa Google (Firebase Admin)","Continue with Google (Firebase)")}</button>
-      ${status.needsSetup&&html`<div className="auth-note">${x("Sanidi akaunti yako ya kwanza ya Admin.","Create your initial Admin account.")}</div>`}
-      ${status.needsSetup&&html`<div className="field"><label>${x("Jina la Admin","Admin name")}</label><div className="inp-box"><${I} n="badge"/><input type="text" value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></div></div>`}
-      <div className="field"><label>${x("Barua pepe ya Admin","Admin email")}</label><div className="inp-box"><${I} n="admin_panel_settings"/><input type="email" value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></div></div>
-      <div className="field"><label>${x("Neno la siri","Password")}</label><div className="inp-box"><${I} n="lock"/><input type=${showP?"text":"password"} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/><button type="button" className="eye" onClick=${()=>setShowP(v=>!v)}><${I} n=${showP?"visibility_off":"visibility"}/></button></div></div>
-      ${status.needsSetup&&html`<div className="field"><label>${x("Thibitisha neno la siri","Confirm password")}</label><div className="inp-box"><${I} n="verified_user"/><input type=${showP?"text":"password"} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></div></div>`}
-      ${err&&html`<div className="err-box" role="alert">${err}</div>`}
-      <button type="submit" className="btn btn-pri btn-wide" disabled=${busy}>${busy?x("Subiri...","Please wait..."):status.needsSetup?x("Hifadhi na Ingia Admin","Create Admin & Enter"):x("Ingia Admin Panel","Sign in to Admin")}</button>
-      <div style=${{textAlign:"center",marginTop:"14px"}}><a href="/" style=${{fontSize:"12px",color:"#a49ab8"}}>${x("← Fungua App ya Watazamaji","← Open viewer app")}</a></div>
-    </div>`}
-  </form></div>`;
+    <div className="auth-logo">
+      <div className="auth-mark">KB</div>
+      <div>
+        <h1>KAMBO BRAND <em>ADMIN</em></h1>
+        <p>${x("Kituo salama cha usimamizi","Protected management studio")}</p>
+      </div>
+    </div>
+    <div className="auth-badge"><${I} n="verified_user"/>${x("Firebase Firestore Cloud Sync","Firebase Firestore Cloud Sync")}</div>
+    <p className="auth-desc">${x(
+      html`Ingia kwa akaunti ya Google ya mmiliki (<strong>blizzkonami@gmail.com</strong>) ili data zako zote zisync moja kwa moja na Video App kupitia Firestore.`,
+      html`Sign in with the owner Google account (<strong>blizzkonami@gmail.com</strong>) so all changes sync directly with the Video App via Firestore.`
+    )}</p>
+    ${err&&html`<div className="err-box" role="alert">${err}</div>`}
+    <button type="button" className="btn btn-google btn-wide" disabled=${busy} onClick=${googleAdmin}>
+      <span className="g-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+      </span>
+      ${busy?x("Inaingia...","Signing in..."):x("Ingia kwa Google (Cloud Sync)","Continue with Google (Cloud Sync)")}
+    </button>
+    <div className="auth-meta">
+      <${I} n="cloud_done"/>
+      <span>${fbReady
+        ?x("Firebase iko tayari. Hutatumia memory ya muda tena baada ya kuingia.","Firebase is ready. Once signed in, you will edit live Firestore data directly.")
+        :x("Inapakia muunganisho wa Firebase...","Connecting to Firebase...")}</span>
+    </div>
+    <div className="auth-div">${x("au","or")}</div>
+    <details className="auth-alt">
+      <summary><span>${x("Kuingia kwa akiba (Server Email & Password)","Backup login (Server Email & Password)")}</span><${I} n="expand_more"/></summary>
+      <form className="auth-alt-body" onSubmit=${submit} noValidate>
+        ${status.loading?html`<p className="empty" style=${{padding:"10px 0"}}>${x("Inapakia...","Loading...")}</p>`:html`<div>
+          ${status.needsSetup&&html`<div className="auth-note">${x("Sanidi akaunti ya akiba ya server Admin (haitasync Firestore hadi uingie kwa Google).","Create a backup server Admin login (Firestore sync still requires Google sign-in).")}</div>`}
+          ${!status.needsSetup&&html`<div className="auth-note">${x("Hii ni kwa dharura tu — data za server memory zinaweza kutofautiana na Firestore.","Emergency backup only — server memory can differ from live Firestore.")}</div>`}
+          ${status.needsSetup&&html`<div className="field"><label>${x("Jina la Admin","Admin name")}</label><div className="inp-box"><${I} n="badge"/><input type="text" value=${name} onChange=${e=>setName(e.target.value)} maxLength=${60}/></div></div>`}
+          <div className="field"><label>${x("Barua pepe ya Admin","Admin email")}</label><div className="inp-box"><${I} n="admin_panel_settings"/><input type="email" value=${email} onChange=${e=>setEmail(e.target.value)} maxLength=${120}/></div></div>
+          <div className="field"><label>${x("Neno la siri","Password")}</label><div className="inp-box"><${I} n="lock"/><input type=${showP?"text":"password"} value=${pass} onChange=${e=>setPass(e.target.value)} maxLength=${128}/><button type="button" className="eye" onClick=${()=>setShowP(v=>!v)}><${I} n=${showP?"visibility_off":"visibility"}/></button></div></div>
+          ${status.needsSetup&&html`<div className="field"><label>${x("Thibitisha neno la siri","Confirm password")}</label><div className="inp-box"><${I} n="verified_user"/><input type=${showP?"text":"password"} value=${pass2} onChange=${e=>setPass2(e.target.value)} maxLength=${128}/></div></div>`}
+          <button type="submit" className="btn btn-sec btn-wide" disabled=${busy}>${busy?x("Subiri...","Please wait..."):status.needsSetup?x("Hifadhi na Ingia Server","Create Server Admin"):x("Ingia Server Admin","Sign in with Server Admin")}</button>
+        </div>`}
+      </form>
+    </details>
+    <div style=${{textAlign:"center",marginTop:"16px"}}><a href="/" style=${{fontSize:"12px",color:"#cbb8be"}}>${x("← Fungua App ya Watazamaji","← Open viewer app")}</a></div>
+  </div></div>`;
 }
 
 function MediaField({label,value,onChange,kind="image",accept,placeholder,lang,uploadFile,onBusy}){
@@ -551,6 +609,8 @@ function AdminApp(){
 
   useEffect(()=>{
     let unsub=()=>{};
+    let done=false;
+    const fallback=setTimeout(()=>{if(!done)setBooting(false)},1200);
     const attach=()=>{
       const fb=window.KamboFirebase;
       if(!fb||typeof fb.onAuth!=="function")return;
@@ -560,15 +620,18 @@ function AdminApp(){
         if(u){
           const ok=await fb.isFirebaseAdmin(u);
           setFbAdmin(ok);
-          if(ok){setAdmin({name:u.displayName||"Admin",email:u.email});setBooting(false)}
+          if(ok){setOpenPreview(false);setAdmin({name:u.displayName||"Admin",email:u.email})}
         }else{
           setFbAdmin(false);
         }
+        done=true;
+        clearTimeout(fallback);
+        setBooting(false);
       });
     };
     attach();
     addEventListener("kambo-firebase-ready",attach);
-    return()=>{removeEventListener("kambo-firebase-ready",attach);unsub()};
+    return()=>{clearTimeout(fallback);removeEventListener("kambo-firebase-ready",attach);unsub()};
   },[]);
 
   const fireSystemNotify=useCallback(async(title,body,url="/")=>{
@@ -624,19 +687,19 @@ function AdminApp(){
     }else if(lnk){lnk.href="/pwa-192x192.png"}
   },[settings?.adminDp,settings?.appIcon]);
 
-  useEffect(()=>{
-    fetch("/api/admin/auth/status").then(r=>r.json()).then(d=>{if(d&&d.openPreview){setOpenPreview(true);setAdmin({name:"Admin",email:"Preview mode"})}}).catch(()=>{}).finally(()=>setBooting(false));
-  },[]);
-
   const api=useCallback(async(url,opts={})=>{
     const headers={"Content-Type":"application/json",...(opts.headers||{})};
     if(token)headers.Authorization="Bearer "+token;
     const r=await fetch(url,{...opts,headers});
     const d=await r.json().catch(()=>({}));
-    if(r.status===401){setOpenPreview(false);setAdmin(null);setToken("");throw new Error("Unauthorized")}
+    if(r.status===401){
+      if(!fbAdmin){setOpenPreview(false);setAdmin(null);setToken("")}
+      else{setToken("")}
+      throw new Error("Unauthorized");
+    }
     if(!r.ok)throw new Error(d.error||"Request failed");
     return d;
-  },[token]);
+  },[token,fbAdmin]);
 
   const uploadFile=useCallback(async file=>{
     try{
@@ -732,7 +795,7 @@ function AdminApp(){
   },[token,openPreview,fbAdmin,loadAll]);
 
   const logout=async()=>{
-    const tk=token;setAdmin(null);setToken("");setFbAdmin(false);
+    const tk=token;setOpenPreview(false);setAdmin(null);setToken("");setFbAdmin(false);setFbUser(null);
     if(window.KamboFirebase&&fbUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}
     if(tk){try{await fetch("/api/admin/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}
   };
@@ -1045,7 +1108,7 @@ function AdminApp(){
     </div></div>`;
 
   if(booting)return html`<div className="auth-wrap"><p className="empty">${x("Inapakia Admin Studio...","Loading Admin Studio...")}</p></div>`;
-  if(!admin)return html`<div><${AuthScreen} lang=${lang} setLang=${setLang} isInstalled=${isInstalled} onInstall=${triggerInstall} onAuthed=${(a,tk)=>{setOpenPreview(false);setAdmin(a);setToken(tk)}}/>${installModalEl}${toast&&html`<div className="toast" role="status">${toast}</div>`}</div>`;
+  if(!admin)return html`<div><${AuthScreen} lang=${lang} setLang=${setLang} isInstalled=${isInstalled} onInstall=${triggerInstall} onAuthed=${(a,tk,isFb,fbU)=>{setOpenPreview(false);setAdmin(a);setToken(tk||"");if(isFb){setFbAdmin(true);if(fbU)setFbUser(fbU)}else{setFbAdmin(false)}}}/>${installModalEl}${toast&&html`<div className="toast" role="status">${toast}</div>`}</div>`;
 
   const nav=[
     ["dashboard","dashboard",x("Muhtasari","Dashboard"),null],
@@ -1661,9 +1724,9 @@ function AdminApp(){
           </div>
         </div>
 
-        ${!openPreview&&html`<div className="sp-sec" style=${{marginTop:"auto"}}>
+        <div className="sp-sec" style=${{marginTop:"auto"}}>
           <button type="button" className="btn btn-bad btn-wide" onClick=${()=>{setSidePanel(false);logout()}}><${I} n="logout"/>${x("Ondoka kwenye Admin","Sign out of Admin")}</button>
-        </div>`}
+        </div>
       </aside>
     </div>`}
 
