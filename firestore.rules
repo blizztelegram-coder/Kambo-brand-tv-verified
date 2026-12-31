@@ -160,7 +160,7 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll(['appName', 'tagline', 'maintenance', 'allowRegistration', 'requireAuthForCatalog', 'defaultPlanDays', 'adminDp', 'appIcon', 'updatedAt'])
-        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'defaultPreviewSeconds', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'updatedAt'])
+        && data.keys().hasOnly(['appName', 'tagline', 'maintenance', 'allowRegistration', 'castingEnabled', 'adsEnabled', 'requireAuthForCatalog', 'defaultPlanDays', 'defaultPreviewSeconds', 'adminDp', 'appIcon', 'lipaNumber', 'paymentInfo', 'whatsapp', 'instagram', 'tiktok', 'announcement', 'supportEmail', 'supportPhone', 'supportHours', 'supportAddress', 'supportNote', 'privacyText', 'termsText', 'updatedAt'])
         && data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60
         && data.tagline is string && data.tagline.size() <= 160
         && data.maintenance is bool
@@ -178,6 +178,26 @@ service cloud.firestore {
         && isOptStr(data, 'instagram', 300)
         && isOptStr(data, 'tiktok', 300)
         && isOptStr(data, 'announcement', 400)
+        && isOptStr(data, 'supportEmail', 160)
+        && isOptStr(data, 'supportPhone', 60)
+        && isOptStr(data, 'supportHours', 120)
+        && isOptStr(data, 'supportAddress', 200)
+        && isOptStr(data, 'supportNote', 600)
+        && isOptStr(data, 'privacyText', 8000)
+        && isOptStr(data, 'termsText', 8000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSocialLink(data, linkId) {
+      return data.keys().hasAll(['id', 'name', 'url', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'url', 'iconUrl', 'handle', 'sortOrder', 'active', 'updatedAt'])
+        && isValidId(data.id) && data.id == linkId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 1024
+        && isOptStr(data, 'iconUrl', 1024)
+        && isOptStr(data, 'handle', 100)
+        && (!('sortOrder' in data) || ((data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000))
+        && data.active is bool
         && data.updatedAt is timestamp;
     }
 
@@ -345,6 +365,15 @@ service cloud.firestore {
         && isValidPlatformSettings(incoming())
         && incoming().updatedAt == request.time;
       allow delete: if false;
+    }
+
+    match /social_links/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if true;
+      allow create, update: if isValidId(linkId) && isAdmin()
+        && isValidSocialLink(incoming(), linkId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(linkId) && isAdmin();
     }
   }
 }

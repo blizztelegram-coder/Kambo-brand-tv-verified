@@ -406,12 +406,82 @@
           "type": "string",
           "maxLength": 400
         },
+        "supportEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "supportPhone": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "supportHours": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "supportAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "supportNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "privacyText": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "termsText": {
+          "type": "string",
+          "maxLength": 8000
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
         }
       },
       "required": ["appName", "tagline", "maintenance", "allowRegistration", "requireAuthForCatalog", "defaultPlanDays", "adminDp", "appIcon", "updatedAt"]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Social media channel with custom transparent icon managed in Admin Contacts Center",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "iconUrl": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "url", "active", "updatedAt"]
     },
     "AdminRole": {
       "title": "AdminRole",
@@ -477,6 +547,10 @@
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/PlatformSettings" },
       "description": "Global platform configuration and branding"
+    },
+    "/social_links/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Admin-managed social media links and custom icons"
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRole" },

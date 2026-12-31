@@ -233,13 +233,14 @@ export async function ensureUserProfile(fbUser: FirebaseUser) {
 
 export async function fetchPublicState() {
   try {
-    const [settingsSnap, catsSnap, contentSnap, plansSnap, adsSnap, notesSnap] = await Promise.all([
+    const [settingsSnap, catsSnap, contentSnap, plansSnap, adsSnap, notesSnap, socialSnap] = await Promise.all([
       getDoc(doc(db, 'settings', 'platform')),
       getDocs(query(collection(db, 'categories'), limit(50))),
       getDocs(query(collection(db, 'content'), limit(120))),
       getDocs(query(collection(db, 'plans'), limit(30))),
       getDocs(query(collection(db, 'ads'), limit(40))),
       getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(40))),
+      getDocs(query(collection(db, 'social_links'), limit(30))),
     ]);
 
     const rawSettings = settingsSnap.exists() ? settingsSnap.data() : null;
@@ -262,6 +263,13 @@ export async function fetchPublicState() {
           instagram: String(rawSettings.instagram || ''),
           tiktok: String(rawSettings.tiktok || ''),
           announcement: String(rawSettings.announcement || ''),
+          supportEmail: String(rawSettings.supportEmail || ''),
+          supportPhone: String(rawSettings.supportPhone || ''),
+          supportHours: String(rawSettings.supportHours || ''),
+          supportAddress: String(rawSettings.supportAddress || ''),
+          supportNote: String(rawSettings.supportNote || ''),
+          privacyText: String(rawSettings.privacyText || ''),
+          termsText: String(rawSettings.termsText || ''),
         }
       : null;
 
@@ -306,7 +314,22 @@ export async function fetchPublicState() {
       };
     });
 
-    return { settings, categoryObjects, items, plans, ads, notifications };
+    const socialLinks = socialSnap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        name: String(data.name || ''),
+        url: String(data.url || ''),
+        iconUrl: String(data.iconUrl || ''),
+        handle: String(data.handle || ''),
+        sortOrder: Number(data.sortOrder) || 0,
+        active: data.active !== false,
+        updatedAt: toIso(data.updatedAt) || new Date().toISOString(),
+      };
+    });
+    socialLinks.sort((a, b) => (a.sortOrder - b.sortOrder) || a.name.localeCompare(b.name));
+
+    return { settings, categoryObjects, items, plans, ads, notifications, socialLinks };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'public_state');
   }
@@ -520,6 +543,35 @@ export async function deleteNotificationFirestore(id: string) {
   }
 }
 
+export async function saveSocialLinkFirestore(input: Record<string, unknown>, existingId?: string) {
+  const id = cleanId(existingId || String(input.id || ''), 'soc');
+  const path = `social_links/${id}`;
+  try {
+    await setDoc(doc(db, 'social_links', id), {
+      id,
+      name: str(input.name, 60) || 'Social',
+      url: str(input.url, 1024) || 'https://',
+      iconUrl: str(input.iconUrl || '', 1024),
+      handle: str(input.handle || '', 100),
+      sortOrder: Math.max(0, Math.min(1000, Math.round(Number(input.sortOrder) || 0))),
+      active: input.active !== false,
+      updatedAt: serverTimestamp(),
+    });
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteSocialLinkFirestore(id: string) {
+  const path = `social_links/${id}`;
+  try {
+    await deleteDoc(doc(db, 'social_links', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 export async function saveSettingsFirestore(input: Record<string, unknown>) {
   const path = 'settings/platform';
   try {
@@ -544,6 +596,13 @@ export async function saveSettingsFirestore(input: Record<string, unknown>) {
       instagram: str(input.instagram ?? prev.instagram ?? '', 300),
       tiktok: str(input.tiktok ?? prev.tiktok ?? '', 300),
       announcement: str(input.announcement ?? prev.announcement ?? '', 400),
+      supportEmail: str(input.supportEmail ?? prev.supportEmail ?? '', 160),
+      supportPhone: str(input.supportPhone ?? prev.supportPhone ?? '', 60),
+      supportHours: str(input.supportHours ?? prev.supportHours ?? '', 120),
+      supportAddress: str(input.supportAddress ?? prev.supportAddress ?? '', 200),
+      supportNote: str(input.supportNote ?? prev.supportNote ?? '', 600),
+      privacyText: str(input.privacyText ?? prev.privacyText ?? '', 8000),
+      termsText: str(input.termsText ?? prev.termsText ?? '', 8000),
       updatedAt: serverTimestamp(),
     };
     await setDoc(ref, merged);
@@ -682,6 +741,8 @@ const bridge = {
   deleteAdFirestore,
   sendNotificationFirestore,
   deleteNotificationFirestore,
+  saveSocialLinkFirestore,
+  deleteSocialLinkFirestore,
   saveSettingsFirestore,
   updateUserAdminFirestore,
   deleteUserAdminFirestore,

@@ -37,8 +37,26 @@ a{color:inherit;text-decoration:none}
 .auth-card{width:100%;background:linear-gradient(168deg,rgba(24,7,12,.94),rgba(10,4,8,.97));border:1.5px solid rgba(255,34,48,.56);border-radius:22px;padding:28px 24px 22px;box-shadow:0 28px 72px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(20px);animation:authCardIn .34s cubic-bezier(.16,1,.3,1)}
 @keyframes authCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 .auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.auth-mark{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#e50914,#5c0008);border:1.5px solid rgba(255,60,75,.55);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 10px 26px rgba(229,9,20,.32);overflow:hidden;position:relative;flex:none}
-.auth-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.auth-mark{width:52px;height:52px;border-radius:14px;background:transparent;border:0;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;box-shadow:none;overflow:visible;position:relative;flex:none}
+.auth-mark img{width:100%;height:100%;object-fit:contain;display:block;border-radius:10px;background:transparent}
+.boot-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.boot-logo{width:88px;height:88px;object-fit:contain;background:transparent;border:0;box-shadow:none;animation:bootPulse 1.5s ease-in-out infinite alternate;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
+@keyframes bootPulse{from{opacity:.78;transform:scale(.96)}to{opacity:1;transform:scale(1.03)}}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.conn-item{padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.conn-item b{display:block;font-size:12.5px;color:#fff}
+.conn-item small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.conn-item .mi{font-size:20px;flex:none}
+.conn-item.ok .mi{color:#4ade80}
+.conn-item.warn .mi{color:#f5c542}
+.conn-item.bad .mi{color:#f87171}
+.storage-box{padding:14px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.storage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.storage-bar{height:10px;width:100%;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.storage-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e50914,#ff4d5a);transition:width .35s ease}
+.storage-bar.high i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.storage-stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:9px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.storage-stats strong{color:#fff}
 .auth-logo h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.005em;line-height:1.2}.auth-logo h1 em{font-style:normal;color:#ff3545}.auth-logo p{margin:3px 0 0;font-size:12px;color:#d6b8be}
 .auth-kicker{margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:#f3a8b2;display:flex;align-items:center;gap:6px}
 .auth-kicker .mi{font-size:15px;color:#ff4555}
@@ -248,6 +266,19 @@ tr:last-child td{border-bottom:0}
 .set-row>div{min-width:0;flex:1}.set-row b{display:block;font-size:13.5px}.set-row small{display:block;color:var(--muted);font-size:12px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#1e182e;border:1px solid var(--border2);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 12px 30px #000a;max-width:calc(100vw - 24px);text-align:center}
 .empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13.5px}
+.bg-checker{background-image:linear-gradient(45deg,#251d30 25%,transparent 25%),linear-gradient(-45deg,#251d30 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#251d30 75%),linear-gradient(-45deg,transparent 75%,#251d30 75%);background-size:12px 12px;background-position:0 0,0 6px,6px -6px,-6px 0;background-color:#171120}
+.soc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.soc-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:14px;background:var(--surface2);border:1.5px solid var(--border);min-width:0}
+.soc-card.off{opacity:.58}
+.soc-card-l{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.soc-ic{width:44px;height:44px;border-radius:11px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border)}
+.soc-ic img{width:32px;height:32px;object-fit:contain;display:block;background:transparent}
+.soc-card-l b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soc-card-l small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.preset-btn{padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.preset-btn:hover{border-color:var(--border2)}
+.legal-area{min-height:170px!important;line-height:1.55}
 
 @media(max-width:960px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
@@ -275,7 +306,7 @@ tr:last-child td{border-bottom:0}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
 <script>
-const {useState,useEffect,useCallback,useMemo}=React,html=htm.bind(React.createElement);
+const {useState,useEffect,useCallback,useMemo,useRef}=React,html=htm.bind(React.createElement);
 const I=({n,cls="",style})=>html`<span className=${cls?"mi "+cls:"mi"} style=${style} aria-hidden="true">${n}</span>`;
 
 const safeMedia=u=>{
@@ -293,6 +324,87 @@ const remSub=(iso,nowMs=Date.now())=>{
   return{active:true,expired:false,days:Math.floor(ms/86400000),hours:Math.floor((ms%86400000)/3600000),mins:Math.floor((ms%3600000)/60000)};
 };
 const readLang=()=>{try{return localStorage.getItem("kambo-admin-lang")||"en"}catch(e){return"en"}};
+
+async function autoRemoveIconBg(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Invalid image"));i.src=url});
+    const maxDim=256;
+    const scale=Math.min(1,maxDim/Math.max(img.naturalWidth||1,img.naturalHeight||1));
+    const w=Math.max(8,Math.round((img.naturalWidth||64)*scale));
+    const h=Math.max(8,Math.round((img.naturalHeight||64)*scale));
+    const cv=document.createElement("canvas");
+    cv.width=w;cv.height=h;
+    const ctx=cv.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(img,0,0,w,h);
+    const id=ctx.getImageData(0,0,w,h),d=id.data;
+    const totalBorder=w*2+Math.max(0,h-2)*2;
+    let transparentBorder=0,rSum=0,gSum=0,bSum=0,opCount=0;
+    const samplePx=idx=>{
+      const a=d[idx*4+3];
+      if(a<128){transparentBorder++;return}
+      rSum+=d[idx*4];gSum+=d[idx*4+1];bSum+=d[idx*4+2];opCount++;
+    };
+    for(let x=0;x<w;x++){samplePx(x);if(h>1)samplePx((h-1)*w+x)}
+    for(let y=1;y<h-1;y++){samplePx(y*w);if(w>1)samplePx(y*w+w-1)}
+    const alreadyTrans=transparentBorder>totalBorder*0.42;
+    if(!alreadyTrans&&opCount>0){
+      const bgR=rSum/opCount,bgG=gSum/opCount,bgB=bSum/opCount;
+      const distBg=i=>{const o=i*4;return Math.hypot(d[o]-bgR,d[o+1]-bgG,d[o+2]-bgB)};
+      const vis=new Uint8Array(w*h),q=new Int32Array(w*h);
+      let qh=0,qt=0;
+      const pushEdge=i=>{if(!vis[i]&&(d[i*4+3]<128||distBg(i)<=58)){vis[i]=1;q[qt++]=i}};
+      for(let x=0;x<w;x++){pushEdge(x);if(h>1)pushEdge((h-1)*w+x)}
+      for(let y=1;y<h-1;y++){pushEdge(y*w);if(w>1)pushEdge(y*w+w-1)}
+      while(qh<qt){
+        const cur=q[qh++],cx=cur%w,cy=(cur/w)|0;
+        const nbs=[];
+        if(cx>0)nbs.push(cur-1);
+        if(cx<w-1)nbs.push(cur+1);
+        if(cy>0)nbs.push(cur-w);
+        if(cy<h-1)nbs.push(cur+w);
+        for(let k=0;k<nbs.length;k++){
+          const nb=nbs[k];
+          if(!vis[nb]&&(d[nb*4+3]<128||distBg(nb)<=52)){vis[nb]=1;q[qt++]=nb}
+        }
+      }
+      for(let i=0;i<w*h;i++){
+        if(vis[i]){
+          d[i*4+3]=0;
+        }else if(d[i*4+3]>0){
+          const cx=i%w,cy=(i/w)|0;
+          const touch=(cx>0&&vis[i-1])||(cx<w-1&&vis[i+1])||(cy>0&&vis[i-w])||(cy<h-1&&vis[i+w]);
+          if(touch){
+            const dist=distBg(i);
+            if(dist<82)d[i*4+3]=Math.max(0,Math.min(d[i*4+3],Math.round(((dist-40)/42)*255)));
+          }
+        }
+      }
+      ctx.putImageData(id,0,0);
+    }
+    let minX=w,minY=h,maxX=-1,maxY=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(d[(y*w+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+    }
+    const outCv=document.createElement("canvas");
+    if(maxX<minX||maxY<minY){
+      outCv.width=w;outCv.height=h;
+      outCv.getContext("2d").drawImage(cv,0,0);
+    }else{
+      const cw=maxX-minX+1,ch=maxY-minY+1,side=Math.max(cw,ch);
+      const pad=Math.max(4,Math.round(side*0.08));
+      const box=Math.min(256,side+pad*2);
+      const drawScale=(box-pad*2)/side;
+      outCv.width=box;outCv.height=box;
+      const dw=cw*drawScale,dh=ch*drawScale;
+      outCv.getContext("2d").drawImage(cv,minX,minY,cw,ch,(box-dw)/2,(box-dh)/2,dw,dh);
+    }
+    const blob=await new Promise(res=>outCv.toBlob(res,"image/png"));
+    if(!blob)return file;
+    const base=(file.name||"social-icon").replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_-]/g,"-")||"icon";
+    return new File([blob],`${base}-nobg.png`,{type:"image/png"});
+  }finally{URL.revokeObjectURL(url)}
+}
 
 function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
   const x=(sw,en)=>lang==="sw"?sw:en;
@@ -370,7 +482,7 @@ function AuthScreen({lang,setLang,onAuthed,isInstalled=false,onInstall=null}){
       </aside>
       <div className="auth-card">
         <div className="auth-logo">
-          <div className="auth-mark"><img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/></div>
+          <div className="auth-mark"><img src="/kambo-icon-nobg.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/></div>
           <div>
             <h1>Kambo Brand <em>Tv</em></h1>
             <p>${x("Admin Studio · Kituo salama","Admin Studio · Protected workspace")}</p>
@@ -619,11 +731,12 @@ function AdminApp(){
   const [fbUser,setFbUser]=useState(null),[fbAdmin,setFbAdmin]=useState(false),[fbNeedsSeed,setFbNeedsSeed]=useState(false);
   const [admin,setAdmin]=useState(null),[token,setToken]=useState("");
   const [tab,setTab]=useState("dashboard"),[sidePanel,setSidePanel]=useState(false);
-  const [stats,setStats]=useState(null),[items,setItems]=useState([]),[cats,setCats]=useState([]),[catObjs,setCatObjs]=useState([]),[users,setUsers]=useState([]),[plans,setPlans]=useState([]),[health,setHealth]=useState(null),[ads,setAds]=useState([]),[notes,setNotes]=useState([]),[settings,setSettings]=useState(null);
+  const [stats,setStats]=useState(null),[items,setItems]=useState([]),[cats,setCats]=useState([]),[catObjs,setCatObjs]=useState([]),[users,setUsers]=useState([]),[plans,setPlans]=useState([]),[health,setHealth]=useState(null),[ads,setAds]=useState([]),[notes,setNotes]=useState([]),[socialLinks,setSocialLinks]=useState([]),[settings,setSettings]=useState(null);
+  const settingsSavedRef=useRef({appName:"",appIcon:""});
   const [q,setQ]=useState(""),[catF,setCatF]=useState("All"),[uq,setUq]=useState(""),[uFilter,setUFilter]=useState("all");
   const [editItem,setEditItem]=useState(null),[newCat,setNewCat]=useState(""),[editCat,setEditCat]=useState(null);
   const [confirmDel,setConfirmDel]=useState(""),[editUserModal,setEditUserModal]=useState(null),[newUserModal,setNewUserModal]=useState(false),[nu,setNu]=useState({name:"",email:"",password:"",role:"user",days:"30",planName:"Monthly"});
-  const [planModal,setPlanModal]=useState(null),[adModal,setAdModal]=useState(null),[anSubTab,setAnSubTab]=useState("ads"),[pingMs,setPingMs]=useState(null);
+  const [planModal,setPlanModal]=useState(null),[adModal,setAdModal]=useState(null),[socialModal,setSocialModal]=useState(null),[socAutoBg,setSocAutoBg]=useState(true),[socUploadBusy,setSocUploadBusy]=useState(false),[anSubTab,setAnSubTab]=useState("ads"),[pingMs,setPingMs]=useState(null);
   const [noteForm,setNoteForm]=useState({title:"",message:"",type:"release",audience:"all",pinAnnouncement:true});
   const [brandModal,setBrandModal]=useState(null),[brandBusy,setBrandBusy]=useState(false);
   const [toast,setToast]=useState(""),[busy,setBusy]=useState(false),[nowMs,setNowMs]=useState(()=>Date.now());
@@ -731,7 +844,8 @@ function AdminApp(){
       if(!lnk){lnk=document.createElement("link");lnk.rel="icon";document.head.appendChild(lnk)}
       lnk.href=ico;
     }else if(lnk){lnk.href="/pwa-192x192.png"}
-  },[settings?.adminDp,settings?.appIcon]);
+    if(settings?.appName)document.title=`${settings.appName} — Admin Studio`;
+  },[settings?.adminDp,settings?.appIcon,settings?.appName]);
 
   const getAuthHeader=useCallback(async()=>{
     if(token)return"Bearer "+token;
@@ -782,7 +896,7 @@ function AdminApp(){
         const [pub,usrList,hlRes]=await Promise.all([
           fb.fetchPublicState(),
           fb.fetchAdminUsers(),
-          (token||openPreview)?api("/api/admin/health").catch(()=>null):fetch("/api/health").then(r=>r.json()).catch(()=>null),
+          (token||openPreview||fbAdmin)?api("/api/admin/health").catch(()=>fetch("/api/health").then(r=>r.json()).catch(()=>null)):fetch("/api/health").then(r=>r.json()).catch(()=>null),
         ]);
         // Auto-expire elapsed user subscriptions in Firestore
         const now=Date.now();
@@ -803,7 +917,7 @@ function AdminApp(){
         const catWithCounts=catList.map(c=>({...c,count:itList.filter(m=>!m.adult&&m.category===c.name).length}));
         const breakdown=catWithCounts.map(c=>({name:c.name,count:c.count}));
         breakdown.push({name:"18+ Page",count:itList.filter(m=>!!m.adult).length});
-        const defSet={appName:"Kambo Brand Tv",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:""};
+        const defSet={appName:"Kambo Brand Tv",tagline:"Movies, series, interviews and music in one place.",maintenance:false,allowRegistration:true,castingEnabled:true,adsEnabled:true,requireAuthForCatalog:false,defaultPlanDays:30,defaultPreviewSeconds:10,adminDp:"",appIcon:"",lipaNumber:"",paymentInfo:"Lipa Namba / Mobile Money",whatsapp:"https://www.whatsapp.com/",instagram:"https://www.instagram.com/",tiktok:"https://www.tiktok.com/",announcement:"",supportEmail:"support@kambobrandtv.com",supportPhone:"",supportHours:"Mon–Sun · 08:00 – 22:00 EAT",supportAddress:"Dar es Salaam, Tanzania",supportNote:"",privacyText:"",termsText:""};
         setFbNeedsSeed(!pub.settings&&catList.length===0&&itList.length===0);
         const st={
           totalUsers:usrList.length,
@@ -822,10 +936,12 @@ function AdminApp(){
         baseHl.services={...baseHl.services,firebaseFirestore:true};
         setPingMs(Math.round(performance.now()-t0));
         setStats(st);setItems(itList);setCats(catNames);setCatObjs(catWithCounts);
-        setUsers(usrList);setPlans(pub.plans||[]);setHealth(baseHl);setAds(pub.ads||[]);setNotes(pub.notifications||[]);setSettings(pub.settings||defSet);
+        const resolvedSet={...defSet,...(pub.settings||{})};
+        settingsSavedRef.current={appName:String(resolvedSet.appName||"").trim(),appIcon:String(resolvedSet.appIcon||"").trim()};
+        setUsers(usrList);setPlans(pub.plans||[]);setHealth(baseHl);setAds(pub.ads||[]);setNotes(pub.notifications||[]);setSocialLinks(pub.socialLinks||[]);setSettings(resolvedSet);
       }else{
         setFbNeedsSeed(false);
-        const [st,ct,cg,us,pl,hl,ad,nt,se]=await Promise.all([
+        const [st,ct,cg,us,pl,hl,ad,nt,so,se]=await Promise.all([
           api("/api/admin/stats"),
           api("/api/admin/content"),
           api("/api/admin/categories"),
@@ -834,12 +950,15 @@ function AdminApp(){
           api("/api/admin/health"),
           api("/api/admin/ads"),
           api("/api/admin/notifications"),
+          api("/api/admin/social").catch(()=>({socialLinks:[]})),
           api("/api/admin/settings"),
         ]);
         if(hl&&hl.services)hl.services={...hl.services,firebaseFirestore:false};
         setPingMs(Math.round(performance.now()-t0));
         setStats(st);setItems(ct.items||[]);setCats(ct.categories||[]);setCatObjs(cg.categories||[]);
-        setUsers(us.users||[]);setPlans(pl.plans||[]);setHealth(hl);setAds(ad.ads||[]);setNotes(nt.notifications||[]);setSettings(se.settings||null);
+        const resolvedSe=se.settings||null;
+        if(resolvedSe)settingsSavedRef.current={appName:String(resolvedSe.appName||"").trim(),appIcon:String(resolvedSe.appIcon||"").trim()};
+        setUsers(us.users||[]);setPlans(pl.plans||[]);setHealth(hl);setAds(ad.ads||[]);setNotes(nt.notifications||[]);setSocialLinks(so.socialLinks||[]);setSettings(resolvedSe);
       }
     }catch(e){if(e.message!=="Unauthorized")say(e.message)}
     finally{setBusy(false)}
@@ -861,8 +980,8 @@ function AdminApp(){
   };
 
   const syncExpressSettings=body=>{
-    if(!token&&!openPreview)return;
-    api("/api/admin/settings",{method:"PUT",body:JSON.stringify(body)}).catch(()=>{});
+    if(!token&&!openPreview&&!fbAdmin)return;
+    api("/api/admin/settings",{method:"PUT",body:JSON.stringify({...body,skipAutoNotify:true})}).catch(()=>{});
   };
 
   const saveContent=async(payload,id)=>{
@@ -1098,14 +1217,33 @@ function AdminApp(){
   const saveSettings=async(e,nextSet)=>{
     if(e)e.preventDefault();
     const body=nextSet||settings;
+    const prevName=String(settingsSavedRef.current.appName||"").trim();
+    const prevIcon=String(settingsSavedRef.current.appIcon||"").trim();
+    const nextName=String(body?.appName||"Kambo Brand Tv").trim();
+    const nextIcon=String(body?.appIcon||"").trim();
+    const nameChanged=!!prevName&&nextName!==prevName;
+    const iconChanged=nextIcon!==prevIcon;
     try{
       if(fbAdmin&&window.KamboFirebase){
         await window.KamboFirebase.saveSettingsFirestore(body);
         syncExpressSettings(body);
+        if(nameChanged||iconChanged){
+          const what=nameChanged&&iconChanged?x("jina na icon ya app","the app name and icon"):nameChanged?x(`jina la app kuwa "${nextName}"`,`the app name to "${nextName}"`):x("icon mpya ya app","the app icon");
+          await window.KamboFirebase.sendNotificationFirestore({
+            title:`App Update — ${nextName}`,
+            message:x(`Admin amesasisha ${what}. Bonyeza Update / Sasisha ili kupata muonekano mpya.`,`Admin updated ${what}. Tap Update to load the latest version.`),
+            audience:"all",
+            type:"system"
+          });
+        }
       }else{
         await api("/api/admin/settings",{method:"PUT",body:JSON.stringify(body)});
       }
-      say(x("Mipangilio imehifadhiwa!","Settings saved!"));await loadAll();
+      settingsSavedRef.current={appName:nextName,appIcon:nextIcon};
+      say(nameChanged||iconChanged
+        ?x("Jina/Icon vimehifadhiwa na arifa ya Update imetumwa kwa watumiaji!","App name/icon saved and an Update notification was sent!")
+        :x("Mipangilio imehifadhiwa!","Settings saved!"));
+      await loadAll();
     }catch(ex){say(ex.message)}
   };
   const openBrandModal=()=>{
@@ -1128,19 +1266,119 @@ function AdminApp(){
   const saveBrandModal=async e=>{
     e.preventDefault();if(!brandModal)return;
     setBrandBusy(true);
+    const prevIcon=String(settingsSavedRef.current.appIcon||settings?.appIcon||"").trim();
+    const nextIcon=String(brandModal.appIcon||"").trim();
+    const iconChanged=nextIcon!==prevIcon;
     try{
       const patch={adminDp:brandModal.adminDp,appIcon:brandModal.appIcon};
       if(fbAdmin&&window.KamboFirebase){
         await window.KamboFirebase.saveSettingsFirestore(patch);
         syncExpressSettings(patch);
+        if(iconChanged){
+          const nm=String(settings?.appName||"Kambo Brand Tv");
+          await window.KamboFirebase.sendNotificationFirestore({
+            title:`App Update — ${nm}`,
+            message:x("Admin amesasisha icon mpya ya app. Bonyeza Update / Sasisha ili kupata muonekano mpya.","Admin updated the app icon. Tap Update to load the new look."),
+            audience:"all",
+            type:"system"
+          });
+        }
       }else{
         await api("/api/admin/settings",{method:"PUT",body:JSON.stringify(patch)});
       }
+      settingsSavedRef.current={...settingsSavedRef.current,appIcon:nextIcon};
       setBrandModal(null);
-      say(x("Admin DP & Icon ya App zimesasishwa!","Admin DP & App Icon updated!"));
+      say(iconChanged
+        ?x("Admin DP & Icon zimesasishwa na arifa ya Update imetumwa!","Admin DP & App Icon updated and Update notification sent!")
+        :x("Admin DP & Icon ya App zimesasishwa!","Admin DP & App Icon updated!"));
       await loadAll();
     }catch(ex){say(ex.message)}
     finally{setBrandBusy(false)}
+  };
+
+  const uploadSocialIcon=async e=>{
+    const rawFile=e.target.files?.[0];e.target.value="";if(!rawFile)return;
+    setSocUploadBusy(true);
+    try{
+      let fileToUpload=rawFile;
+      if(socAutoBg){
+        try{fileToUpload=await autoRemoveIconBg(rawFile)}catch(err){}
+      }
+      const up=await uploadFile(fileToUpload);
+      if(up.error){say(up.error);return}
+      setSocialModal(old=>old?{...old,iconUrl:up.url}:old);
+      say(socAutoBg
+        ?x("Icon imepakiwa na background imeondolewa moja kwa moja!","Icon uploaded with background automatically removed!")
+        :x("Icon imepakiwa!","Icon uploaded!"));
+    }finally{setSocUploadBusy(false)}
+  };
+
+  const saveSocialLink=async e=>{
+    e.preventDefault();if(!socialModal)return;
+    const url=safeLink(socialModal.url);
+    if(!url){say(x("Weka link sahihi inayoanza na https://","Enter a valid link starting with https://"));return}
+    const payload={
+      name:String(socialModal.name||"").trim()||"Social",
+      url,
+      iconUrl:String(socialModal.iconUrl||"").trim(),
+      handle:String(socialModal.handle||"").trim(),
+      sortOrder:Number(socialModal.sortOrder)||0,
+      active:socialModal.active!==false
+    };
+    try{
+      if(fbAdmin&&window.KamboFirebase)await window.KamboFirebase.saveSocialLinkFirestore(payload,socialModal.id);
+      else if(socialModal.id)await api("/api/admin/social/"+socialModal.id,{method:"PUT",body:JSON.stringify(payload)});
+      else await api("/api/admin/social",{method:"POST",body:JSON.stringify(payload)});
+      setSocialModal(null);
+      say(x("Mtandao wa kijamii umehifadhiwa!","Social media channel saved!"));
+      await loadAll();
+    }catch(ex){say(ex.message)}
+  };
+
+  const toggleSocialLink=async item=>{
+    const next={...item,active:!item.active};
+    try{
+      if(fbAdmin&&window.KamboFirebase)await window.KamboFirebase.saveSocialLinkFirestore(next,item.id);
+      else await api("/api/admin/social/"+item.id,{method:"PUT",body:JSON.stringify({active:next.active})});
+      await loadAll();
+    }catch(e){say(e.message)}
+  };
+
+  const delSocialLink=async id=>{
+    if(confirmDel!=="soc:"+id){setConfirmDel("soc:"+id);return}
+    setConfirmDel("");
+    try{
+      if(fbAdmin&&window.KamboFirebase)await window.KamboFirebase.deleteSocialLinkFirestore(id);
+      else await api("/api/admin/social/"+id,{method:"DELETE"});
+      say(x("Mtandao umeondolewa.","Social channel deleted."));await loadAll();
+    }catch(e){say(e.message)}
+  };
+
+  const importDefaultSocials=async()=>{
+    const defs=[
+      {name:"WhatsApp",url:settings?.whatsapp||"https://www.whatsapp.com/",handle:"Chat Support",sortOrder:0,active:true},
+      {name:"Instagram",url:settings?.instagram||"https://www.instagram.com/",handle:"@kambobrandtv",sortOrder:1,active:true},
+      {name:"TikTok",url:settings?.tiktok||"https://www.tiktok.com/",handle:"@kambobrandtv",sortOrder:2,active:true},
+    ];
+    setBusy(true);
+    try{
+      for(const d of defs){
+        if(fbAdmin&&window.KamboFirebase)await window.KamboFirebase.saveSocialLinkFirestore(d);
+        else await api("/api/admin/social",{method:"POST",body:JSON.stringify(d)});
+      }
+      say(x("Mitandao ya awali imeongezwa! Sasa unaweza kupakia icons zake.","Starter channels added! You can now upload icons."));
+      await loadAll();
+    }catch(ex){say(ex.message)}
+    finally{setBusy(false)}
+  };
+
+  const applyLegalTemplate=()=>{
+    const nm=settings?.appName||"Kambo Brand Tv";
+    const em=settings?.supportEmail||"support@kambobrandtv.com";
+    const privSw=`1. Taarifa Tunazokusanya\n${nm} hukusanya jina lako, barua pepe na taarifa za usajili ili kukuwezesha kuingia kwenye akaunti na kufurahia huduma ya filamu, series na muziki.\n\n2. Matumizi ya Taarifa\nTaarifa zako hutumika kusimamia akaunti yako, muda wa kifurushi, maktaba yako (My Library) na kukutumia taarifa muhimu za huduma.\n\n3. Usalama wa Data\nHatugawi wala kuuza taarifa zako binafsi kwa wahusika wengine. Mawasiliano yote yanalindwa kwa itifaki salama (HTTPS).\n\n4. Mawasiliano\nKwa maswali kuhusu faragha wasiliana nasi kupitia ${em}.`;
+    const termsSw=`1. Kukubali Masharti\nKwa kutumia ${nm}, unakubali kufuata masharti haya ya huduma na sheria zote zinazotumika.\n\n2. Akaunti & Vifurushi\nAkaunti moja ni kwa matumizi yako binafsi. Muda wa kifurushi huisha kiotomatiki baada ya siku ulizolipia kuisha.\n\n3. Maudhui & Haki Miliki\nVideo, sauti na picha zote ndani ya ${nm} ni kwa ajili ya kutazama mtandaoni tu. Hairuhusiwi kupakua kinyume cha sheria au kusambaza upya kibiashara.\n\n4. Sehemu ya 18+\nMaudhui ya 18+ ni kwa watazamaji wenye umri wa miaka 18 na kuendelea pekee. Wazazi wanaweza kuwasha Family Mode kwenye mipangilio.\n\n5. Mawasiliano\nKwa msaada wa kiufundi au malipo wasiliana nasi kupitia ${em}.`;
+    setSettings(old=>old?({...old,privacyText:old.privacyText||privSw,termsText:old.termsText||termsSw}):old);
+    say(x("Muundo wa Privacy & Terms umejazwa — hakiki kisha Hifadhi.","Privacy & Terms template filled — review and Save."));
   };
 
   const filteredItems=useMemo(()=>{
@@ -1183,7 +1421,7 @@ function AdminApp(){
       </div>
     </div></div>`;
 
-  if(booting)return html`<div className="auth-wrap"><p className="empty">${x("Inapakia Admin Studio...","Loading Admin Studio...")}</p></div>`;
+  if(booting)return html`<div className="auth-wrap"><div className="boot-loader"><img className="boot-logo" src="/kambo-icon-nobg.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/><p className="empty" style=${{padding:0}}>${x("Inapakia Admin Studio...","Loading Admin Studio...")}</p></div></div>`;
   if(!admin)return html`<div><${AuthScreen} lang=${lang} setLang=${setLang} isInstalled=${isInstalled} onInstall=${triggerInstall} onAuthed=${(a,tk,isFb,fbU)=>{setOpenPreview(false);setAdmin(a);setToken(tk||"");if(isFb){setFbAdmin(true);if(fbU)setFbUser(fbU)}else{setFbAdmin(false)}}}/>${installModalEl}${toast&&html`<div className="toast" role="status">${toast}</div>`}</div>`;
 
   const nav=[
@@ -1195,6 +1433,7 @@ function AdminApp(){
     ["pricing","sell",x("Price Center","Price Center"),plans.length],
     ["health","monitor_heart",x("Health ya App","App Health"),health?.status==="maintenance"?"!":"OK"],
     ["ads_notify","campaign",x("Ads & Notifications","Ads & Notifications"),ads.length+notes.length],
+    ["contacts","contact_support",x("Contacts Center","Contacts Center"),socialLinks.length],
   ];
   const maxCat=Math.max(1,...((stats?.categoryBreakdown)||[]).map(c=>c.count));
 
@@ -1206,7 +1445,7 @@ function AdminApp(){
         <div className="topbar-l">
           <button className="btn btn-sec btn-sm" onClick=${()=>setSidePanel(true)} aria-label=${x("Fungua menyu na mipangilio","Open menu and settings")} title=${x("Menyu & Mipangilio","Menu & Settings")}><${I} n="menu"/></button>
           <button type="button" className="dp-btn" onClick=${openBrandModal} aria-label=${x("Weka Admin DP na Icon ya App","Set Admin DP & App Icon")} title=${x("Bonyeza kuweka Admin DP & Icon ya App","Click to set Admin DP & App Icon")}>
-            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
+            <div className="auth-mark">${adminDpUrl?html`<img src=${adminDpUrl} alt="Admin DP" referrerPolicy="no-referrer"/>`:html`<img src="/kambo-icon-nobg.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
             <span className="dp-cam" aria-hidden="true"><${I} n="photo_camera"/></span>
           </button>
           <a className="brand" href="#top" onClick=${e=>{e.preventDefault();setTab("dashboard")}}><b>Kambo Brand <em>Tv</em></b></a>
@@ -1240,6 +1479,27 @@ function AdminApp(){
           <div className="kpi"><div className="kpi-top">${x("Vifurushi vya Bei","Price Plans")}<${I} n="sell"/></div><strong>${stats?.activePlans??0}</strong><small>${stats?.totalCategories??0} ${x("makundi","categories")}</small></div>
           <div className="kpi"><div className="kpi-top">${x("Ads & Taarifa","Ads & Alerts")}<${I} n="campaign"/></div><strong>${stats?.activeAds??0} / ${stats?.totalNotifications??0}</strong><small>${pingMs!==null?`API ${pingMs}ms`:"Online"}</small></div>
         </div>
+        ${health&&html`<div className="panel" style=${{marginBottom:"14px"}}>
+          <div className="panel-h"><h3>${x("Hali ya Muunganisho & Hifadhi (Connection & Storage)","Server Connection & Storage")}</h3><button className="btn btn-sec btn-sm" onClick=${loadAll}><${I} n="refresh"/>${x("Pima Upya","Refresh")}</button></div>
+          <div className="conn-grid">
+            <div className=${"conn-item "+(health.services?.expressApi?"ok":"bad")}><div><b>${x("Server API","Server API")}</b><small>${health.services?.expressApi?(pingMs!==null?`${x("Imeunganishwa","Online")} · ${pingMs}ms`:x("Imeunganishwa","Online")):x("Haipatikani","Offline")}</small></div><${I} n="dns"/></div>
+            <div className=${"conn-item "+(health.services?.firebaseFirestore?"ok":"warn")}><div><b>Firebase Firestore</b><small>${health.services?.firebaseFirestore?x("Imesync moja kwa moja","Live Cloud Sync"):x("Haiko live","Not connected")}</small></div><${I} n="cloud_done"/></div>
+            <div className=${"conn-item "+(health.services?.r2Storage?"ok":"warn")}><div><b>Cloudflare R2</b><small>${health.services?.r2Storage?(health.services.r2Bucket||x("Imeunganishwa","Connected")):x("Inatumia Local Disk","Local disk fallback")}</small></div><${I} n="cloud_upload"/></div>
+            <div className="conn-item ok"><div><b>${x("RAM ya Server","Server Memory")}</b><small>${health.memoryMB?.heapUsed||0} / ${health.memoryMB?.heapTotal||0} MB</small></div><${I} n="memory"/></div>
+          </div>
+          <div className="storage-box">
+            <div className="storage-head">
+              <b>${x("Hifadhi ya Disk (Storage)","Disk Storage")}</b>
+              <span>${health.disk?.available?`${health.disk.usedPct}% ${x("imetumika","used")}`:`${health.uploads?.totalMB??0} MB ${x("imepakiwa","uploaded")}`}</span>
+            </div>
+            <div className=${"storage-bar"+((health.disk?.usedPct||0)>=85?" high":"")}><i style=${{width:(health.disk?.available?health.disk.usedPct:Math.min(100,Math.max(2,Math.round((health.uploads?.totalMB||0)/10))))+"%"}}/></div>
+            <div className="storage-stats">
+              ${health.disk?.available
+                ?html`<span>${x("Imetumika","Used")}: <strong>${health.disk.usedGB} GB</strong></span><span>${x("Iliyobaki","Available")}: <strong>${health.disk.availableGB} GB</strong></span><span>${x("Jumla","Total")}: <strong>${health.disk.totalGB} GB</strong></span><span>${x("Faili za Uploads","Uploads Folder")}: <strong>${health.uploads?.totalMB??0} MB (${health.uploads?.count??0})</strong></span>`
+                :html`<span>${x("Faili za Uploads","Uploads Used")}: <strong>${health.uploads?.totalMB??0} MB (${health.uploads?.count??0} ${x("faili","files")})</strong></span><span>${x("Jumla ya diski haijapatikana kwenye mazingira haya","Disk quota unavailable in this runtime")}</span>`}
+            </div>
+          </div>
+        </div>`}
         <div className="grid2">
           <div className="panel">
             <div className="panel-h"><h3>${x("Makundi & Ukurasa wa 18+","Categories & 18+ Page")}</h3><button className="btn btn-sec btn-sm" onClick=${()=>setTab("platform")}>${x("Hariri Makundi","Edit Categories")}</button></div>
@@ -1409,7 +1669,7 @@ function AdminApp(){
               </div>
             </div>
             <div className="brand-row">
-              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon" referrerPolicy="no-referrer"/>`:html`<img src="/pwa-192x192.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
+              <div className="brand-prev">${safeMedia(settings.appIcon)?html`<img src=${safeMedia(settings.appIcon)} alt="App Icon" referrerPolicy="no-referrer"/>`:html`<img src="/kambo-icon-nobg.png" alt="Kambo Brand Tv" referrerPolicy="no-referrer"/>`}</div>
               <div style=${{minWidth:0,flex:1}}>
                 <b style=${{fontSize:"13px"}}>${x("Icon ya App","App Icon")}</b>
                 <input type="text" style=${{width:"100%",marginTop:"6px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"6px 9px",fontSize:"12px",outline:0}} value=${settings.appIcon||""} onChange=${e=>setSettings({...settings,appIcon:e.target.value})} placeholder="Image URL (https://...)"/>
@@ -1482,9 +1742,10 @@ function AdminApp(){
         <div className="kpis">
           <div className="kpi"><div className="kpi-top">${x("Muda Hewani","Server Uptime")}<${I} n="schedule"/></div><strong>${fmtClock(health.uptimeSec)}</strong><small>Node ${health.nodeVersion}</small></div>
           <div className="kpi"><div className="kpi-top">${x("Kumbukumbu (RAM)","Memory Usage")}<${I} n="memory"/></div><strong>${health.memoryMB.heapUsed} MB</strong><small>RSS: ${health.memoryMB.rss} MB</small></div>
-          <div className="kpi"><div className="kpi-top">${x("Watumiaji Hewani","Active Sessions")}<${I} n="sensors"/></div><strong>${health.sessions.users}</strong><small>${health.sessions.admins} Admin · ${pingMs??"—"}ms API</small></div>
-          <div className="kpi"><div className="kpi-top">${x("Faili Zilizopakiwa","Uploaded Storage")}<${I} n="folder"/></div><strong>${health.uploads.totalMB} MB</strong><small>${health.uploads.count} ${x("faili","files")}</small></div>
+          <div className="kpi"><div className="kpi-top">${x("Hifadhi Iliyotumika","Storage Used")}<${I} n="storage"/></div><strong>${health.disk?.available?`${health.disk.usedGB} GB`:`${health.uploads.totalMB} MB`}</strong><small>${health.disk?.available?`${health.disk.usedPct}% ${x("ya","of")} ${health.disk.totalGB} GB`:`${health.uploads.count} ${x("faili za uploads","uploaded files")}`}</small></div>
+          <div className="kpi"><div className="kpi-top">${x("Hifadhi Iliyobaki","Storage Available")}<${I} n="cloud_queue"/></div><strong>${health.disk?.available?`${health.disk.availableGB} GB`:x("Haijapatikana","N/A")}</strong><small>${x("Uploads","Uploads")}: ${health.uploads.totalMB} MB (${health.uploads.count})</small></div>
         </div>
+        ${health.disk?.available&&html`<div className="panel" style=${{marginBottom:"14px"}}><div className="storage-head"><b>${x("Matumizi ya Hifadhi ya Server","Server Disk Storage Breakdown")}</b><span>${health.disk.usedGB} GB / ${health.disk.totalGB} GB (${health.disk.usedPct}%)</span></div><div className=${"storage-bar"+(health.disk.usedPct>=85?" high":"")}><i style=${{width:health.disk.usedPct+"%"}}/></div><div className="storage-stats"><span>${x("Imetumika","Used")}: <strong>${health.disk.usedGB} GB</strong></span><span>${x("Iliyobaki","Available")}: <strong>${health.disk.availableGB} GB</strong></span><span>${x("Faili za Uploads","Uploaded Media")}: <strong>${health.uploads.totalMB} MB (${health.uploads.count} ${x("faili","files")})</strong></span></div></div>`}
         <div className="grid2">
           <div className="panel">
             <div className="panel-h"><h3>${x("Huduma za Mfumo","System Services")}</h3></div>
@@ -1582,7 +1843,111 @@ function AdminApp(){
           </div>
         </div>`}
       </div>`}
+
+      ${tab==="contacts"&&html`<div>
+        <div className="panel">
+          <div className="panel-h">
+            <div>
+              <h3>${x("Mitandao ya Kijamii & Icons (Social Media Channels)","Social Media Channels & Custom Icons")}</h3>
+              <small style=${{color:"var(--muted)",fontSize:"12px"}}>${x("Pakia picha ya icon ya mtandao na mfumo utaondoa background kiotomatiki ili ibaki icon safi.","Upload any social media icon image and background is automatically removed cleanly.")}</small>
+            </div>
+            <div className="actions">
+              ${socialLinks.length===0&&html`<button type="button" className="btn btn-sec btn-sm" disabled=${busy} onClick=${importDefaultSocials}><${I} n="auto_fix_high"/>${x("Weka za Mwanzo","Add Starter Channels")}</button>`}
+              <button type="button" className="btn btn-pri" onClick=${()=>setSocialModal({name:"",url:"",iconUrl:"",handle:"",sortOrder:socialLinks.length,active:true})}><${I} n="add_link"/>${x("Ongeza Mtandao","Add Social Media")}</button>
+            </div>
+          </div>
+
+          ${socialLinks.length?html`<div className="soc-grid">
+            ${socialLinks.map(s=>{
+              const ic=safeMedia(s.iconUrl);
+              return html`<div key=${s.id} className=${"soc-card"+(s.active===false?" off":"")}>
+                <div className="soc-card-l">
+                  <div className="soc-ic bg-checker">${ic?html`<img src=${ic} alt=${s.name} referrerPolicy="no-referrer"/>`:html`<${I} n="share" style=${{color:"var(--accent)"}}/>`}</div>
+                  <div style=${{minWidth:0,flex:1}}>
+                    <b>${s.name}</b>
+                    <small>${s.handle||s.url}</small>
+                    <small style=${{color:s.active!==false?"var(--ok)":"var(--warn)"}}>${s.active!==false?x("Inaonekana","Active"):x("Imefichwa","Hidden")} · #${(Number(s.sortOrder)||0)+1}</small>
+                  </div>
+                </div>
+                <div className="actions">
+                  <button type="button" className="btn btn-sec btn-sm" onClick=${()=>setSocialModal({...s})} title=${x("Hariri","Edit")}><${I} n="edit"/></button>
+                  <button type="button" className=${"btn btn-sm "+(s.active!==false?"btn-warn":"btn-ok")} onClick=${()=>toggleSocialLink(s)} title=${s.active!==false?x("Ficha","Hide"):x("Onyesha","Show")}><${I} n=${s.active!==false?"visibility_off":"visibility"}/></button>
+                  <button type="button" className="btn btn-bad btn-sm" onClick=${()=>delSocialLink(s.id)}>${confirmDel==="soc:"+s.id?x("Futa?","Sure?"):html`<${I} n="delete"/>`}</button>
+                </div>
+              </div>`;
+            })}
+          </div>`:html`<p className="empty">${x("Hakuna mitandao iliyoongezwa bado. Bonyeza 'Ongeza Mtandao' kupakia icon na link.","No social media channels added yet. Click 'Add Social Media' to add links & auto-transparent icons.")}</p>`}
+        </div>
+
+        ${settings&&html`<form className="panel" onSubmit=${e=>saveSettings(e)}>
+          <div className="panel-h"><h3>${x("Taarifa za Msaada za App (App Support Info)","App Support Info")}</h3></div>
+          <div className="form-2">
+            <div className="field"><label>${x("Barua Pepe ya Msaada (Support Email)","Support Email")}</label><input type="email" value=${settings.supportEmail||""} onChange=${e=>setSettings({...settings,supportEmail:e.target.value})} placeholder="support@kambobrandtv.com" maxLength=${160}/></div>
+            <div className="field"><label>${x("Namba ya Simu / WhatsApp Hotline","Support Phone / Hotline")}</label><input type="text" value=${settings.supportPhone||""} onChange=${e=>setSettings({...settings,supportPhone:e.target.value})} placeholder="+255 7XX XXX XXX" maxLength=${60}/></div>
+          </div>
+          <div className="form-2">
+            <div className="field"><label>${x("Saa za Huduma (Support Hours)","Support Hours")}</label><input type="text" value=${settings.supportHours||""} onChange=${e=>setSettings({...settings,supportHours:e.target.value})} placeholder="Mon–Sun · 08:00 – 22:00 EAT" maxLength=${120}/></div>
+            <div className="field"><label>${x("Mahali / Ofisi (Location)","Office / Address")}</label><input type="text" value=${settings.supportAddress||""} onChange=${e=>setSettings({...settings,supportAddress:e.target.value})} placeholder="Dar es Salaam, Tanzania" maxLength=${200}/></div>
+          </div>
+          <div className="field"><label>${x("Maelezo ya Ziada ya Msaada (Support Note)","Customer Support Note")}</label><textarea value=${settings.supportNote||""} onChange=${e=>setSettings({...settings,supportNote:e.target.value})} maxLength=${600} placeholder=${x("Andika maelekezo ya msaada kwa watazamaji...","Instructions on how viewers can reach your support team...")}/></div>
+          <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi App Support Info","Save Support Info")}</button>
+        </form>`}
+
+        ${settings&&html`<form className="panel" onSubmit=${e=>saveSettings(e)}>
+          <div className="panel-h">
+            <div>
+              <h3>${x("Sera ya Faragha & Vigezo na Masharti (Privacy & Terms)","Privacy Policy & Terms and Conditions")}</h3>
+              <small style=${{color:"var(--muted)",fontSize:"12px"}}>${x("Maandishi haya huonekana moja kwa moja kwenye kurasa za Privacy Policy na Terms za Viewer App.","Displayed directly inside the Viewer App Privacy Policy and Terms & Conditions pages.")}</small>
+            </div>
+            <button type="button" className="btn btn-sec btn-sm" onClick=${applyLegalTemplate}><${I} n="description"/>${x("Jaza Mfano (Template)","Fill Starter Template")}</button>
+          </div>
+          <div className="field">
+            <label>${x("Sera ya Faragha (Privacy Policy)","Privacy Policy")} <span className="meta-inline">(${(settings.privacyText||"").length}/8000)</span></label>
+            <textarea className="legal-area" value=${settings.privacyText||""} onChange=${e=>setSettings({...settings,privacyText:e.target.value})} maxLength=${8000} placeholder=${x("Andika sera ya faragha ya Kambo Brand Tv...","Write your Privacy Policy here...")}/>
+          </div>
+          <div className="field">
+            <label>${x("Vigezo na Masharti (Terms & Conditions)","Terms & Conditions")} <span className="meta-inline">(${(settings.termsText||"").length}/8000)</span></label>
+            <textarea className="legal-area" value=${settings.termsText||""} onChange=${e=>setSettings({...settings,termsText:e.target.value})} maxLength=${8000} placeholder=${x("Andika vigezo na masharti ya matumizi...","Write your Terms & Conditions here...")}/>
+          </div>
+          <button type="submit" className="btn btn-pri"><${I} n="save"/>${x("Hifadhi Privacy & Terms","Save Privacy & Terms")}</button>
+        </form>`}
+      </div>`}
     </main>
+
+    ${socialModal&&html`<div className="veil" onClick=${()=>setSocialModal(null)}><div className="modal" style=${{maxWidth:"500px"}} onClick=${e=>e.stopPropagation()}>
+      <div className="modal-h"><h3>${socialModal.id?x("Hariri Mtandao wa Kijamii","Edit Social Media Channel"):x("Ongeza Mtandao wa Kijamii","Add Social Media Channel")}</h3><button className="btn btn-sec btn-sm" onClick=${()=>setSocialModal(null)}>✕</button></div>
+      <form onSubmit=${saveSocialLink}>
+        <div className="preset-row">
+          ${[["WhatsApp","https://wa.me/"],["Instagram","https://www.instagram.com/"],["TikTok","https://www.tiktok.com/"],["YouTube","https://www.youtube.com/"],["Facebook","https://www.facebook.com/"],["X (Twitter)","https://x.com/"],["Telegram","https://t.me/"]].map(([nm,defU])=>html`<button key=${nm} type="button" className="preset-btn" onClick=${()=>setSocialModal(old=>({...old,name:nm,url:old.url&&old.url.startsWith("http")?old.url:defU}))}>${nm}</button>`)}
+        </div>
+        <div className="form-2">
+          <div className="field"><label>${x("Jina la Mtandao","Platform Name")}</label><input value=${socialModal.name} onChange=${e=>setSocialModal({...socialModal,name:e.target.value})} placeholder="WhatsApp / Instagram" maxLength=${60} required/></div>
+          <div className="field"><label>${x("Handle / Maelezo mafupi","Handle / Label")}</label><input value=${socialModal.handle||""} onChange=${e=>setSocialModal({...socialModal,handle:e.target.value})} placeholder="@kambobrandtv" maxLength=${100}/></div>
+        </div>
+        <div className="field"><label>${x("Link Kamili (URL)","Link URL")}</label><input type="url" value=${socialModal.url} onChange=${e=>setSocialModal({...socialModal,url:e.target.value})} placeholder="https://wa.me/2557..." required/></div>
+        <div className="media-box">
+          <div className="media-head">
+            <label>${x("Icon ya Mtandao (Auto Remove BG)","Channel Icon Image (Auto Remove BG)")}</label>
+            <label className="check" style=${{margin:0,fontSize:"12px"}}><input type="checkbox" checked=${socAutoBg} onChange=${e=>setSocAutoBg(e.target.checked)}/>${x("Ondoa BG Auto","Auto Remove BG")}</label>
+          </div>
+          <div className="media-body">
+            <div className="soc-ic bg-checker" style=${{width:"56px",height:"56px"}}>${safeMedia(socialModal.iconUrl)?html`<img style=${{width:"42px",height:"42px"}} src=${safeMedia(socialModal.iconUrl)} alt="Icon Preview" referrerPolicy="no-referrer"/>`:html`<${I} n="image"/>`}</div>
+            <div className="media-ctrl">
+              <input type="text" style=${{width:"100%",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:"8px",padding:"7px 10px",fontSize:"12px",outline:0}} value=${socialModal.iconUrl||""} onChange=${e=>setSocialModal({...socialModal,iconUrl:e.target.value})} placeholder="https://... or /uploads/..."/>
+              <div className="upload-box">
+                <label className="file-lbl"><${I} n="auto_fix_high"/>${socUploadBusy?x("Inaondoa BG...","Processing..."):x("Pakia Icon Image","Upload Icon Image")}<input type="file" accept="image/*,.png,.jpg,.jpeg,.webp" onChange=${uploadSocialIcon}/></label>
+                ${socialModal.iconUrl&&html`<button type="button" className="btn btn-bad btn-sm" onClick=${()=>setSocialModal({...socialModal,iconUrl:""})}>${x("Ondoa","Clear")}</button>`}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="form-2">
+          <div className="field"><label>${x("Mpangilio (Sort Order)","Sort Order")}</label><input type="number" min="0" max="1000" value=${socialModal.sortOrder??0} onChange=${e=>setSocialModal({...socialModal,sortOrder:e.target.value})}/></div>
+          <div className="field" style=${{display:"flex",alignItems:"flex-end",paddingBottom:"6px"}}><label className="check" style=${{margin:0}}><input type="checkbox" checked=${socialModal.active!==false} onChange=${e=>setSocialModal({...socialModal,active:e.target.checked})}/>${x("Onyesha kwa Watazamaji","Visible on App")}</label></div>
+        </div>
+        <button type="submit" className="btn btn-pri btn-wide" disabled=${socUploadBusy}><${I} n="save"/>${x("Hifadhi Mtandao","Save Social Channel")}</button>
+      </form>
+    </div></div>`}
 
     ${editItem&&html`<div className="veil" onClick=${()=>setEditItem(null)}><div className="modal" onClick=${e=>e.stopPropagation()}>
       <div className="modal-h"><h3>${x("Hariri Video","Edit Video")}</h3><button className="btn btn-sec btn-sm" onClick=${()=>setEditItem(null)}>✕</button></div>
@@ -1794,6 +2159,10 @@ function AdminApp(){
             </button>
             <button type="button" className="sp-link" onClick=${()=>{setTab("health");setSidePanel(false)}}>
               <span className="sp-link-l"><${I} n="monitor_heart"/>${x("Afya ya App","App Health")}</span>
+              <${I} n="chevron_right"/>
+            </button>
+            <button type="button" className="sp-link" onClick=${()=>{setTab("contacts");setSidePanel(false)}}>
+              <span className="sp-link-l"><${I} n="contact_support"/>${x("Contacts & Legal","Contacts & Legal")}</span>
               <${I} n="chevron_right"/>
             </button>
             <a className="sp-link" href="/" target="_blank" rel="noopener noreferrer" onClick=${()=>setSidePanel(false)}>

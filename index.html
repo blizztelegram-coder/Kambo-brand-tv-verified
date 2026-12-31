@@ -106,7 +106,7 @@
   border-radius: 18px;
   background: transparent;
 }
-.kh-logo { flex: none; width: 32px; height: 32px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid rgba(255, 60, 80, 0.45); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+.kh-logo { flex: none; width: 32px; height: 32px; border-radius: 6px; object-fit: contain; display: block; background: transparent; border: 0; box-shadow: none; }
 .kh-mark {
   display: grid;
   place-items: center;
@@ -324,12 +324,73 @@ aside a{display:flex;align-items:center;gap:14px}aside .material-icons-round{col
 .sub-card{background:linear-gradient(145deg,#cc000040,#050001);border:1px solid #ff000044;border-radius:20px;padding:18px;margin:10px 0 14px}
 .sub-card .d-bar{height:7px;margin-top:12px}.sub-big{font-size:28px;font-weight:800;margin:10px 0 2px}.sub-plans{display:grid;gap:10px;margin-top:12px}.sub-plan{background:#050001;border:1px solid #ff00002e;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.sub-plan b{display:block;font-size:14px}.sub-plan small{color:#cfb8bc;font-size:12px}.sub-plan em{font-style:normal;font-size:12px;font-weight:800;color:#fecaca;background:#ff000024;border-radius:10px;padding:4px 10px;white-space:nowrap}
 .social{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.social a{display:flex;align-items:center;gap:8px;background:#1e0f13;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;color:#fff}.social .material-icons-round{font-size:20px;color:#ff0000}
-.social i,aside i.fa-brands{font-size:20px;width:22px;text-align:center}.fa-whatsapp{color:#25d366}.fa-instagram{color:#e4405f}.fa-tiktok{color:#fff}
-body.light{background:#f7f5fb;color:#17121f}
-body.light .kh{--kh-bg:rgba(255,255,255,.92);--kh-solid:#fff;--kh-text:#17121f;--kh-muted:#565067}body.light .kh-name b{color:#cc0000}
-body.light .kh .kh-pill[aria-pressed="false"],body.light .kh-icon,body.light .fchips [aria-pressed="false"],body.light .trend button,body.light .acts [aria-pressed="false"],body.light .chips span,body.light .now,body.light .hsearch,body.light .social a,body.light input,body.light select,body.light .pref button[aria-pressed="false"]{background:#ece8f3;color:#17121f}
-body.light aside,body.light .pref,body.light .sub-plan{background:#fff}body.light .drawer-top button,body.light .d-sub,body.light .drawer .d-link:hover{background:#f1ecf9;color:#17121f}body.light .d-prof{background:linear-gradient(145deg,#e9d5ff,#f7f5fb)}body.light .d-prof small,body.light .d-sub small,body.light .sub-plan small{color:#5d566e}body.light .d-bar{background:#17121f18}body.light .d-out{color:#c92a2a;border-color:#e5484d55}body.light .bottom{box-shadow:0 12px 30px rgba(36,16,70,.32),inset 0 1px 0 rgba(255,255,255,.1)}
-body.light .desc{color:#3b354a}body.light .card small,body.light .alist small,body.light .explore small,body.light footer,body.light .pref small{color:#5d566e}body.light .fa-tiktok{color:#000}
+.social i,aside i.fa-brands{font-size:20px;width:22px;text-align:center}.soc-img{width:20px;height:20px;object-fit:contain;background:transparent;border:0;box-shadow:none;display:inline-block;flex:none}.fa-whatsapp{color:#25d366}.fa-instagram{color:#e4405f}.fa-tiktok{color:#fff}.fa-youtube{color:#ff0000}.fa-facebook{color:#1877f2}.fa-x-twitter{color:#fff}.fa-telegram{color:#26a5e4}
+body.light{background:linear-gradient(160deg,#fbf9fd 0%,#f2eef6 55%,#f8f1f3 100%);color:#16111e}
+body.light .kh{--kh-bg:rgba(255,255,255,.94);--kh-solid:#fff;--kh-text:#16111e;--kh-muted:#574f64;--kh-line:rgba(22,17,30,.12)}body.light .kh-name b{color:#cc0000}
+body.light .kh-bar,body.light .kh-nav{background:rgba(255,255,255,.94);border-color:rgba(22,17,30,.11);box-shadow:0 10px 28px rgba(22,17,30,.08),inset 0 1px 0 rgba(255,255,255,.8)}
+body.light .kh .kh-pill[aria-pressed="false"],body.light .kh-icon,body.light .fchips [aria-pressed="false"],body.light .trend button,body.light .acts [aria-pressed="false"],body.light .chips span,body.light .now,body.light .hsearch,body.light .social a,body.light input,body.light select,body.light .pref button[aria-pressed="false"]{background:#ece7f3;color:#16111e;border-color:rgba(22,17,30,.14)}
+body.light .kh .kh-pill[aria-pressed="false"]:hover{background:#dfd8ea;color:#16111e}
+body.light .kh .kh-icon:hover{background:rgba(220,20,35,.1);color:#cc0000}
+body.light aside,body.light .pref,body.light .sub-plan,body.light .sub-card,body.light .pwa-modal,body.light .floating-install-banner{background:#fff;color:#16111e;border-color:rgba(22,17,30,.12);box-shadow:0 14px 36px rgba(22,17,30,.12)}
+body.light aside h3,body.light .drawer h3{color:#665c75;border-top-color:rgba(22,17,30,.1)}
+body.light .drawer-top b{color:#16111e}
+body.light .drawer-top button,body.light .d-sub,body.light .drawer .d-link:hover{background:#f2edf7;color:#16111e}
+body.light .d-prof{background:linear-gradient(145deg,#fce7eb,#f3eef8);color:#16111e;border-color:rgba(220,20,35,.2)}
+body.light .d-prof small,body.light .d-sub small,body.light .sub-plan small,body.light .sub-card small{color:#574f64}
+body.light .d-link,body.light .d-set{color:#16111e}
+body.light .seg{background:#ece7f3;border-color:rgba(22,17,30,.12)}
+body.light .seg button{color:#4d4559}
+body.light .seg button[aria-pressed="true"]{background:#cc0000;color:#fff}
+body.light .sw{background:#d4ccdf}
+body.light .d-bar{background:#16111e18}
+body.light .d-out{color:#c41e22;border-color:#e5484d66;background:#fff5f5}
+body.light .bottom{background:rgba(255,255,255,.95);color:#433a52;border-color:rgba(59,130,246,.55);box-shadow:0 12px 30px rgba(22,17,30,.14)}
+body.light .bottom a.on{color:#cc0000}
+body.light .bottom a:not(.on){color:#4a4158}
+body.light .desc{color:#352e42}
+body.light .card p{color:#16111e}
+body.light .card small,body.light .alist small,body.light .explore small,body.light footer,body.light .pref small{color:#5a5268}
+body.light .alist button{background:#fff;border-color:rgba(22,17,30,.1);color:#16111e}
+body.light .alist b{color:#16111e}
+body.light .explore li,body.light .srow{color:#16111e;border-color:rgba(22,17,30,.1)}
+body.light .guide{background:#f0f6ff;color:#10223d;border-color:#3b82f6;box-shadow:0 14px 32px rgba(15,23,42,.18),0 0 14px rgba(59,130,246,.22)}
+body.light .guide.above::after{background:#f0f6ff}
+body.light .guide.below::after{background:#f0f6ff}
+body.light .ask{background:#e2eeff;border-color:#3b82f6}
+body.light .ask input{color:#0f203b}
+body.light .ask input::placeholder{color:#4b6a94}
+body.light .pwa-modal p,body.light .fib-info small{color:#4d4559}
+body.light .fib-info b{color:#16111e}
+body.light .pwa-toast{background:#1d1420;color:#fff}
+body.light .fa-tiktok,body.light .fa-x-twitter{color:#000}
+body.light .sheet{background:#fff;color:#16111e}
+body.light .cta{color:#fff}
+body.light footer a{color:#4d4559}
+body.light footer a:hover{color:#cc0000}
+body.light .auth-page{background:#f4eff6}
+body.light .auth-shade{background:radial-gradient(ellipse at 20% 15%,rgba(229,9,20,.14),transparent 54%),radial-gradient(ellipse at 82% 86%,rgba(120,40,165,.12),transparent 52%),linear-gradient(180deg,rgba(250,247,252,.86) 0%,rgba(244,239,246,.92) 100%)}
+body.light .auth-card{background:rgba(255,255,255,.96);color:#16111e;border-color:rgba(220,20,35,.34);box-shadow:0 24px 60px rgba(22,17,30,.16)}
+body.light .auth-showcase h2{color:#16111e}
+body.light .auth-showcase p,body.light .auth-sub,body.light .auth-foot,body.light .auth-secure{color:#574f64}
+body.light .auth-feat{color:#231b2e}
+body.light .auth-feats{border-top-color:rgba(22,17,30,.1)}
+body.light .auth-kicker{color:#b91c28}
+body.light .auth-div{color:#6a6078}
+body.light .auth-div::before,body.light .auth-div::after{background:rgba(22,17,30,.14)}
+body.light .auth-tabs{background:#f1ecf6;border-color:rgba(22,17,30,.1)}
+body.light .auth-tabs button{color:#4d4559}
+body.light .auth-tabs button[aria-selected="true"]{color:#fff}
+body.light .auth-field{background:#f6f3fa;border-color:rgba(22,17,30,.16)}
+body.light .auth-field:focus-within{background:#fff;border-color:#dc2626}
+body.light .auth-field input{color:#16111e}
+body.light .auth-field input::placeholder{color:#7c7388}
+body.light .auth-eye{color:#574f64}
+body.light .auth-google{border-color:rgba(22,17,30,.16);box-shadow:0 6px 18px rgba(22,17,30,.1)}
+body.light .auth-lang,body.light .auth-back{background:rgba(255,255,255,.92);color:#16111e;border-color:rgba(22,17,30,.14)}
+body.light .auth-lang button{color:#4d4559}
+body.light .auth-lang button[aria-pressed="true"]{color:#fff}
+body.light .auth-foot button{color:#cc0000}
+body.light .auth-secure{border-top-color:rgba(22,17,30,.1)}
 .slide,.art,.egrid b{color:#fff}
 .pref{background:#050001;border-radius:18px;padding:16px;margin-bottom:12px}.pref h3{margin:0 0 10px;font-size:14px}.pref label{display:block;font-size:13px}.pref input{margin-top:6px}
 .pref .opts{display:flex;flex-wrap:wrap;gap:8px}.pref button,.pref .pick{background:#1e0f13;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600}.pref button[aria-pressed="true"],.pref .pick{background:#ff0000;color:#fff;cursor:pointer}
@@ -416,6 +477,7 @@ main.bare{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .splash-title{position:absolute;left:0;right:0;top:34%;transform:translate3d(0,-50%,0);padding:0 16px;text-align:center;z-index:2;pointer-events:none;will-change:transform}
 .splash-title.done .splash-word-wrap{animation:spFloat 3s ease-in-out infinite}
 @keyframes spFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+.splash-logo{width:88px;height:88px;object-fit:contain;background:transparent;border:0;box-shadow:none;margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
 .splash-word-wrap{position:relative;display:inline-flex;flex-direction:column;align-items:center;will-change:transform;backface-visibility:hidden}
 .splash-word{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(22px,6.8vw,34px);font-weight:900;letter-spacing:.09em;line-height:1.15;color:#fff;overflow:hidden;padding:6px 6px 8px}
 .splash-word .ch{display:inline-block;color:#fff;opacity:0;transform:translate3d(0,14px,0) scale(.92);text-shadow:0 4px 18px rgba(0,0,0,.92),0 0 22px rgba(255,40,40,.38),0 0 10px rgba(255,180,70,.28);will-change:transform,opacity;backface-visibility:hidden}
@@ -526,7 +588,43 @@ main.bare{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .pwa-modal h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pwa-modal p{margin:0 0 14px;font-size:13px;line-height:1.55;color:#cfc7de}
 .pwa-toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:130;background:#0a0002;border:1px solid #ff000055;color:#fff;padding:10px 16px;border-radius:14px;font-size:12.5px;font-weight:700;box-shadow:0 12px 30px #000a;max-width:calc(100vw - 24px);text-align:center}
-body.light .v-ad,body.light .v-note,body.light .sub-lipa,body.light .maint-box,body.light .notif-perm-card{background:#fff;color:#17121f}body.light .v-note p,body.light .v-ad-meta small,body.light .notif-perm-card small{color:#4d475c}body.light .sub-price{color:#17121f}
+.update-banner{max-width:1120px;margin:8px auto 6px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#1d0710,#161028);border:1.5px solid rgba(255,40,55,.55);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.update-banner-l{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.update-banner-l img{width:38px;height:38px;object-fit:contain;background:transparent;border:0;box-shadow:none;flex:none}
+.update-banner-l b{display:block;font-size:13.5px;color:#fff}
+.update-banner-l small{display:block;font-size:12px;color:#d6c0c7;margin-top:2px}
+.update-banner-r{display:flex;align-items:center;gap:8px;flex:none}
+.update-banner .cta{padding:8px 14px;font-size:12.5px;color:#fff}
+.update-banner .upd-x{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center}
+body.light .v-ad,body.light .v-note,body.light .sub-lipa,body.light .maint-box,body.light .notif-perm-card,body.light .update-banner{background:#fff;color:#16111e;border-color:rgba(220,20,35,.28);box-shadow:0 8px 24px rgba(22,17,30,.08)}
+body.light .v-note p,body.light .v-ad-meta small,body.light .notif-perm-card small,body.light .maint-box p,body.light .update-banner-l small{color:#4d4559}
+body.light .update-banner-l b,body.light .sub-price,body.light .v-note-top b{color:#16111e}
+body.light .update-banner .upd-x{background:#f1ecf6;color:#16111e}
+body.light .v-ann{background:linear-gradient(135deg,#fff0f2,#fdf2f8);color:#16111e;border-color:rgba(220,20,35,.26)}
+body.light .v-note-top span{background:#fee2e2;color:#b91c1c}
+.soc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:10px 0 18px}
+.soc-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:#0e0711;border:1px solid #ff000033;color:#fff;transition:border-color .15s,transform .12s}
+.soc-item:hover{border-color:#ff3040;transform:translateY(-1px)}
+.soc-item-ic{width:38px;height:38px;display:grid;place-items:center;flex:none;background:transparent}
+.soc-item-ic .soc-img{width:34px;height:34px}
+.soc-item-ic .fa-brands{font-size:26px}
+.soc-item-ic .material-icons-round{font-size:26px;color:#ff4555}
+.soc-item-meta{min-width:0;flex:1}.soc-item-meta b{display:block;font-size:14px}.soc-item-meta small{display:block;font-size:12px;color:#c9b8c2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.support-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0 18px}
+.support-item{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:16px;background:#0e0711;border:1px solid #ff000033}
+.support-item .material-icons-round{font-size:22px;color:#ff4555;flex:none;margin-top:1px}
+.support-item b{display:block;font-size:12px;color:#c9b8c2;font-weight:600}.support-item span,.support-item a{display:block;font-size:13.5px;font-weight:700;color:#fff;margin-top:3px;word-break:break-word}
+.support-note{background:linear-gradient(135deg,#1d1728,#241115);border:1px solid #ff00003d;border-radius:16px;padding:14px;margin:10px 0 14px;font-size:13.5px;line-height:1.58;color:#f1e3e8}
+.legal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.legal-tabs a{padding:8px 14px;border-radius:11px;font-size:12.5px;font-weight:700;background:#1e0f13;border:1px solid #ff000033;color:#e5d8df}
+.legal-tabs a[aria-current="page"]{background:#cc0000;border-color:#ff3040;color:#fff}
+.legal-card{background:#0e0711;border:1px solid #ff000033;border-radius:18px;padding:18px;margin-top:8px}
+.legal-body{white-space:pre-wrap;font-size:13.5px;line-height:1.72;color:#e6dce3;margin:0}
+body.light .soc-item,body.light .support-item,body.light .legal-card,body.light .support-note{background:#fff;color:#16111e;border-color:rgba(22,17,30,.12);box-shadow:0 8px 22px rgba(22,17,30,.07)}
+body.light .soc-item-meta small,body.light .support-item b{color:#574f64}
+body.light .support-item span,body.light .support-item a,body.light .legal-body{color:#16111e}
+body.light .legal-tabs a{background:#ece7f3;color:#16111e;border-color:rgba(22,17,30,.12)}
+body.light .legal-tabs a[aria-current="page"]{background:#cc0000;border-color:#cc0000;color:#fff}
 </style>
 </head>
 <body>
@@ -538,6 +636,7 @@ body.light .v-ad,body.light .v-note,body.light .sub-lipa,body.light .maint-box,b
     <div class="sp-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="spTitle" class="splash-title">
       <div class="splash-word-wrap">
+        <img id="spLogo" class="splash-logo" src="/kambo-icon-nobg.png" alt="Kambo Brand Tv" referrerpolicy="no-referrer" />
         <span class="splash-word"><span id="spText"></span><span id="spCur" class="splash-cur" aria-hidden="true"></span></span>
         <span class="splash-line" aria-hidden="true"></span>
       </div>
@@ -546,9 +645,13 @@ body.light .v-ad,body.light .v-note,body.light .sub-lipa,body.light .maint-box,b
 </div>
 <script>
 (function(){
-  var el=document.getElementById("splash"),title=document.getElementById("spTitle"),out=document.getElementById("spText");
+  var el=document.getElementById("splash"),title=document.getElementById("spTitle"),out=document.getElementById("spText"),lg=document.getElementById("spLogo");
   if(!el||!out||!title)return;
-  var word=out.parentNode,full="Kambo Brand Tv",splitAt=12,step=85,done=false,t1,t2,t3;
+  var brandSnap=null;try{brandSnap=JSON.parse(localStorage.getItem("kambo-brand-snap")||"null")}catch(e){}
+  if(brandSnap&&brandSnap.appIcon&&lg&&/^(https?:|\/)/.test(brandSnap.appIcon))lg.src=brandSnap.appIcon;
+  var full=(brandSnap&&brandSnap.appName)?String(brandSnap.appName):"Kambo Brand Tv";
+  var lastSp=full.lastIndexOf(" ");
+  var word=out.parentNode,splitAt=lastSp>0?lastSp+1:full.length,step=85,done=false,t1,t2,t3;
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
   for(var k=0;k<full.length;k++){
     var ch=full.charAt(k),s=document.createElement("span");
@@ -596,13 +699,34 @@ let topTen=[];
 const pic=(m,w,h)=>`linear-gradient(transparent 35%,#000d),url("${m.img||`https://picsum.photos/seed/kambo${String(m.id).replace(/[^a-zA-Z0-9]/g,"")}/${w}/${h}`}") center/cover,${m.bg}`;
 const P={menu:"M4 6h16M4 12h16M4 18h16",search:"M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",bell:"M6 9a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4",user:"M12 4a4 4 0 100 8 4 4 0 000-8zM5 21c0-4 3-6 7-6s7 2 7 6",home:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",tv:"M3 7h18v13H3zM8 2l4 5 4-5",lib:"M5 4v16M10 4v16M15 5l4 15",play:"M8 5l11 7-11 7z",left:"M15 5l-7 7 7 7",pause:"M8 5v14M16 5v14",cast:"M3 8V5h18v14h-7M3 12a7 7 0 017 7M3 16a3 3 0 013 3",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",sun:"M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19",rewind:"M11 6l-7 6 7 6zM20 6l-7 6 7 6z",forward:"M13 6l7 6-7 6zM4 6l7 6-7 6z",sound:"M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6",mute:"M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6",expand:"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",shrink:"M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5",right:"M9 5l7 7-7 7"};
 const Icon=({n})=>html`<svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d=${P[n]}/></svg>`;
-// ADMIN: weka link zako halisi hapa (mfano https://wa.me/2557XXXXXXXX)
-const SOCIAL=[["WhatsApp","whatsapp","https://www.whatsapp.com/"],["Instagram","instagram","https://www.instagram.com/"],["TikTok","tiktok","https://www.tiktok.com/"]];
+// ADMIN: weka link zako halisi hapa au dhibiti moja kwa moja kwenye Contacts Center
+const SOCIAL=[
+  {id:"def-wa",name:"WhatsApp",url:"https://www.whatsapp.com/",iconUrl:"",handle:"Chat Support"},
+  {id:"def-ig",name:"Instagram",url:"https://www.instagram.com/",iconUrl:"",handle:"@kambobrandtv"},
+  {id:"def-tt",name:"TikTok",url:"https://www.tiktok.com/",iconUrl:"",handle:"@kambobrandtv"}
+];
 let dynamicSocial=[...SOCIAL];
 const GI=({n})=>html`<span className="material-icons-round" aria-hidden="true">${n}</span>`;
 const BI=({n})=>html`<i className=${"fa-brands fa-"+n} aria-hidden="true"></i>`;
+const socialBrandIcon=nm=>{
+  const s=String(nm||"").toLowerCase();
+  if(s.includes("whatsapp"))return"whatsapp";
+  if(s.includes("insta"))return"instagram";
+  if(s.includes("tiktok"))return"tiktok";
+  if(s.includes("youtube")||s==="yt")return"youtube";
+  if(s.includes("facebook")||s==="fb")return"facebook";
+  if(s.includes("twitter")||/^x\b/.test(s))return"x-twitter";
+  if(s.includes("telegram"))return"telegram";
+  return"";
+};
+const SocialIconEl=({item})=>{
+  const ic=safeMedia(item&&item.iconUrl);
+  if(ic)return html`<img className="soc-img" src=${ic} alt="" referrerPolicy="no-referrer"/>`;
+  const br=socialBrandIcon(item&&item.name);
+  return br?html`<${BI} n=${br}/>`:html`<${GI} n="language"/>`;
+};
 const MENU={Films:"movie","Bongo Movies":"theaters","Romantic Movies":"favorite","Action Movies":"local_fire_department",Series:"video_library",Interviews:"mic",Music:"library_music"};
-const Social=()=>html`<div className="social">${dynamicSocial.map(([l,n,u])=>html`<a key=${l} href=${u} target="_blank" rel="noopener noreferrer"><${BI} n=${n}/>${l}</a>`)}</div>`;
+const Social=()=>html`<div className="social">${dynamicSocial.map(s=>html`<a key=${s.id||s.name} href=${s.url} target="_blank" rel="noopener noreferrer"><${SocialIconEl} item=${s}/><span>${s.name}</span></a>`)}</div>`;
 const link=c=>"#/c/"+encodeURIComponent(c);
 
 // Lucide icons (ISC licence)
@@ -1202,10 +1326,11 @@ function Subscription({p,user,cfg,nowMs}){
     ${(lipa||payInfo)&&html`<div className="sub-lipa">${lipa&&html`<b>Lipa Namba: ${lipa}</b>`}<span>${payInfo}</span></div>`}
   </section>`;
 }
-function NotificationsPage({p,cfg,notifPerm,onReqNotify,onTestNotify}){
+function NotificationsPage({p,cfg,notifPerm,onReqNotify,onTestNotify,onUpdateApp}){
   const x=(sw,en)=>p.lang==="sw"?sw:en;
   const list=(cfg&&Array.isArray(cfg.notifications))?cfg.notifications:[];
   const ann=cfg&&cfg.settings&&cfg.settings.announcement;
+  const isUpd=n=>n&&(n.type==="system"||/app update|sasisha app/i.test(String(n.title||"")));
   return html`<section className="prof">
     <h2>${x("Arifa na Matangazo","Notifications")}</h2>
     <div className="notif-perm-card">
@@ -1219,10 +1344,87 @@ function NotificationsPage({p,cfg,notifPerm,onReqNotify,onTestNotify}){
     </div>
     ${ann&&html`<div className="v-ann"><${GI} n="campaign"/><div><b>${x("Tangazo Muhimu","Announcement")}:</b> ${ann}</div></div>`}
     ${list.length?html`<div className="v-notes">${list.map(n=>html`<div key=${n.id} className="v-note">
-      <div className="v-note-top"><b>${n.title}</b><span>${n.type||"info"}</span></div>
+      <div className="v-note-top"><b>${n.title}</b><span>${isUpd(n)?x("UPDATE","UPDATE"):(n.type||"info")}</span></div>
       <p>${n.message}</p>
-      <small>${n.createdAt?new Date(n.createdAt).toLocaleString():""}</small>
+      <div style=${{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"10px",flexWrap:"wrap",marginTop:"6px"}}>
+        <small>${n.createdAt?new Date(n.createdAt).toLocaleString():""}</small>
+        ${isUpd(n)&&onUpdateApp&&html`<button type="button" className="cta" style=${{padding:"7px 14px",fontSize:"12px",color:"#fff"}} onClick=${()=>onUpdateApp(n.id)}>${x("Sasisha (Update)","Update Now")}</button>`}
+      </div>
     </div>`)}</div>`:html`<p className="msg" style=${{opacity:.75}}>${x("Hakuna arifa mpya kwa sasa.","No new notifications right now.")}</p>`}
+  </section>`;
+}
+function LegalTabs({p,cur}){
+  const x=(sw,en)=>p.lang==="sw"?sw:en;
+  return html`<div className="legal-tabs" role="navigation" aria-label=${x("Mawasiliano na Sheria","Contacts and Legal")}>
+    <a href="#/contact" aria-current=${cur==="contact"?"page":undefined}>${x("Mawasiliano","Contacts Center")}</a>
+    <a href="#/help" aria-current=${cur==="help"?"page":undefined}>${x("Msaada","Help & Support")}</a>
+    <a href="#/privacy" aria-current=${cur==="privacy"?"page":undefined}>${x("Faragha","Privacy Policy")}</a>
+    <a href="#/terms" aria-current=${cur==="terms"?"page":undefined}>${x("Masharti","Terms & Conditions")}</a>
+  </div>`;
+}
+function ContactCenter({p,cfg}){
+  const x=(sw,en)=>p.lang==="sw"?sw:en;
+  const st=(cfg&&cfg.settings)||{};
+  const email=st.supportEmail||"support@kambobrandtv.com";
+  const phone=st.supportPhone||"";
+  const hours=st.supportHours||"Mon–Sun · 08:00 – 22:00 EAT";
+  const addr=st.supportAddress||"Dar es Salaam, Tanzania";
+  return html`<section className="prof">
+    <h2>${x("Kituo cha Mawasiliano (Contacts Center)","Contacts Center")}</h2>
+    <${LegalTabs} p=${p} cur="contact"/>
+    ${st.supportNote&&html`<div className="support-note">${st.supportNote}</div>`}
+    <h3>${x("Msaada wa App (App Support Info)","App Support Info")}</h3>
+    <div className="support-grid">
+      <div className="support-item"><${GI} n="mail"/><div><b>${x("Barua Pepe","Support Email")}</b><a href=${"mailto:"+email}>${email}</a></div></div>
+      ${phone&&html`<div className="support-item"><${GI} n="call"/><div><b>${x("Simu / Hotline","Phone / Hotline")}</b><a href=${"tel:"+phone.replace(/[^+\d]/g,"")}>${phone}</a></div></div>`}
+      <div className="support-item"><${GI} n="schedule"/><div><b>${x("Saa za Huduma","Service Hours")}</b><span>${hours}</span></div></div>
+      <div className="support-item"><${GI} n="location_on"/><div><b>${x("Mahali","Location")}</b><span>${addr}</span></div></div>
+    </div>
+    <h3>${x("Mitandao Yetu ya Kijamii","Follow Us on Social Media")}</h3>
+    <div className="soc-cards">
+      ${dynamicSocial.map(s=>html`<a key=${s.id||s.name} className="soc-item" href=${s.url} target="_blank" rel="noopener noreferrer">
+        <span className="soc-item-ic"><${SocialIconEl} item=${s}/></span>
+        <span className="soc-item-meta"><b>${s.name}</b><small>${s.handle||s.url}</small></span>
+        <${GI} n="open_in_new"/>
+      </a>`)}
+    </div>
+  </section>`;
+}
+function HelpPage({p,cfg}){
+  const x=(sw,en)=>p.lang==="sw"?sw:en;
+  const st=(cfg&&cfg.settings)||{};
+  const email=st.supportEmail||"support@kambobrandtv.com";
+  return html`<section className="prof">
+    <h2>${x("Msaada na Maelekezo (Help & Support)","Help & Support")}</h2>
+    <${LegalTabs} p=${p} cur="help"/>
+    ${st.supportNote&&html`<div className="support-note">${st.supportNote}</div>`}
+    <div className="v-notes">
+      <div className="v-note"><div className="v-note-top"><b>${x("1. Malipo na Vifurushi","1. Payments & Plans")}</b><span>SUBSCRIPTION</span></div><p>${st.lipaNumber?`${x("Lipa Namba","Payment ID")}: ${st.lipaNumber} — `:""}${st.paymentInfo||x("Tembelea ukurasa wa Subscription kuona vifurushi vinavyopatikana.","Visit Subscription to view active plans and pricing.")}</p></div>
+      <div className="v-note"><div className="v-note-top"><b>${x("2. Kuwasiliana na Timu ya Msaada","2. Direct Support")}</b><span>CONTACT</span></div><p>${x("Tuma barua pepe kwenda","Email us at")} ${email}${st.supportPhone?` ${x("au piga","or call")} ${st.supportPhone}`:""} (${st.supportHours||"Mon–Sun · 08:00 – 22:00"}).</p></div>
+      <div className="v-note"><div className="v-note-top"><b>${x("3. Family Mode & 18+","3. Family Mode & Safety")}</b><span>SAFETY</span></div><p>${x("Unaweza kuficha maudhui ya 18+ wakati wowote kupitia Profile > Family Mode.","You can hide 18+ titles anytime from Profile > Family Mode.")}</p></div>
+    </div>
+  </section>`;
+}
+function LegalPage({p,cfg,mode}){
+  const x=(sw,en)=>p.lang==="sw"?sw:en;
+  const st=(cfg&&cfg.settings)||{};
+  const nm=st.appName||"Kambo Brand Tv";
+  const em=st.supportEmail||"support@kambobrandtv.com";
+  const isPriv=mode==="privacy";
+  const defPriv=x(
+    `1. Taarifa Tunazokusanya\n${nm} hukusanya jina lako, barua pepe na taarifa za akaunti ili kukuwezesha kuingia na kufurahia filamu, series na muziki.\n\n2. Matumizi ya Taarifa\nTaarifa zako hutumika kusimamia akaunti yako, muda wa kifurushi, maktaba yako (My Library) na kukutumia arifa muhimu za huduma.\n\n3. Usalama wa Data\nHatugawi wala kuuza taarifa zako kwa wahusika wengine. Mawasiliano yote yanalindwa kwa HTTPS.\n\n4. Mawasiliano\nKwa maswali ya faragha wasiliana nasi kupitia ${em}.`,
+    `1. Information We Collect\n${nm} collects your name, email, and subscription status so you can sign in and stream movies, series, and music.\n\n2. How We Use Information\nYour information is used to manage your account, subscription access, My Library watchlist, and important service updates.\n\n3. Data Security\nWe do not sell or share your personal data with third parties. All traffic is secured over HTTPS.\n\n4. Contact\nFor privacy inquiries contact ${em}.`
+  );
+  const defTerms=x(
+    `1. Kukubali Masharti\nKwa kutumia ${nm}, unakubali kufuata vigezo na masharti haya ya huduma.\n\n2. Akaunti & Vifurushi\nAkaunti moja ni kwa matumizi yako binafsi. Muda wa kifurushi huisha kiotomatiki baada ya siku ulizolipia kuisha.\n\n3. Haki Miliki ya Maudhui\nVideo, sauti na picha zote ndani ya ${nm} ni kwa ajili ya kutazama mtandaoni tu. Hairuhusiwi kusambaza upya kibiashara.\n\n4. Sehemu ya 18+\nMaudhui ya 18+ ni kwa watazamaji wenye umri wa miaka 18+ pekee.\n\n5. Msaada\nWasiliana nasi kupitia ${em} kwa msaada wowote.`,
+    `1. Acceptance of Terms\nBy using ${nm}, you agree to follow these Terms and Conditions.\n\n2. Accounts & Subscriptions\nAccounts are for personal streaming use. Active subscription plans expire automatically at the end of their term.\n\n3. Content Rights\nAll films, series, audio, and artwork on ${nm} are licensed for personal streaming only and may not be redistributed.\n\n4. 18+ Section\nAdult-rated titles are strictly for viewers aged 18 and above. Parents can enable Family Mode in settings.\n\n5. Support\nContact ${em} if you have questions.`
+  );
+  const content=isPriv?(st.privacyText||defPriv):(st.termsText||defTerms);
+  return html`<section className="prof">
+    <h2>${isPriv?x("Sera ya Faragha (Privacy Policy)","Privacy Policy"):x("Vigezo na Masharti (Terms & Conditions)","Terms & Conditions")}</h2>
+    <${LegalTabs} p=${p} cur=${mode}/>
+    <div className="legal-card"><p className="legal-body">${content}</p></div>
+    <p className="msg" style=${{opacity:.78,marginTop:"12px"}}>${x("Mawasiliano ya huduma","Support contact")}: <a href=${"mailto:"+em} style=${{textDecoration:"underline"}}>${em}</a></p>
   </section>`;
 }
 function AdBanner({ad,lang}){
@@ -1385,7 +1587,7 @@ function Profile({p,save,user,onLogout}){
       ${Row("smart_toy",x("AI msaidizi","AI guide"),Switch("ai","AI"),x("Inakuongoza ndani ya app","Guides you around the app"))}
       ${Row("family_restroom","Family mode",Switch("family","Family mode"),x("Inaficha kitufe cha 18+","Hides the 18+ button"))}</div>
     <h3>${x("Zaidi","More")}</h3><div className="group">
-      ${Go("subscription","workspace_premium",x("Muda wa Kifurushi","Subscription"))}${Go("library","bookmarks",x("Maktaba yangu","My Library"))}${Go("notifications","notifications",x("Arifa","Notifications"))}${Go("help","help_outline",x("Msaada","Help"))}${Go("privacy","lock",x("Faragha","Privacy"))}</div>
+      ${Go("subscription","workspace_premium",x("Muda wa Kifurushi","Subscription"))}${Go("library","bookmarks",x("Maktaba yangu","My Library"))}${Go("notifications","notifications",x("Arifa","Notifications"))}${Go("contact","contact_support",x("Mawasiliano","Contacts Center"))}${Go("help","help_outline",x("Msaada","Help"))}${Go("privacy","lock",x("Faragha","Privacy Policy"))}${Go("terms","gavel",x("Vigezo & Masharti","Terms & Conditions"))}</div>
     ${user&&html`<button className="danger" onClick=${onLogout}>${x("Toka kwenye akaunti","Sign out")}</button>`}
     <button className="danger" onClick=${clear}>${sure?x("Bonyeza tena kuthibitisha","Tap again to confirm"):x("Futa taarifa zangu","Delete my data")}</button>
   </section>`;
@@ -1452,10 +1654,15 @@ function applyViewerConfig(cfg){
   const topPool=pool.length?pool:items;
   topTen=[...topPool.filter(m=>m.featured),...topPool.filter(m=>!m.featured)].slice(0,10);
   const st=cfg.settings||{};
-  dynamicSocial=[
-    ["WhatsApp","whatsapp",safeHref(st.whatsapp)||SOCIAL[0][2]],
-    ["Instagram","instagram",safeHref(st.instagram)||SOCIAL[1][2]],
-    ["TikTok","tiktok",safeHref(st.tiktok)||SOCIAL[2][2]],
+  const customSoc=Array.isArray(cfg.socialLinks)
+    ?cfg.socialLinks
+      .filter(s=>s&&s.active!==false&&safeHref(s.url))
+      .map(s=>({id:s.id||s.name,name:String(s.name||"Social"),url:safeHref(s.url),iconUrl:safeMedia(s.iconUrl),handle:String(s.handle||"")}))
+    :[];
+  dynamicSocial=customSoc.length?customSoc:[
+    {id:"st-wa",name:"WhatsApp",url:safeHref(st.whatsapp)||SOCIAL[0].url,iconUrl:"",handle:"Chat Support"},
+    {id:"st-ig",name:"Instagram",url:safeHref(st.instagram)||SOCIAL[1].url,iconUrl:"",handle:"@kambobrandtv"},
+    {id:"st-tt",name:"TikTok",url:safeHref(st.tiktok)||SOCIAL[2].url,iconUrl:"",handle:"@kambobrandtv"},
   ];
   library=readLibrary();
 }
@@ -1731,12 +1938,41 @@ function App(){
   const [notifPerm,setNotifPerm]=useState(()=>typeof Notification==="undefined"?"unsupported":Notification.permission);
   const [installPrompt,setInstallPrompt]=useState(null);
   const [isInstalled,setIsInstalled]=useState(()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true);
-  const [installGuide,setInstallGuide]=useState(false),[pwaToast,setPwaToast]=useState("");
+  const [installGuide,setInstallGuide]=useState(false),[pwaToast,setPwaToast]=useState(""),[brandUpdate,setBrandUpdate]=useState(null);
   const input=useRef(),tokenRef=useRef(""),cfgRef=useRef(null);
   tokenRef.current=authToken;
   const [p,setP]=useState(prefs);
   prefs=p;
   const sayPwa=m=>{setPwaToast(m);clearTimeout(window.__pwaT);window.__pwaT=setTimeout(()=>setPwaToast(""),2800)};
+  const applyBrandUpdate=async(noteId)=>{
+    const stNow=(cfgRef.current&&cfgRef.current.settings)||{};
+    const nextSnap={appName:String(stNow.appName||"Kambo Brand Tv"),appIcon:String(stNow.appIcon||"")};
+    try{
+      localStorage.setItem("kambo-brand-snap",JSON.stringify(nextSnap));
+      if(noteId)localStorage.setItem("kambo-update-ack",String(noteId));
+      else if(brandUpdate&&brandUpdate.noteId)localStorage.setItem("kambo-update-ack",String(brandUpdate.noteId));
+    }catch(e){}
+    document.title=nextSnap.appName;
+    const spL=document.getElementById("spLogo");
+    if(spL)spL.src=safeMedia(nextSnap.appIcon)||"/kambo-icon-nobg.png";
+    setBrandUpdate(null);
+    try{
+      if(navigator.serviceWorker){
+        const regs=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r=>r.update().catch(()=>{})));
+      }
+      if(window.caches){
+        const keys=await caches.keys();
+        await Promise.all(keys.map(k=>caches.delete(k).catch(()=>{})));
+      }
+    }catch(e){}
+    sayPwa(prefs.lang==="sw"?"App imesasishwa kikamilifu!":"App updated successfully!");
+    setTimeout(()=>{try{location.reload()}catch(e){}},450);
+  };
+  const dismissBrandUpdate=()=>{
+    try{if(brandUpdate&&brandUpdate.noteId)localStorage.setItem("kambo-update-ack",String(brandUpdate.noteId))}catch(e){}
+    setBrandUpdate(null);
+  };
   const fireViewerNotify=async(title,body,url="/#/notifications")=>{
     if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
     const icon=safeMedia(cfgRef.current?.settings?.appIcon)||"/pwa-192x192.png";
@@ -1799,7 +2035,7 @@ function App(){
         (fb&&typeof fb.fetchPublicState==="function"?fb.fetchPublicState().catch(()=>null):Promise.resolve(null)),
         fetch("/api/viewer/config",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null),
       ]);
-      const fbActive=!!(fbPub&&(fbPub.settings||(Array.isArray(fbPub.categoryObjects)&&fbPub.categoryObjects.length)||(Array.isArray(fbPub.items)&&fbPub.items.length)||(Array.isArray(fbPub.plans)&&fbPub.plans.length)||(Array.isArray(fbPub.ads)&&fbPub.ads.length)||(Array.isArray(fbPub.notifications)&&fbPub.notifications.length)));
+      const fbActive=!!(fbPub&&(fbPub.settings||(Array.isArray(fbPub.categoryObjects)&&fbPub.categoryObjects.length)||(Array.isArray(fbPub.items)&&fbPub.items.length)||(Array.isArray(fbPub.plans)&&fbPub.plans.length)||(Array.isArray(fbPub.ads)&&fbPub.ads.length)||(Array.isArray(fbPub.notifications)&&fbPub.notifications.length)||(Array.isArray(fbPub.socialLinks)&&fbPub.socialLinks.length)));
       let d;
       if(fbActive){
         const mergedSettings={...((apiRes&&apiRes.settings)||{}),...(fbPub.settings||{})};
@@ -1811,6 +2047,7 @@ function App(){
           plans:Array.isArray(fbPub.plans)?fbPub.plans.filter(p=>p.active!==false):[],
           ads:mergedSettings.adsEnabled===false?[]:(Array.isArray(fbPub.ads)?fbPub.ads.filter(a=>a.active!==false):[]),
           notifications:Array.isArray(fbPub.notifications)?fbPub.notifications:[],
+          socialLinks:Array.isArray(fbPub.socialLinks)?fbPub.socialLinks:[],
         };
       }else{
         d=apiRes?{...apiRes,source:"express"}:null;
@@ -1820,11 +2057,26 @@ function App(){
       cfgRef.current=d;
       setCfg(d);
       try{
+        const sObj=d.settings||{};
+        const liveName=String(sObj.appName||"Kambo Brand Tv").trim();
+        const liveIcon=String(sObj.appIcon||"").trim();
+        if(liveName)document.title=liveName;
+        const prevSnapRaw=localStorage.getItem("kambo-brand-snap");
+        const prevSnap=prevSnapRaw?JSON.parse(prevSnapRaw):null;
+        const updNote=Array.isArray(d.notifications)?d.notifications.find(n=>n&&(n.type==="system"||/app update|sasisha app/i.test(String(n.title||"")))):null;
+        const ackId=localStorage.getItem("kambo-update-ack")||"";
+        if(!prevSnap){
+          localStorage.setItem("kambo-brand-snap",JSON.stringify({appName:liveName,appIcon:liveIcon}));
+        }else if(prevSnap.appName!==liveName||prevSnap.appIcon!==liveIcon){
+          setBrandUpdate({noteId:updNote?.id||("b-"+liveName),title:updNote?.title||("App Update — "+liveName),message:updNote?.message||(prefs.lang==="sw"?"Admin amesasisha jina au icon ya app. Bonyeza Update kupata muonekano mpya.":"Admin updated the app name or icon. Tap Update to apply."),icon:safeMedia(liveIcon)||"/pwa-192x192.png"});
+        }else if(updNote&&updNote.id&&updNote.id!==ackId){
+          setBrandUpdate({noteId:updNote.id,title:updNote.title,message:updNote.message,icon:safeMedia(liveIcon)||"/pwa-192x192.png"});
+        }
         const latest=Array.isArray(d.notifications)&&d.notifications[0];
         if(latest&&latest.id){
           const prevId=localStorage.getItem("kambo-last-note");
           if(prevId&&prevId!==latest.id&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-            fireViewerNotify(latest.title||"Kambo Brand Tv",latest.message||"","/#/notifications");
+            fireViewerNotify(latest.title||liveName||"Kambo Brand Tv",latest.message||"","/#/notifications");
           }
           localStorage.setItem("kambo-last-note",latest.id);
         }
@@ -1878,7 +2130,7 @@ function App(){
   const onLogout=async()=>{const tk=authToken;navStack.length=0;navStack.push("");setAuthUser(null);setAuthToken("");if(window.KamboFirebase&&window.KamboFirebase.auth.currentUser){try{await window.KamboFirebase.signOutGoogle()}catch(e){}}if(tk){try{await fetch("/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+tk}})}catch(e){}}};
   const save=c=>setP(old=>{const n={...old,...c};try{localStorage.setItem("kambo-prefs",JSON.stringify(n))}catch(e){}return n});
   useEffect(()=>{document.body.classList.toggle("light",p.theme==="light");document.documentElement.lang=p.lang},[p.theme,p.lang]);
-  const appIcon=safeMedia(cfg&&cfg.settings&&cfg.settings.appIcon)||"/pwa-192x192.png";
+  const appIcon=safeMedia(cfg&&cfg.settings&&cfg.settings.appIcon)||"/kambo-icon-nobg.png";
   useEffect(()=>{
     ["icon","apple-touch-icon"].forEach(rel=>{
       let lnk=document.querySelector(`link[rel='${rel}']`);
@@ -1911,7 +2163,7 @@ function App(){
   }
   const st=(cfg&&cfg.settings)||{};
   const castingEnabled=st.castingEnabled!==false;
-  const info={about:(st.appName||"Kambo Brand Tv")+" — "+(st.tagline||"Movies, series, interviews and music in one place."),contact:"Wasiliana nasi kupitia mitandao yetu hapa chini.",privacy:"Taarifa zako za akaunti zinahifadhiwa kwa usalama.",terms:"Matumizi ya Kambo Brand Tv yanafuata vigezo na masharti ya huduma.",help:"Kwa msaada wa haraka, wasiliana nasi au tumia AI guide."};
+  const info={about:(st.appName||"Kambo Brand Tv")+" — "+(st.tagline||"Movies, series, interviews and music in one place.")};
   let body;
   const cur=page==="m"?byId(arg):null;
   const savedItems=library.map(byId).filter(x=>x&&!(p.family&&x.adult));
@@ -1924,8 +2176,10 @@ function App(){
   else if(cur)body=html`<${Details} key=${arg} m=${cur} user=${authUser} castingEnabled=${castingEnabled} cfg=${cfg}/>`;
   else if(page==="search")body=html`<${Search} q=${q} active=${focused} pick=${w=>{setQ(w);setFocused(true)}}/>`;
   else if(page==="library")body=html`<section><h2>My Library</h2>${savedItems.length?html`<div className="grid">${savedItems.map(m=>html`<${MovieCard} key=${m.id} m=${m}/>`)}</div>`:html`<p>Nothing saved yet. Use Add to Library on any title.</p>`}</section>`;
-  else if(page==="notifications")body=html`<${NotificationsPage} p=${p} cfg=${cfg} notifPerm=${notifPerm} onReqNotify=${requestViewerNotify} onTestNotify=${()=>fireViewerNotify("Kambo Brand Tv",p.lang==="sw"?"Arifa zako zinafanya kazi kikamilifu!":"Your notifications are working!","/#/notifications")}/>`;
-  else if(page==="contact")body=html`<section><h2>Contact Us</h2><p>Wasiliana nasi au tufuate:</p><${Social}/></section>`;
+  else if(page==="notifications")body=html`<${NotificationsPage} p=${p} cfg=${cfg} notifPerm=${notifPerm} onReqNotify=${requestViewerNotify} onUpdateApp=${applyBrandUpdate} onTestNotify=${()=>fireViewerNotify(st.appName||"Kambo Brand Tv",p.lang==="sw"?"Arifa zako zinafanya kazi kikamilifu!":"Your notifications are working!","/#/notifications")}/>`;
+  else if(page==="contact")body=html`<${ContactCenter} p=${p} cfg=${cfg}/>`;
+  else if(page==="help")body=html`<${HelpPage} p=${p} cfg=${cfg}/>`;
+  else if(page==="privacy"||page==="terms")body=html`<${LegalPage} p=${p} cfg=${cfg} mode=${page}/>`;
   else if(page==="18"&&p.family)body=html`<section><h2>Family mode</h2><p>${p.lang==="sw"?"Sehemu hii imefichwa.":"This section is hidden."}</p></section>`;
   else if(page==="18")body=html`<${Adult} p=${p} cfg=${cfg}/>`;
   else if(page==="profile")body=html`<${Profile} p=${p} save=${save} user=${authUser} onLogout=${onLogout}/>`;
@@ -1969,6 +2223,7 @@ function App(){
     ${searching?html`<label className="hsearch"><${Icon} n="search"/><input ref=${input} type="search" enterKeyHint="search" aria-label="Search" placeholder=${page==="c"?T("Search")+" "+arg:T("Search")} value=${q} onFocus=${()=>setFocused(true)} onChange=${e=>{setQ(e.target.value);setFocused(true);emitAct("search",{q:e.target.value})}}/></label><button className="kh-icon" aria-label="Close search" onClick=${closeSearch}>✕</button>`
     :html`<a className="kh-brand" href="#/">${appIcon&&html`<img className="kh-logo" src=${appIcon} alt=""/>`}<span className="kh-name">${brandHead} <b>${brandTail||"TV"}</b></span></a><div className="kh-actions">${!isInstalled&&html`<button type="button" className="get-app-btn" onClick=${triggerInstall} aria-label="Install App"><${GI} n="download"/><span>Install App</span></button>`}<button className="kh-icon" aria-label="Search" onClick=${openSearch}><${Icon} n="search"/></button>${IconLink("#/notifications","bell","Notifications")}</div>`}</div></header>`}
   ${(!page||page==="c")&&html`<div className="kh cats"><nav className="kh-nav" aria-label="Categories"><ul>${allCats.map(([label,c])=>html`<li key=${label}><a className="kh-pill" style=${{display:"flex",alignItems:"center"}} aria-pressed=${c?route==="c/"+c:!route} href=${c?link(c):"#/"}>${label}</a></li>`)}</ul></nav></div>`}
+  ${brandUpdate&&!isAuth&&html`<div style=${{padding:"0 14px"}}><div className="update-banner" role="alert"><div className="update-banner-l"><img src=${brandUpdate.icon||appIcon} alt="" referrerpolicy="no-referrer"/><div><b>${brandUpdate.title}</b><small>${brandUpdate.message}</small></div></div><div className="update-banner-r"><button type="button" className="cta" onClick=${()=>applyBrandUpdate(brandUpdate.noteId)}>${sx("Sasisha (Update)","Update")}</button><button type="button" className="upd-x" aria-label=${sx("Funga","Dismiss")} onClick=${dismissBrandUpdate}>✕</button></div></div></div>`}
   ${open&&html`<div><div className="shade" onClick=${()=>setOpen(false)}/><aside className="drawer" aria-label=${sx("Mipangilio na Akaunti","Settings and Account")}>
     <div className="drawer-top"><b style=${{display:"inline-flex",alignItems:"center",gap:"8px"}}>${appIcon&&html`<img src=${appIcon} alt="" style=${{width:"26px",height:"26px",borderRadius:"8px",objectFit:"cover"}}/>`}${brandHead} <em>${brandTail||"TV"}</em></b><button type="button" aria-label=${sx("Funga menyu","Close menu")} onClick=${()=>setOpen(false)}>✕</button></div>
     <a className="d-prof" href="#/profile" onClick=${()=>setOpen(false)}>
@@ -1996,11 +2251,13 @@ function App(){
     <div className="d-set"><span><${GI} n="smart_toy"/>${sx("AI msaidizi","AI guide")}</span><button type="button" className="sw" role="switch" aria-checked=${!!p.ai} aria-label="AI guide" onClick=${()=>save({ai:!p.ai})}><i/></button></div>
     <div className="d-set"><span><${GI} n="family_restroom"/>Family mode</span><button type="button" className="sw" role="switch" aria-checked=${!!p.family} aria-label="Family mode" onClick=${()=>save({family:!p.family})}><i/></button></div>
     <h3>${sx("Zaidi","More")}</h3>
-    ${DLink("help","help_outline",sx("Msaada","Help"))}
-    ${DLink("privacy","lock",sx("Faragha","Privacy"))}
+    ${DLink("contact","contact_support",sx("Mawasiliano (Contacts)","Contacts Center"))}
+    ${DLink("help","help_outline",sx("Msaada","Help & Support"))}
+    ${DLink("privacy","lock",sx("Faragha","Privacy Policy"))}
+    ${DLink("terms","gavel",sx("Vigezo & Masharti","Terms & Conditions"))}
     ${DLink("about","info",sx("Kuhusu sisi","About Us"))}
     <h3>${sx("Tufuate","Follow Us")}</h3>
-    ${dynamicSocial.map(([l,n,u])=>html`<a className="d-link" key=${l} href=${u} target="_blank" rel="noopener noreferrer"><${BI} n=${n}/><span>${l}</span></a>`)}
+    ${dynamicSocial.map(s=>html`<a className="d-link" key=${s.id||s.name} href=${s.url} target="_blank" rel="noopener noreferrer"><${SocialIconEl} item=${s}/><span>${s.name}</span></a>`)}
     <button type="button" className="d-out" onClick=${()=>{setOpen(false);onLogout()}}><${GI} n="logout"/>${sx("Toka kwenye akaunti","Sign out")}</button>
   </aside></div>`}
   ${installModalEl}

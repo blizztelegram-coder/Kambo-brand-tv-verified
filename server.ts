@@ -417,12 +417,25 @@ interface AdminNotification {
   id: string;
   title: string;
   message: string;
-  type: 'info' | 'promo' | 'release' | 'alert';
+  type: 'info' | 'promo' | 'release' | 'alert' | 'system';
   audience: 'all' | 'subscribers' | 'expired' | 'adult';
   createdAt: string;
 }
 
 const notificationsList: AdminNotification[] = [];
+
+interface SocialLinkItem {
+  id: string;
+  name: string;
+  url: string;
+  iconUrl: string;
+  handle: string;
+  sortOrder: number;
+  active: boolean;
+  updatedAt: string;
+}
+
+const socialLinksList: SocialLinkItem[] = [];
 
 let appSettings = {
   appName: 'Kambo Brand Tv',
@@ -441,6 +454,14 @@ let appSettings = {
   whatsapp: 'https://www.whatsapp.com/',
   instagram: 'https://www.instagram.com/',
   tiktok: 'https://www.tiktok.com/',
+  supportEmail: 'support@kambobrandtv.com',
+  supportPhone: '',
+  supportHours: 'Mon–Sun · 08:00 – 22:00 EAT',
+  supportAddress: 'Dar es Salaam, Tanzania',
+  supportNote: 'Wasiliana nasi muda wowote kwa msaada wa akaunti, malipo au maoni.',
+  privacyText: '',
+  termsText: '',
+  brandUpdatedAt: '',
 };
 
 interface CatalogItem {
@@ -649,6 +670,7 @@ app.get('/api/viewer/config', (_req, res) => {
     plans: pricePlans.filter(p => p.active),
     ads: appSettings.adsEnabled ? adsList.filter(a => a.active) : [],
     notifications: notificationsList,
+    socialLinks: socialLinksList.filter(s => s.active).sort((a, b) => a.sortOrder - b.sortOrder),
     customCatalog: catalog.filter(c => c.id.startsWith('v-') || !!c.adult),
   });
 });
@@ -1231,10 +1253,30 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       if (st.isFile()) { uploadCount++; uploadBytes += st.size; }
     }
   } catch {}
+  let disk = { available: false, totalGB: 0, usedGB: 0, availableGB: 0, usedPct: 0 };
+  try {
+    if (typeof (fs as unknown as { statfsSync?: (p: string) => { blocks: number; bavail: number; bsize: number } }).statfsSync === 'function') {
+      const stfs = (fs as unknown as { statfsSync: (p: string) => { blocks: number; bavail: number; bsize: number } }).statfsSync(process.cwd());
+      const totalBytes = Number(stfs.blocks) * Number(stfs.bsize);
+      const availBytes = Number(stfs.bavail) * Number(stfs.bsize);
+      const usedBytes = Math.max(0, totalBytes - availBytes);
+      if (totalBytes > 0) {
+        disk = {
+          available: true,
+          totalGB: +(totalBytes / 1073741824).toFixed(2),
+          usedGB: +(usedBytes / 1073741824).toFixed(2),
+          availableGB: +(availBytes / 1073741824).toFixed(2),
+          usedPct: Math.min(100, Math.max(0, Math.round((usedBytes / totalBytes) * 100))),
+        };
+      }
+    }
+  } catch {}
+  const r2Cfg = getR2Config();
   const missingVideo = catalog.filter(c => !c.videoUrl);
   const missingThumb = catalog.filter(c => !c.thumbnail);
   res.json({
     status: appSettings.maintenance ? 'maintenance' : 'healthy',
+    serverStatus: 'online',
     uptimeSec: Math.round(process.uptime()),
     nodeVersion: process.version,
     platform: process.platform,
@@ -1248,6 +1290,7 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       admins: Array.from(adminSessions.values()).filter(s => s.expiresAt > now).length,
     },
     uploads: { count: uploadCount, totalMB: +(uploadBytes / 1048576).toFixed(2) },
+    disk,
     services: {
       expressApi: true,
       viewerRoute: fs.existsSync(viewerHtmlDev),
@@ -1255,7 +1298,8 @@ app.get('/api/admin/health', requireAdmin, (_req, res) => {
       adminPath: '/' + SECRET_ADMIN_PATH,
       geminiAiKey: !!process.env.GEMINI_API_KEY,
       adminAuthLocked: !isAdminOpenPreview(),
-      r2Storage: !!getR2Config(),
+      r2Storage: !!r2Cfg,
+      r2Bucket: r2Cfg ? r2Cfg.bucket : '',
     },
     catalogHealth: {
       total: catalog.length,
@@ -1353,6 +1397,58 @@ app.delete('/api/admin/notifications/:id', requireAdmin, (req, res) => {
   return res.json({ ok: true });
 });
 
+// Contacts Center: Social Media Channels CRUD
+app.get('/api/admin/social', requireAdmin, (_req, res) => {
+  const sorted = socialLinksList.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+  res.json({ socialLinks: sorted });
+});
+
+app.post('/api/admin/social', requireAdmin, (req, res) => {
+  const name = safeText(req.body?.name, 60);
+  const url = safeHttpUrl(req.body?.url);
+  if (!name) return res.status(400).json({ error: 'Platform name is required.' });
+  if (!url) return res.status(400).json({ error: 'Valid link URL (https://...) is required.' });
+  const iconUrl = req.body?.iconUrl ? safeMediaUrl(req.body.iconUrl) : '';
+  const item: SocialLinkItem = {
+    id: 'soc-' + crypto.randomBytes(4).toString('hex'),
+    name,
+    url,
+    iconUrl,
+    handle: safeText(req.body?.handle, 100),
+    sortOrder: Number.isFinite(Number(req.body?.sortOrder)) ? Math.max(0, Math.min(1000, Math.round(Number(req.body.sortOrder)))) : socialLinksList.length,
+    active: req.body?.active !== false,
+    updatedAt: new Date().toISOString(),
+  };
+  socialLinksList.push(item);
+  return res.status(201).json({ socialLink: item });
+});
+
+app.put('/api/admin/social/:id', requireAdmin, (req, res) => {
+  const item = socialLinksList.find(s => s.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Social media item not found.' });
+  if (req.body?.name !== undefined) item.name = safeText(req.body.name, 60) || item.name;
+  if (req.body?.url !== undefined) {
+    const u = safeHttpUrl(req.body.url);
+    if (!u) return res.status(400).json({ error: 'Valid link URL (https://...) is required.' });
+    item.url = u;
+  }
+  if (req.body?.iconUrl !== undefined) item.iconUrl = safeMediaUrl(req.body.iconUrl);
+  if (req.body?.handle !== undefined) item.handle = safeText(req.body.handle, 100);
+  if (req.body?.sortOrder !== undefined && Number.isFinite(Number(req.body.sortOrder))) {
+    item.sortOrder = Math.max(0, Math.min(1000, Math.round(Number(req.body.sortOrder))));
+  }
+  if (req.body?.active !== undefined) item.active = !!req.body.active;
+  item.updatedAt = new Date().toISOString();
+  return res.json({ socialLink: item });
+});
+
+app.delete('/api/admin/social/:id', requireAdmin, (req, res) => {
+  const idx = socialLinksList.findIndex(s => s.id === req.params.id);
+  if (idx < 0) return res.status(404).json({ error: 'Social media item not found.' });
+  socialLinksList.splice(idx, 1);
+  return res.json({ ok: true });
+});
+
 // Platform Center: General Settings
 app.get('/api/admin/settings', requireAdmin, (_req, res) => {
   res.json({ settings: appSettings });
@@ -1360,11 +1456,18 @@ app.get('/api/admin/settings', requireAdmin, (_req, res) => {
 
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const body = req.body || {};
+  const prevName = appSettings.appName;
+  const prevIcon = appSettings.appIcon;
+  const nextName = body.appName !== undefined ? safeText(body.appName, 60) || appSettings.appName : appSettings.appName;
+  const nextIcon = body.appIcon !== undefined ? safeMediaUrl(body.appIcon) : appSettings.appIcon;
+  const nameChanged = nextName !== prevName;
+  const iconChanged = nextIcon !== prevIcon;
+  const skipNotify = body.skipAutoNotify === true;
   appSettings = {
-    appName: body.appName !== undefined ? safeText(body.appName, 60) || appSettings.appName : appSettings.appName,
+    appName: nextName,
     tagline: body.tagline !== undefined ? safeText(body.tagline, 160) : appSettings.tagline,
     adminDp: body.adminDp !== undefined ? safeMediaUrl(body.adminDp) : appSettings.adminDp,
-    appIcon: body.appIcon !== undefined ? safeMediaUrl(body.appIcon) : appSettings.appIcon,
+    appIcon: nextIcon,
     announcement: body.announcement !== undefined ? safeText(body.announcement, 400) : appSettings.announcement,
     maintenance: body.maintenance !== undefined ? !!body.maintenance : appSettings.maintenance,
     allowRegistration: body.allowRegistration !== undefined ? !!body.allowRegistration : appSettings.allowRegistration,
@@ -1379,8 +1482,29 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     whatsapp: body.whatsapp !== undefined ? safeHttpUrl(body.whatsapp) : appSettings.whatsapp,
     instagram: body.instagram !== undefined ? safeHttpUrl(body.instagram) : appSettings.instagram,
     tiktok: body.tiktok !== undefined ? safeHttpUrl(body.tiktok) : appSettings.tiktok,
+    supportEmail: body.supportEmail !== undefined ? safeText(body.supportEmail, 160) : appSettings.supportEmail,
+    supportPhone: body.supportPhone !== undefined ? safeText(body.supportPhone, 60) : appSettings.supportPhone,
+    supportHours: body.supportHours !== undefined ? safeText(body.supportHours, 120) : appSettings.supportHours,
+    supportAddress: body.supportAddress !== undefined ? safeText(body.supportAddress, 200) : appSettings.supportAddress,
+    supportNote: body.supportNote !== undefined ? safeText(body.supportNote, 600) : appSettings.supportNote,
+    privacyText: body.privacyText !== undefined ? safeText(body.privacyText, 8000) : appSettings.privacyText,
+    termsText: body.termsText !== undefined ? safeText(body.termsText, 8000) : appSettings.termsText,
+    brandUpdatedAt: (nameChanged || iconChanged) ? new Date().toISOString() : appSettings.brandUpdatedAt,
   };
-  return res.json({ settings: appSettings });
+  if ((nameChanged || iconChanged) && !skipNotify) {
+    const what = nameChanged && iconChanged
+      ? 'jina na icon ya app'
+      : nameChanged ? `jina la app kuwa "${nextName}"` : 'icon mpya ya app';
+    notificationsList.unshift({
+      id: 'upd-' + Date.now().toString(36) + '-' + crypto.randomBytes(2).toString('hex'),
+      title: `App Update — ${nextName}`,
+      message: `Admin amesasisha ${what}. Bonyeza Update / Sasisha ili kupata muonekano mpya.`,
+      type: 'system',
+      audience: 'all',
+      createdAt: new Date().toISOString(),
+    });
+  }
+  return res.json({ settings: appSettings, brandChanged: nameChanged || iconChanged });
 });
 
 // PWA Manifests, Service Worker & Static Public Assets (Admin & Viewer)
